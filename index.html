@@ -608,6 +608,7 @@
       <div class="list-foot" id="listFoot" hidden>
         <button class="btn" type="button" id="addBtn2">＋ 加入更多照片（接在最後面）</button>
         <p>還可以繼續分批加入，新的照片會照加入順序排進清單；也可以直接把照片拖到這個清單上。</p>
+        <p id="saveHint"></p>
       </div>
     </section>
   </div>
@@ -862,8 +863,14 @@
       sum.innerHTML = total + " 張 · " + groups + " 組<span class=\"warn\">" + esc(msgs[0]) + "</span>";
     } else {
       sum.innerHTML = total + " 張 · " + groups + " 組，可以下載了" +
-        "<span class=\"fine\">按右邊按鈕，一次打包下載全部改好檔名的照片，ZIP 裡附對照表</span>";
+        "<span class=\"fine\">" + (canPickSaveLocation()
+          ? "按右邊按鈕，會先跳出視窗讓你選儲存位置與檔名，再打包下載全部改好檔名的照片，ZIP 裡附對照表"
+          : "按右邊按鈕，一次打包下載全部改好檔名的照片到預設下載資料夾，ZIP 裡附對照表；想自己選位置，可在瀏覽器設定開啟「下載前先詢問儲存位置」") +
+        "</span>";
     }
+    $("saveHint").textContent = canPickSaveLocation()
+      ? "下載 ZIP 時會先跳出視窗，讓你選要存到哪個資料夾、存什麼檔名，選好才開始打包下載。"
+      : "這個瀏覽器不支援下載前選儲存位置，ZIP 會直接存到預設下載資料夾；想每次自己選位置，可在瀏覽器設定開啟「下載前先詢問儲存位置」（Chrome／Edge：設定 → 下載）。";
   }
 
   /* ---------- file intake ---------- */
@@ -1083,6 +1090,19 @@
     a.click();
     setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 4000);
   }
+  // Choosing the save location up front (File System Access API) works
+  // in desktop Chrome / Edge; Safari and most mobile browsers do not
+  // expose it, so those fall back to a normal download into the
+  // browser's default download folder.
+  function canPickSaveLocation(){
+    return typeof window.showSaveFilePicker === "function";
+  }
+  function saveBlobToHandle(handle, blob){
+    return handle.createWritable().then(function(writable){
+      return writable.write(blob).then(function(){ return writable.close(); });
+    });
+  }
+  var SAVE_SETTING_HINT = "想每次自己選儲存位置，可在瀏覽器設定開啟「下載前先詢問儲存位置」（Chrome／Edge：設定 → 下載）。";
   function downloadOneByOne(p){
     state.files.forEach(function(item, i){
       setTimeout(function(){ downloadBlob(item.file, p[i].newName); }, i * 350);
@@ -1117,44 +1137,108 @@
 
   $("zipBtn").addEventListener("click", function(){
     var p = plan();
-    if (!state.files.length || problems(p).length) return;
-    shutterFlash(); // film style only: camera-shutter flash on download
+    if (!state.files.length || problems(p).length || state.busy) return;
+    var zipName = "改名照片-" + stamp() + ".zip";
+    var btn = $("zipBtn");
 
     if (typeof JSZip === "undefined"){
       // Fallback: download each renamed file one by one, plus the table.
+      shutterFlash(); // film style only: camera-shutter flash on download
       downloadOneByOne(p);
       downloadBlob(new Blob([csvText(p)], { type: "text/csv;charset=utf-8" }),
                    "檔名對照表-" + stamp() + ".csv");
-      showOk("打包元件載入失敗，改為逐張下載改好名的照片，對照表已一併下載，請允許瀏覽器的多檔案下載。");
+      showOk("打包元件載入失敗，改為逐張下載改好名的照片，對照表已一併下載，請允許瀏覽器的多檔案下載。" +
+             (canPickSaveLocation() ? "" : SAVE_SETTING_HINT));
       return;
     }
 
+    // Pack the ZIP, then save it to the chosen location (handle) or,
+    // when there is no handle, download it the usual way. pickerBlocked
+    // means the browser claimed to support choosing a location but
+    // refused to open the picker (e.g. inside an embedded frame).
+    function startPacking(handle, pickerBlocked){
+      shutterFlash(); // film style only: camera-shutter flash on download
+      state.busy = true;
+      btn.textContent = "打包中… 0%";
+      render();
+      btn.disabled = true;
+
+      var zip = new JSZip();
+      state.files.forEach(function(item, i){ zip.file(p[i].newName, item.file); });
+      zip.file("檔名對照表.csv", csvText(p));
+
+      zip.generateAsync({ type: "blob", compression: "STORE" }, function(meta){
+        btn.textContent = "打包中… " + Math.round(meta.percent) + "%";
+      }).then(function(blob){
+        if (handle){
+          return saveBlobToHandle(handle, blob).then(function(){
+            showOk("完成！" + state.files.length + " 張照片已改名並打包成 ZIP，已存到你選的位置（" +
+                   handle.name + "），解壓縮後就是新檔名。");
+          }, function(){
+            downloadBlob(blob, zipName);
+            showOk("完成！" + state.files.length + " 張照片已改名並打包成 ZIP；原本選的位置寫入失敗，已改下載到瀏覽器預設的下載資料夾（" +
+                   zipName + "），解壓縮後就是新檔名。");
+          });
+        }
+        downloadBlob(blob, zipName);
+        showOk("完成！" + state.files.length + " 張照片已改名並打包成 ZIP，已下載到瀏覽器預設的下載資料夾，解壓縮後就是新檔名。" +
+               (pickerBlocked
+                 ? "這個瀏覽器環境無法跳出選儲存位置的視窗；" + SAVE_SETTING_HINT
+                 : "這個瀏覽器不支援在下載前選儲存位置；" + SAVE_SETTING_HINT));
+      }).catch(function(){
+        // Packing failed (e.g. too many / too large files): fall back to
+        // downloading the renamed files one by one instead of failing.
+        downloadOneByOne(p);
+        downloadBlob(new Blob([csvText(p)], { type: "text/csv;charset=utf-8" }),
+                     "檔名對照表-" + stamp() + ".csv");
+        showOk("打包失敗，改為逐張下載改好名的照片，對照表已一併下載，請允許瀏覽器的多檔案下載；也可以分批處理再試一次。");
+      }).then(function(){
+        state.busy = false;
+        btn.textContent = "一鍵下載全部照片（ZIP）";
+        render();
+      });
+    }
+
+    if (!canPickSaveLocation()){
+      // e.g. mobile Safari: no picker, download straight to the default
+      // download folder and point at the browser setting instead.
+      startPacking(null, false);
+      return;
+    }
+
+    // Desktop Chrome / Edge: ask where to save (folder + filename)
+    // first, then pack. The picker must be opened synchronously inside
+    // this click, before any async packing, or the browser rejects it
+    // for lacking a user gesture.
     state.busy = true;
-    var btn = $("zipBtn");
-    btn.textContent = "打包中… 0%";
+    btn.textContent = "選擇儲存位置…";
     render();
     btn.disabled = true;
-
-    var zip = new JSZip();
-    state.files.forEach(function(item, i){ zip.file(p[i].newName, item.file); });
-    zip.file("檔名對照表.csv", csvText(p));
-
-    zip.generateAsync({ type: "blob", compression: "STORE" }, function(meta){
-      btn.textContent = "打包中… " + Math.round(meta.percent) + "%";
-    }).then(function(blob){
-      downloadBlob(blob, "改名照片-" + stamp() + ".zip");
-      showOk("完成！" + state.files.length + " 張照片已改名並打包成 ZIP，解壓縮後就是新檔名。");
-    }).catch(function(){
-      // Packing failed (e.g. too many / too large files): fall back to
-      // downloading the renamed files one by one instead of failing.
-      downloadOneByOne(p);
-      downloadBlob(new Blob([csvText(p)], { type: "text/csv;charset=utf-8" }),
-                   "檔名對照表-" + stamp() + ".csv");
-      showOk("打包失敗，改為逐張下載改好名的照片，對照表已一併下載，請允許瀏覽器的多檔案下載；也可以分批處理再試一次。");
-    }).then(function(){
-      state.busy = false;
-      btn.textContent = "一鍵下載全部照片（ZIP）";
-      render();
+    var picker;
+    try {
+      picker = window.showSaveFilePicker({
+        id: "photo-rename-zip", // reopen at the folder chosen last time
+        suggestedName: zipName,
+        types: [{ description: "ZIP 壓縮檔", accept: { "application/zip": [".zip"] } }],
+        excludeAcceptAllOption: true
+      });
+    } catch (e) {
+      picker = Promise.reject(e);
+    }
+    picker.then(function(handle){
+      startPacking(handle, false);
+    }).catch(function(err){
+      if (err && err.name === "AbortError"){
+        // The user closed the picker: respect that, do not download.
+        state.busy = false;
+        btn.textContent = "一鍵下載全部照片（ZIP）";
+        render();
+        showOk("已取消下載，沒有存檔。想下載時再按一次「一鍵下載全部照片（ZIP）」，就可以重新選儲存位置。");
+        return;
+      }
+      // Picker unavailable in this context: still deliver the ZIP via a
+      // normal download rather than failing the whole action.
+      startPacking(null, true);
     });
   });
 
