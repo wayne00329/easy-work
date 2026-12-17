@@ -21,8 +21,14 @@
       var dev = localStorage.getItem("photo-rename-device-id-v1") || "";
       var bound = !!(binding && binding.deviceId && binding.deviceId === dev && binding.name);
       document.documentElement.setAttribute("data-access", bound ? "bound" : "locked");
-      if (/[?&]admin=1(?:&|$)/.test(location.search))
+      if (/[?&]admin=1(?:&|$)/.test(location.search)){
         document.documentElement.setAttribute("data-admin", "1");
+        // Admin screen needs biometric / password first; a verified
+        // session stays good for 30 minutes (checked again in-page).
+        var authUntil = parseInt(localStorage.getItem("photo-rename-admin-auth-until") || "0", 10);
+        document.documentElement.setAttribute("data-admin-auth",
+          authUntil > Date.now() ? "1" : "0");
+      }
     }catch(e){
       document.documentElement.setAttribute("data-access", "locked");
     }
@@ -264,7 +270,7 @@
   .field{margin-top:14px}
   .field > label{display:block;font-size:13.5px;font-weight:900;margin-bottom:6px}
   .field .hint{color:var(--muted);font-size:12.5px;line-height:1.6;margin-top:6px}
-  textarea,input[type="text"],input[type="number"]{
+  textarea,input[type="text"],input[type="number"],input[type="password"]{
     width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;
     padding:10px 12px;font-size:15px;outline:none;
   }
@@ -1112,6 +1118,201 @@
   .admin-meta b{color:var(--ink)}
   .admin-meta .dev{font-size:11.5px}
   .admin-empty{color:var(--muted);font-size:14px;line-height:1.7;padding:6px 2px 2px}
+  .admin-card{scroll-margin-top:14px}
+  .admin-card.flash{outline:2px solid var(--accent);outline-offset:2px}
+  .pill.disabled{background:var(--danger-soft);color:var(--danger)}
+  .pill.expired{background:var(--panel2);color:var(--muted);border:1px solid var(--line)}
+  .pill.soon{background:var(--amber-soft);color:var(--amber)}
+  .admin-item.is-expired .code,.admin-item.is-expired .admin-meta{color:var(--muted);opacity:.72}
+  .admin-meta .expire-soon{color:var(--amber);font-weight:900}
+  .admin-meta .expire-over{color:var(--muted);font-weight:900}
+  .admin-gen-row select{
+    flex:0 1 170px;min-height:46px;background:var(--panel2);border:1px solid var(--line);
+    border-radius:10px;padding:10px 12px;font-size:15px;outline:none;color:var(--ink);
+  }
+  .admin-gen-row select:focus{border-color:var(--accent);background:var(--panel)}
+  .admin-item-ops{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .btn.danger-solid{background:var(--danger);border-color:var(--danger);color:var(--danger-ink)}
+  .btn.danger-solid:hover{border-color:var(--danger);color:var(--danger-ink);opacity:.9}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+
+  /* leak alert + notifications, pinned at the top of the admin screen */
+  .admin-alert{border-radius:12px;padding:13px 15px;margin-bottom:12px;font-weight:900;font-size:15px;line-height:1.6}
+  .admin-alert.ok{background:var(--accent-soft);color:var(--accent)}
+  .admin-alert.bad{background:var(--danger-soft);color:var(--danger)}
+  .admin-alert.wait{background:var(--panel2);color:var(--muted);border:1px solid var(--line)}
+  .admin-alert button{
+    display:block;width:100%;text-align:left;border:0;background:transparent;
+    color:inherit;font:inherit;font-weight:900;padding:0;cursor:pointer;
+  }
+  .admin-alert .alert-detail{margin-top:10px;font-weight:400}
+  .admin-alert .alert-detail[hidden]{display:none}
+  .admin-alert .alert-detail .admin-item{border-top-color:currentColor}
+  .admin-notify{
+    background:var(--panel);border:1px solid var(--line);border-radius:12px;
+    box-shadow:var(--shadow);padding:12px 15px;margin-bottom:16px;
+  }
+  .admin-notify-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+  .admin-notify-head b{font-size:15px;flex:1 1 180px}
+  .admin-notify-head .unread{
+    background:var(--danger);color:var(--danger-ink);border-radius:999px;
+    padding:1px 9px;font-size:12px;font-weight:900;vertical-align:2px;
+  }
+  .switch{position:relative;display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:var(--muted);cursor:pointer}
+  .switch input{position:absolute;opacity:0;width:46px;height:28px;margin:0;cursor:pointer}
+  .switch .track{
+    width:46px;height:28px;border-radius:999px;background:var(--panel2);
+    border:1px solid var(--line);flex:none;position:relative;transition:background .15s;
+  }
+  .switch .track::after{
+    content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;
+    background:var(--panel-solid);border:1px solid var(--line);transition:left .15s;
+  }
+  .switch input:checked + .track{background:var(--accent);border-color:var(--accent)}
+  .switch input:checked + .track::after{left:20px}
+  .switch input:focus-visible + .track{outline:2px solid var(--accent);outline-offset:2px}
+  .admin-notify-list{list-style:none;margin:10px 0 0;padding:0}
+  .admin-notify-list[hidden]{display:none}
+  .admin-notify-list li{border-top:1px solid var(--line)}
+  .admin-notify-list button{
+    display:flex;flex-wrap:wrap;gap:4px 10px;width:100%;text-align:left;border:0;
+    background:transparent;color:var(--ink);font:inherit;font-size:14px;
+    padding:10px 2px;cursor:pointer;line-height:1.55;
+  }
+  .admin-notify-list .when{color:var(--muted);font-size:12.5px;font-weight:700;flex:none}
+  .admin-notify-list .dot{
+    width:9px;height:9px;border-radius:50%;background:var(--danger);flex:none;margin-top:6px;
+  }
+  .admin-notify-list li.read{opacity:.55}
+  .admin-notify-list li.read .dot{background:var(--line)}
+  .admin-notify-empty{color:var(--muted);font-size:13.5px;line-height:1.65;margin:8px 0 0}
+  .admin-notify-empty[hidden]{display:none}
+
+  /* 7-day visitor trend */
+  .trend-summary{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .trend-summary .cell{
+    flex:1 1 120px;background:var(--panel2);border:1px solid var(--line);
+    border-radius:12px;padding:10px 6px;text-align:center;
+  }
+  .trend-summary .cell b{display:block;font-size:21px;line-height:1.25}
+  .trend-summary .cell span{font-size:12px;color:var(--muted);font-weight:700}
+  .trend-chart{display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:22px}
+  .trend-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+  .trend-col .n{font-size:13px;font-weight:900;line-height:1.3}
+  .trend-col .bar{
+    width:min(38px,80%);border-radius:7px 7px 3px 3px;background:var(--accent);
+    min-height:3px;margin-top:3px;
+  }
+  .trend-col.today .bar{background:var(--amber)}
+  .trend-col .d{font-size:11.5px;color:var(--muted);font-weight:700;margin-top:6px;text-align:center;line-height:1.35;white-space:nowrap}
+  .trend-col.today .d{color:var(--amber);font-weight:900}
+
+  /* admin message management */
+  .admin-msg-text{margin:6px 0 0;line-height:1.65;font-size:14.5px;white-space:pre-wrap;word-break:break-word}
+  .pill.admin-reply{background:var(--accent);color:var(--accent-ink)}
+  .comment-badge.admin{background:var(--accent);color:var(--accent-ink)}
+  .admin-reply-box{margin-top:10px}
+  .admin-reply-box[hidden]{display:none}
+  .admin-reply-box textarea{min-height:76px}
+  .admin-reply-box .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+
+  /* in-page confirm dialog (alert/confirm do not work in the shell) */
+  .admin-confirm-back{
+    position:fixed;inset:0;z-index:140;background:rgba(0,0,0,.45);
+    display:none;align-items:center;justify-content:center;padding:20px 16px;
+  }
+  .admin-confirm-back.show{display:flex}
+  .admin-confirm{
+    width:min(420px,100%);background:var(--panel-solid);color:var(--ink);
+    border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:20px;
+  }
+  .admin-confirm h2{font-size:17px;font-weight:900;margin:0 0 8px;line-height:1.45}
+  .admin-confirm p{color:var(--muted);font-size:14px;line-height:1.7;margin:0;white-space:pre-wrap}
+  .admin-confirm .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .admin-confirm .row .btn{flex:1;min-height:46px}
+
+  /* LINE notify settings, blacklist, usage stats, backup */
+  .admin-form-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .admin-form-row input[type="text"],.admin-form-row input[type="password"]{flex:1 1 200px;min-height:46px}
+  .admin-form-row select{
+    flex:0 1 190px;min-height:46px;background:var(--panel2);border:1px solid var(--line);
+    border-radius:10px;padding:10px 12px;font-size:15px;outline:none;color:var(--ink);
+  }
+  .admin-form-row select:focus{border-color:var(--accent);background:var(--panel)}
+  .admin-form-row .btn{flex:none;min-height:46px}
+  .admin-field-label{display:block;font-size:13.5px;font-weight:900;margin:12px 0 6px}
+  .admin-steps{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--panel2)}
+  .admin-steps summary{font-weight:900;font-size:14px;cursor:pointer;line-height:1.6}
+  .admin-steps ol{margin:10px 0 4px;padding-left:22px;color:var(--muted);font-size:13.5px;line-height:1.85}
+  .admin-steps p{color:var(--muted);font-size:13.5px;line-height:1.8;margin:8px 0 4px}
+  .admin-steps b{color:var(--ink)}
+  .line-state{font-weight:900;font-size:14.5px;line-height:1.65}
+  .line-state.off{color:var(--amber)}
+  .line-state.on{color:var(--accent)}
+  .pill.blacklist{background:var(--danger);color:var(--danger-ink)}
+  .usage-nums{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:5px;font-size:14px}
+  .usage-nums b{font-size:17px}
+  .admin-file-label{
+    display:inline-flex;align-items:center;justify-content:center;min-height:46px;
+    border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    border-radius:10px;padding:8px 16px;font-weight:700;font-size:14.5px;cursor:pointer;
+  }
+  .admin-file-label:hover{border-color:var(--accent)}
+  .admin-file-label input{position:absolute;opacity:0;width:1px;height:1px}
+  .pill.vip{background:var(--amber-soft);color:var(--amber)}
+  .pill.general{background:var(--panel2);color:var(--muted);border:1px solid var(--line)}
+  .pill.online{background:var(--accent-soft);color:var(--accent)}
+  .online-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ok);margin-right:6px;vertical-align:1px}
+  .maintenance-bar{
+    display:flex;flex-wrap:wrap;align-items:center;gap:10px;
+  }
+  .maintenance-bar .txt{flex:1 1 220px;line-height:1.65;font-size:14px;color:var(--muted)}
+  .maintenance-bar .txt b{color:var(--ink);font-size:15px}
+
+  /* maintenance overlay: blocks the whole tool, admin exempt */
+  .maintenance-overlay{
+    position:fixed;inset:0;z-index:125;background:var(--bg);color:var(--ink);
+    display:none;align-items:center;justify-content:center;padding:20px 16px;text-align:center;
+  }
+  html[data-maintenance="1"]:not([data-admin="1"]) .maintenance-overlay{display:flex}
+  .maintenance-overlay .box{width:min(420px,100%)}
+  .maintenance-overlay h1{font-size:24px;font-weight:900;margin:0 0 10px}
+  .maintenance-overlay p{color:var(--muted);font-size:15px;line-height:1.75;margin:0 0 18px}
+
+  /* admin auth gate (WebAuthn / password), before the admin screen */
+  html[data-admin="1"]:not([data-admin-auth="1"]) .admin-panel{display:none}
+  .admin-auth{
+    position:fixed;inset:0;z-index:135;background:var(--bg);color:var(--ink);
+    overflow-y:auto;display:none;align-items:center;justify-content:center;
+    padding:20px 16px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  html[data-admin="1"]:not([data-admin-auth="1"]) .admin-auth{display:flex}
+  .admin-auth-card{
+    width:min(440px,100%);background:var(--panel-solid);border:1px solid var(--line);
+    border-radius:18px;box-shadow:var(--shadow);padding:26px 24px 22px;
+  }
+  .admin-auth-card h1{font-size:21px;font-weight:900;margin:0 0 8px;text-align:center}
+  .admin-auth-card .sub{color:var(--muted);font-size:14px;line-height:1.75;margin:0 0 14px}
+  .admin-auth-card .btn{width:100%;min-height:50px;font-size:15.5px;margin-top:10px;border-radius:12px}
+  .admin-auth-card label{display:block;font-size:13.5px;font-weight:900;margin:12px 0 6px}
+  .admin-auth-status{
+    display:none;border-radius:10px;padding:11px 14px;font-size:14px;
+    line-height:1.65;margin-top:14px;font-weight:700;
+  }
+  .admin-auth-status.show{display:block}
+  .admin-auth-status.err{background:var(--danger-soft);color:var(--danger)}
+  .admin-auth-status.info{background:var(--amber-soft);color:var(--amber)}
+  .admin-auth-status.ok{background:var(--accent-soft);color:var(--accent)}
+  .anomaly-ok{background:var(--accent-soft);color:var(--accent);border-radius:10px;padding:11px 14px;font-weight:900;font-size:14.5px;line-height:1.65}
+  .anomaly-bad{color:var(--danger);font-weight:900}
+  .bot-chat{
+    border:1px solid var(--line);border-radius:12px;background:var(--panel2);
+    padding:12px;max-height:380px;overflow-y:auto;display:grid;gap:8px;margin-top:12px;
+  }
+  .bot-msg{max-width:88%;border-radius:14px;padding:9px 13px;font-size:14px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+  .bot-msg.me{justify-self:end;background:var(--accent);color:var(--accent-ink)}
+  .bot-msg.bot{justify-self:start;background:var(--panel-solid);border:1px solid var(--line);color:var(--ink)}
+  .bot-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
   @media (max-width:640px){
     .admin-stats{grid-template-columns:1fr 1fr}
     .gate-card{padding:22px 18px 18px}
@@ -1616,15 +1817,125 @@
   </div>
 </div>
 
+<!-- Maintenance overlay: shown to everyone except the admin screen -->
+<div class="maintenance-overlay" id="maintenanceOverlay" role="alertdialog" aria-labelledby="maintenanceTitle">
+  <div class="box">
+    <h1 id="maintenanceTitle">暫停使用中，請稍後再試</h1>
+    <p>工具目前暫停開放，管理員恢復後就可以繼續使用，你的綁定和資料都不受影響。</p>
+    <button class="btn primary" type="button" id="maintenanceRetryBtn">重新檢查</button>
+  </div>
+</div>
+
+<!-- Admin auth gate: biometric (WebAuthn) or admin password, before ?admin=1 -->
+<div class="admin-auth" id="adminAuth" role="dialog" aria-modal="true" aria-labelledby="adminAuthTitle">
+  <div class="admin-auth-card">
+    <h1 id="adminAuthTitle">管理畫面驗證</h1>
+    <p class="sub" id="adminAuthSub">驗證通過才能看到管理畫面，驗證成功後 30 分鐘內不用再驗證。</p>
+    <div id="adminAuthBioWrap" hidden>
+      <button class="btn primary" type="button" id="adminAuthBioBtn">用指紋 / 臉部辨識驗證</button>
+    </div>
+    <div id="adminAuthSetupWrap" hidden>
+      <button class="btn primary" type="button" id="adminAuthSetupBioBtn">啟用指紋 / 臉部辨識（第一次設定）</button>
+      <p class="sub" style="margin-top:10px">也可以改用管理密碼：第一次先在下面設定一組密碼（只存在這台裝置，不存在 Firebase），之後輸入正確才能進管理畫面。</p>
+    </div>
+    <div id="adminAuthPwWrap" hidden>
+      <label for="adminAuthPwInput" id="adminAuthPwLabel">管理密碼</label>
+      <input type="password" id="adminAuthPwInput" autocomplete="current-password" placeholder="輸入管理密碼">
+      <div id="adminAuthPw2Wrap" hidden>
+        <label for="adminAuthPw2Input">再輸入一次確認</label>
+        <input type="password" id="adminAuthPw2Input" autocomplete="new-password" placeholder="再輸入一次管理密碼">
+      </div>
+      <button class="btn primary" type="button" id="adminAuthPwBtn">驗證並進入管理畫面</button>
+    </div>
+    <div class="admin-auth-status" id="adminAuthStatus" role="alert"></div>
+    <p class="sub" style="margin:14px 0 0">這是這台裝置的本機驗證，擋手機借給別人時被打開管理畫面；換裝置或清除瀏覽器資料後要重新設定，邀請碼等資料在 Firebase 不受影響。</p>
+  </div>
+</div>
+
 <!-- Admin screen: only with ?admin=1 in the address -->
 <div class="admin-panel" id="adminPanel" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
   <div class="admin-inner">
     <div class="admin-head">
       <h1 id="adminTitle">管理畫面 · 邀請碼與裝置</h1>
       <button class="btn small" type="button" id="adminRefreshBtn">重新整理</button>
+      <button class="btn small" type="button" id="adminLockBtn">立即鎖定</button>
       <button class="btn small" type="button" id="adminCloseBtn">關閉管理畫面</button>
     </div>
     <p class="admin-sub">一人一碼的管理總覽：一組邀請碼只能綁定一台裝置，用過就失效。有人拿用過的邀請碼再試，會記在下面的「重複試用紀錄」，對照這組碼原本給誰，就知道有沒有外流。</p>
+    <div class="admin-alert wait" id="adminLeakAlert" role="status">外流警示讀取中…</div>
+    <div class="admin-notify" aria-label="綁定與留言通知">
+      <div class="admin-notify-head">
+        <b>通知 <span class="unread" id="adminNotifyUnread" hidden></span></b>
+        <button class="btn small" type="button" id="adminNotifyReadAllBtn" hidden>全部標為已讀</button>
+        <label class="switch">
+          <input type="checkbox" id="adminNotifyToggle">
+          <span class="track" aria-hidden="true"></span>
+          <span>有人綁定 / 留言時通知我</span>
+        </label>
+      </div>
+      <ul class="admin-notify-list" id="adminNotifyList" hidden></ul>
+      <p class="admin-notify-empty" id="adminNotifyEmpty" hidden>目前沒有通知。有人用新邀請碼綁定裝置、或有人在留言板留言，這裡會跳出未讀通知，點一下就跳到對應的列表。</p>
+    </div>
+
+    <section class="admin-card" id="adminLineCard" aria-label="LINE 通知設定">
+      <h2>LINE 通知</h2>
+      <p class="line-state off" id="adminLineState">尚未設定 LINE 通知</p>
+      <p class="sub">設定好之後，有人用新邀請碼綁定、或有人留言，就會透過 LINE 通知你，不用一直開管理畫面看。LINE Notify 已在 2025 年 3 月 31 日結束服務，現在要用 LINE 官方帳號（Messaging API）。用 Webhook 中繼並開啟下面「即時通知」時，綁定或留言發生的當下就會送到你的 LINE，管理畫面沒開也一樣；沒開即時通知時，則由開啟管理畫面的裝置送出、下次打開時補送。Channel access token 只存在這台裝置，不會上傳；即時通知只會把 Webhook 網址存到 Firebase（拿到工具的人理論上看得到這個網址，可能被拿來亂發訊息到你的 LINE，中繼端建議加檢查來源）。</p>
+      <label class="admin-field-label" for="adminLineMethod">通知方式</label>
+      <div class="admin-form-row" style="margin-top:0">
+        <select id="adminLineMethod" aria-label="LINE 通知方式" style="flex:1 1 240px">
+          <option value="webhook">Webhook 中繼（建議：Apps Script / Make / n8n 轉發到官方帳號）</option>
+          <option value="oa">LINE 官方帳號直接推播（Channel access token + 你的 userId）</option>
+        </select>
+      </div>
+      <div id="adminLineWebhookFields">
+        <label class="admin-field-label" for="adminLineWebhook">Webhook 網址</label>
+        <div class="admin-form-row" style="margin-top:0">
+          <input type="text" id="adminLineWebhook" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false">
+        </div>
+      </div>
+      <div id="adminLineOaFields" hidden>
+        <label class="admin-field-label" for="adminLineToken">Channel access token（官方帳號的鑰匙，當密碼保管）</label>
+        <div class="admin-form-row" style="margin-top:0">
+          <input type="password" id="adminLineToken" placeholder="貼上 Channel access token" autocomplete="off" spellcheck="false">
+        </div>
+        <label class="admin-field-label" for="adminLineTo">你的 userId（或群組 groupId）</label>
+        <div class="admin-form-row" style="margin-top:0">
+          <input type="text" id="adminLineTo" placeholder="例如 U1234567890abcdef…" autocomplete="off" spellcheck="false">
+        </div>
+      </div>
+      <div class="admin-form-row">
+        <label class="switch">
+          <input type="checkbox" id="adminLineToggle">
+          <span class="track" aria-hidden="true"></span>
+          <span>啟用 LINE 通知</span>
+        </label>
+        <label class="switch" id="adminLineInstantWrap">
+          <input type="checkbox" id="adminLineInstantToggle">
+          <span class="track" aria-hidden="true"></span>
+          <span>即時通知（綁定 / 留言當下就送，管理畫面沒開也即時；需 Webhook 中繼）</span>
+        </label>
+        <span style="flex:1"></span>
+        <button class="btn" type="button" id="adminLineTestBtn">送測試通知</button>
+        <button class="btn primary" type="button" id="adminLineSaveBtn">儲存 LINE 設定</button>
+      </div>
+      <p class="admin-meta" id="adminLineResult" role="status"></p>
+      <details class="admin-steps">
+        <summary>設定步驟（第一次設定先看這裡）</summary>
+        <p><b>先準備 LINE 官方帳號（兩種方式都要）：</b></p>
+        <ol>
+          <li>到 LINE 官方帳號管理後台（manager.line.biz）用你的 LINE 登入，建立一個官方帳號，名稱取你一看就懂的，例如「改名工具通知」。</li>
+          <li>在官方帳號後台點「設定 → Messaging API」，按「啟用 Messaging API」，選一個 Provider（沒有就新建）。</li>
+          <li>用同一個 LINE 登入 LINE Developers Console（developers.line.biz/console），點進該 Provider 裡的 Messaging API channel。</li>
+          <li>在「Messaging API」分頁最下面，按「Issue」產生 Channel access token（long-lived），複製起來，當密碼保管，不要傳給別人。</li>
+          <li>用手機掃官方帳號的 QR code，把官方帳號加為好友（沒加好友收不到推播）。</li>
+          <li>你的 userId 在 channel 的「Basic settings」分頁最下面「Your user ID」那一欄，複製起來。</li>
+        </ol>
+        <p><b>方式一 Webhook 中繼（建議）：</b>瀏覽器直接呼叫 LINE 推播 API 常被 LINE 擋下（跨網域限制），所以中間加一個你自己的中繼最穩。用 Google Apps Script（免費）做一個 Web App：收到本頁送出的 JSON（裡面有 text 欄位）後，用你的 Channel access token 呼叫 LINE 推播 API 把 text 傳給你的 userId；部署時存取權選「所有人」，把 Web App 網址貼到上面的「Webhook 網址」。Make、n8n 的 Webhook 也可以，做法相同：Webhook 收到 text → HTTP 節點呼叫 LINE 推播。</p>
+        <p><b>方式二 官方帳號直接推播：</b>把 Channel access token 和你的 userId 直接填在上面，本頁會直接呼叫 LINE 推播 API。若送測試通知失敗（被瀏覽器跨網域擋下），改用方式一的 Webhook 中繼。</p>
+        <p>官方帳號推播會算每月訊息則數，免費方案有每月免費額度，只通知你自己、每天幾則通常夠用；最新額度以 LINE 官方帳號公告為準。</p>
+      </details>
+    </section>
     <div class="admin-status" id="adminStatus" role="alert"></div>
     <div class="admin-stats" aria-label="邀請碼與裝置統計">
       <div class="admin-stat"><b id="adminStatUnused">…</b><span>未使用邀請碼</span></div>
@@ -1633,11 +1944,41 @@
       <div class="admin-stat"><b id="adminStatAttempts">…</b><span>重複試用（次）</span></div>
     </div>
 
+    <section class="admin-card" id="adminPresenceCard" aria-label="即時在線">
+      <h2>即時在線 <span class="pill online" id="adminPresenceCount">讀取中…</span></h2>
+      <p class="sub">現在正打開工具使用的人（每 30 秒回報一次，超過 2 分鐘沒回報就視為離線），這裡會即時更新。</p>
+      <ul class="admin-list" id="adminPresenceList"></ul>
+      <div class="admin-empty" id="adminPresenceEmpty" hidden>現在沒有人正在使用工具。</div>
+    </section>
+
+    <section class="admin-card" id="adminMaintenanceCard" aria-label="暫停使用總開關">
+      <h2>暫停使用（總開關）</h2>
+      <div class="maintenance-bar">
+        <div class="txt"><b id="adminMaintenanceState">讀取中…</b><br>開啟後，全部人打開工具都只會看到「暫停使用中，請稍後再試」，已綁定的裝置也進不去；關閉後立刻恢復正常。管理畫面不受影響，隨時可以進來關閉。</div>
+        <label class="switch">
+          <input type="checkbox" id="adminMaintenanceToggle">
+          <span class="track" aria-hidden="true"></span>
+          <span>暫停使用</span>
+        </label>
+      </div>
+    </section>
+
     <section class="admin-card" aria-label="產生邀請碼">
       <h2>產生邀請碼</h2>
-      <p class="sub">填這組碼要給誰，按下去就會產生一組隨機邀請碼（像 A7K9-2M4Q）。把連結和邀請碼分開傳給對方，比較安全；對方第一次打開輸入這組碼、填名字，就綁定他的裝置。</p>
+      <p class="sub">填這組碼要給誰、選有效期限，按下去就會產生一組隨機邀請碼（像 A7K9-2M4Q）。把連結和邀請碼分開傳給對方，比較安全；對方第一次打開輸入這組碼、填名字，就綁定他的裝置。過了有效期限還沒用，這組碼就自動失效，不能再拿來綁定。</p>
       <div class="admin-gen-row">
         <input type="text" id="adminIssuedTo" placeholder="這組邀請碼給誰？例如：瑋姍" autocomplete="off" maxlength="24">
+        <select id="adminExpirySelect" aria-label="邀請碼有效期限">
+          <option value="1">有效期限 1 天</option>
+          <option value="3">有效期限 3 天</option>
+          <option value="7">有效期限 7 天</option>
+          <option value="30">有效期限 30 天</option>
+          <option value="0" selected>永不過期</option>
+        </select>
+        <select id="adminTierSelect" aria-label="使用者等級">
+          <option value="general" selected>一般用戶（一天 50 張）</option>
+          <option value="vip">VIP（不限張數）</option>
+        </select>
         <button class="btn primary" type="button" id="adminGenBtn">產生邀請碼</button>
       </div>
       <div class="admin-gen-result" id="adminGenResult">
@@ -1647,18 +1988,115 @@
       </div>
     </section>
 
-    <section class="admin-card" aria-label="邀請碼列表">
+    <section class="admin-card" id="adminCodesCard" aria-label="邀請碼列表">
       <h2>邀請碼</h2>
-      <p class="sub">未使用的排在前面。已使用的會顯示被誰用掉、什麼時候用的、綁在哪台裝置。</p>
+      <p class="sub">還能用的排在前面，快到期（剩不到 1 天）會用黃色提醒，已過期用灰色標示。已使用的會顯示被誰用掉、什麼時候用的、綁在哪台裝置。按「停用」這組碼就不能再用來綁定。</p>
       <ul class="admin-list" id="adminCodeList"></ul>
       <div class="admin-empty" id="adminCodeEmpty" hidden>還沒有邀請碼，先在上面產生一組給要使用的人。</div>
     </section>
 
-    <section class="admin-card" aria-label="已綁定裝置">
+    <section class="admin-card" id="adminDevicesCard" aria-label="已綁定裝置">
       <h2>已綁定裝置</h2>
-      <p class="sub">這些裝置打開工具會直接進，不用再輸邀請碼。</p>
+      <p class="sub">這些裝置打開工具會直接進，不用再輸邀請碼。按「停用」會解除這台裝置的綁定，它下次打開會被鎖回邀請碼畫面，要重新輸一組新的碼才能進。</p>
       <ul class="admin-list" id="adminDeviceList"></ul>
       <div class="admin-empty" id="adminDeviceEmpty" hidden>還沒有裝置完成綁定。</div>
+    </section>
+
+    <section class="admin-card" id="adminBlacklistCard" aria-label="黑名單">
+      <h2>黑名單</h2>
+      <p class="sub">把某台裝置 ID 或某個名字加進黑名單後，就算有新的邀請碼也進不去，輸入邀請碼時會顯示「此裝置已被封鎖」；已經綁定的裝置下次打開也會被鎖回去。封鎖裝置 ID 只擋那台裝置（清除瀏覽器資料後 ID 會變），封鎖名字則是只要填那個名字就擋，兩種可以一起用。黑名單隨時可以移除。</p>
+      <div class="admin-form-row">
+        <select id="adminBlacklistType" aria-label="黑名單類型">
+          <option value="device">裝置 ID</option>
+          <option value="name">名字</option>
+        </select>
+        <input type="text" id="adminBlacklistValue" placeholder="輸入要封鎖的裝置 ID 或名字" autocomplete="off" spellcheck="false" maxlength="80">
+        <button class="btn danger-solid" type="button" id="adminBlacklistAddBtn">加入黑名單</button>
+      </div>
+      <ul class="admin-list" id="adminBlacklistList" style="margin-top:8px"></ul>
+      <div class="admin-empty" id="adminBlacklistEmpty" hidden>黑名單目前是空的，沒有封鎖任何裝置或名字。</div>
+    </section>
+
+    <section class="admin-card" id="adminLockoutCard" aria-label="自動封鎖紀錄">
+      <h2>自動封鎖（試錯太多次）</h2>
+      <p class="sub">同一台裝置試錯邀請碼超過 5 次，會自動鎖住 30 分鐘，鎖住期間輸入任何碼都進不去。這裡看得到被鎖的裝置，也可以手動提前解鎖。</p>
+      <ul class="admin-list" id="adminLockoutList"></ul>
+      <div class="admin-empty" id="adminLockoutEmpty" hidden>目前沒有裝置被自動封鎖。</div>
+    </section>
+
+    <section class="admin-card" id="adminTrendCard" aria-label="人數趨勢">
+      <h2>人數趨勢</h2>
+      <p class="sub">最近 7 天每天有幾台裝置打開過工具（同一台裝置同一天只算 1 人），橘色是今天。</p>
+      <div class="trend-summary">
+        <div class="cell"><b id="adminTrendToday">…</b><span>今天（人）</span></div>
+        <div class="cell"><b id="adminTrendYesterday">…</b><span>昨天（人）</span></div>
+        <div class="cell"><b id="adminTrendWeek">…</b><span>最近 7 天合計（人次）</span></div>
+      </div>
+      <div class="trend-chart" id="adminTrendChart" role="img" aria-label="最近 7 天每天使用人數長條圖"></div>
+      <div class="admin-empty" id="adminTrendEmpty" hidden>這 7 天還沒有人使用紀錄。</div>
+    </section>
+
+    <section class="admin-card" id="adminUsageCard" aria-label="每個人用了多少">
+      <h2>每個人用了多少</h2>
+      <p class="sub">按綁定名字加總：改了幾張照片（下載完成的張數）、下載了幾次（ZIP、直接下載、單張下載各算一次）、最後一次使用是什麼時候。同一個人有幾台裝置會合併計算。</p>
+      <ul class="admin-list" id="adminUsageList"></ul>
+      <div class="admin-empty" id="adminUsageEmpty" hidden>還沒有使用紀錄。有人綁定裝置並完成一次下載後，這裡就會出現他的統計。</div>
+    </section>
+
+    <section class="admin-card" id="adminAnomalyCard" aria-label="異常行為分析">
+      <h2>異常行為分析</h2>
+      <p class="sub">系統記錄每台裝置每天改幾張照片、下載幾次、什麼時間用，照下面規則自動檢查（門檻判斷，沒有接 AI 模型）：① 單日用量超過平常（前 7 天平均）5 倍、且當天至少 50 張；② 沒有平常紀錄、單日就達 500 張；③ 半夜 0 點到 5 點下載達 100 張；④ 1 小時內試錯邀請碼超過 10 次。符合任一條就用紅字提醒，並可一鍵停用那台裝置。</p>
+      <div class="anomaly-ok" id="adminAnomalyOk">異常分析讀取中…</div>
+      <ul class="admin-list" id="adminAnomalyList"></ul>
+    </section>
+
+    <section class="admin-card" id="adminMessagesCard" aria-label="留言管理">
+      <h2>留言管理</h2>
+      <p class="sub">留言板的全部留言都在這裡，可以刪除任何一則，也可以以管理員身分回覆，回覆會顯示在留言板上並標示為「管理員回覆」。</p>
+      <ul class="admin-list" id="adminMessageList"></ul>
+      <div class="admin-empty" id="adminMessageEmpty" hidden>留言板還沒有留言。</div>
+    </section>
+
+    <section class="admin-card" id="adminBackupCard" aria-label="備份與還原">
+      <h2>備份 / 還原</h2>
+      <p class="sub">一鍵把邀請碼、綁定裝置、留言、重複試用紀錄（連同黑名單、使用統計與每日人數）全部匯出成一個備份檔（JSON），存到你的手機或電腦。需要還原時上傳備份檔，會完整覆蓋現有資料、回到備份當下狀態（備份後新增的資料會被刪除）；還原前會先跳確認視窗。建議定期備份一份留底。</p>
+      <div class="admin-form-row">
+        <button class="btn primary" type="button" id="adminBackupBtn">匯出備份檔（JSON）</button>
+        <label class="admin-file-label">
+          上傳備份檔還原
+          <input type="file" id="adminRestoreInput" accept=".json,application/json">
+        </label>
+      </div>
+      <p class="admin-meta" id="adminBackupResult" role="status"></p>
+    </section>
+
+    <section class="admin-card" id="adminBotCard" aria-label="LINE Bot 管理">
+      <h2>LINE Bot 管理（指令模擬）</h2>
+      <p class="sub">之後接上真正的 LINE Bot，你在 LINE 傳指令、系統就回覆結果。真正的 LINE Bot 需要另外開一個 LINE 官方帳號、啟用 Messaging API、再接一個 Webhook（例如 Google Apps Script 或 n8n）來接收指令並操作 Firebase；現階段先在這裡提供指令模擬與說明，下面輸入指令就會照同樣邏輯回覆（停用、產生邀請碼會真的執行，執行前會跳確認）。</p>
+      <p class="sub"><b style="color:var(--ink)">在 LINE 管理的入口：</b>還沒接 Bot 之前，你也可以直接在聊天室跟姍姍說同樣的指令（例如「今天幾個人用」「幫我停掉阿明」「產生邀請碼給瑋姍」「查看留言」），由姍姍代為操作並回覆你。</p>
+      <div class="bot-chips">
+        <button class="btn small" type="button" data-bot-cmd="今天幾個人用">今天幾個人用</button>
+        <button class="btn small" type="button" data-bot-cmd="查看留言">查看留言</button>
+        <button class="btn small" type="button" data-bot-cmd="產生邀請碼給瑋姍">產生邀請碼給瑋姍</button>
+        <button class="btn small" type="button" data-bot-cmd="幫我停掉阿明">幫我停掉阿明</button>
+        <button class="btn small" type="button" data-bot-cmd="指令">指令</button>
+      </div>
+      <div class="admin-form-row">
+        <input type="text" id="adminBotInput" placeholder="輸入指令，例如：今天幾個人用" autocomplete="off" maxlength="60">
+        <button class="btn primary" type="button" id="adminBotSendBtn">送出指令</button>
+      </div>
+      <div class="bot-chat" id="adminBotChat" aria-live="polite"></div>
+      <details class="admin-steps">
+        <summary>支援的指令與接真正 LINE Bot 的步驟</summary>
+        <ol>
+          <li><b>今天幾個人用</b>：回覆今日人數與名單。</li>
+          <li><b>幫我停掉阿明</b>（把阿明換成對方名字）：停用該使用者的全部綁定裝置。</li>
+          <li><b>產生邀請碼給瑋姍</b>（可加 VIP，例如「產生 VIP 邀請碼給瑋姍」）：產生一組新碼並顯示。</li>
+          <li><b>查看留言</b>：列出最新 5 則留言。</li>
+          <li><b>指令</b>：列出全部支援指令。</li>
+        </ol>
+        <p>接真正的 LINE Bot：① 建立 LINE 官方帳號並啟用 Messaging API（步驟同上面 LINE 通知設定）；② 在 LINE Developers Console 把 Webhook URL 設成你的中繼網址（Apps Script / n8n / Make），開啟 Use webhook；③ 中繼收到你傳的文字後，照上面指令邏輯查寫 Firebase，再用推播 API 回覆你；④ 只接受你自己的 userId 傳來的指令，其他人傳的一律忽略，避免別人亂下指令。</p>
+      </details>
     </section>
 
     <section class="admin-card" aria-label="重複試用紀錄">
@@ -1667,6 +2105,36 @@
       <ul class="admin-list" id="adminAttemptList"></ul>
       <div class="admin-empty" id="adminAttemptEmpty" hidden>目前沒有重複試用紀錄，沒有外流跡象。</div>
     </section>
+
+    <section class="admin-card" id="adminLockCard" aria-label="管理畫面鎖定設定">
+      <h2>管理畫面鎖定</h2>
+      <p class="sub" id="adminLockState">讀取中…</p>
+      <div class="admin-form-row">
+        <button class="btn" type="button" id="adminLockBioBtn">啟用 / 重設指紋・臉部辨識</button>
+        <button class="btn" type="button" id="adminLockPwBtn">設定 / 更改管理密碼</button>
+        <button class="btn danger" type="button" id="adminLockNowBtn">立即鎖定管理畫面</button>
+      </div>
+      <div id="adminLockPwForm" hidden>
+        <label class="admin-field-label" for="adminLockPwInput">新的管理密碼（至少 6 個字，只存在這台裝置）</label>
+        <div class="admin-form-row" style="margin-top:0">
+          <input type="password" id="adminLockPwInput" autocomplete="new-password" placeholder="輸入新的管理密碼">
+          <input type="password" id="adminLockPw2Input" autocomplete="new-password" placeholder="再輸入一次確認">
+          <button class="btn primary" type="button" id="adminLockPwSaveBtn">儲存密碼</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- Confirm dialog for admin actions (disable / unbind / delete) -->
+<div class="admin-confirm-back" id="adminConfirmBack">
+  <div class="admin-confirm" role="alertdialog" aria-modal="true" aria-labelledby="adminConfirmTitle" aria-describedby="adminConfirmBody">
+    <h2 id="adminConfirmTitle"></h2>
+    <p id="adminConfirmBody"></p>
+    <div class="row">
+      <button class="btn" type="button" id="adminConfirmCancelBtn">取消</button>
+      <button class="btn danger-solid" type="button" id="adminConfirmOkBtn">確定</button>
+    </div>
   </div>
 </div>
 
@@ -3681,6 +4149,7 @@
     var idx = downloadIndices();
     var p = subsetPlan(plan(), idx);
     if (!state.files.length || problems(p).length || state.busy) return;
+    if (!checkDailyLimit(idx.length)) return;
     var btn = $("directBtn");
     var total = idx.length;
     var items = idx.map(function(i){ return state.files[i]; });
@@ -3734,6 +4203,7 @@
     var idx = downloadIndices();
     var p = subsetPlan(plan(), idx);
     if (!state.files.length || problems(p).length || state.busy) return;
+    if (!checkDailyLimit(idx.length)) return;
     var zipName = (state.lang === "en" ? "renamed-photos-" : "改名照片-") + stamp() + ".zip";
     var btn = $("zipBtn");
 
@@ -4422,6 +4892,7 @@
   function downloadSingle(i){
     var r = plan()[i];
     if (!r || (!r.main && !r.letter) || state.busy) return;
+    if (!checkDailyLimit(1)) return;
     var item = state.files[i];
     shutterFlash(); // film style only: camera-shutter flash on download
     state.busy = true; render();
@@ -5189,6 +5660,8 @@
     MILESTONES.forEach(function(m){
       if (before < m.n && renamedTotal >= m.n) showBadgeToast(m);
     });
+    /* Also feed the admin usage stats (photos + one download). */
+    try { recordUsageStats(count); recordDailyPhotos(count); updateBindingUI(); } catch (e) {}
     if (state.lang === "en") scheduleI18n();
   }
 
@@ -5456,10 +5929,14 @@
   var badge = kind === "local"
   ? '<span class="comment-badge">' + (c.legacy? "舊留言 · 待同步": "待同步") + "</span>"
   : "";
+  if (c.isAdmin)
+  badge += '<span class="comment-badge admin">管理員回覆</span>';
   var canDelete = kind === "local" || c.deviceId === deviceId;
   return '<li class="comment-item">' +
   '<div class="comment-meta"><span class="comment-cat">' + esc(c.cat || "其他") + "</span>" +
   '<span class="comment-name">' + esc(c.name || "匿名") + "</span>" +
+  (c.isAdmin && c.replyToName
+  ? "<span>回覆 " + esc(c.replyToName) + "</span>" : "") +
   "<span>" + esc(commentTime(c.at)) + "</span>" + badge + "</div>" +
   '<p class="comment-text">' + esc(c.text) + "</p>" +
   '<div class="comment-ops">' +
@@ -5566,6 +6043,74 @@
   lastSeen: firebase.firestore.FieldValue.serverTimestamp()
   }, { merge: true}).catch(function(){ visitorRegistered = false;});
   }
+  /* Per-person usage stats for the admin screen: every completed
+  download adds its photo count + one download to this device's
+  usage_stats doc (admin groups by bound name) and to today's
+  usage_daily doc (the anomaly check compares today with the
+  device's usual days, including late-night volume). Offline
+  downloads queue on the device and flush once reachable. */
+  var USAGE_STATS_KEY = "photo-rename-usage-pending-v1";
+  var usageFlushInFlight = false;
+  function recordUsageStats(photos){
+  var binding = getBinding();
+  if (!binding || !photos) return;
+  var pending = loadJson(USAGE_STATS_KEY, null) ||
+    { photos: 0, downloads: 0, nightPhotos: 0, lastMs: 0, date: todayKey()};
+  if (pending.date !== todayKey() && !pending.photos && !pending.downloads)
+    pending = { photos: 0, downloads: 0, nightPhotos: 0, lastMs: 0, date: todayKey()};
+  pending.photos += photos;
+  pending.downloads += 1;
+  var hour = new Date().getHours();
+  if (hour >= 0 && hour < 5) pending.nightPhotos = (pending.nightPhotos || 0) + photos;
+  pending.lastMs = Date.now();
+  if (!pending.date) pending.date = todayKey();
+  saveJson(USAGE_STATS_KEY, pending);
+  flushUsageStats();
+  }
+  function flushUsageStats(){
+  var binding = getBinding();
+  if (!firebaseDb || !binding || usageFlushInFlight) return;
+  var pending = loadJson(USAGE_STATS_KEY, null);
+  if (!pending || (!pending.photos && !pending.downloads)) return;
+  usageFlushInFlight = true;
+  var sent = {
+    photos: pending.photos, downloads: pending.downloads,
+    nightPhotos: pending.nightPhotos || 0, lastMs: pending.lastMs,
+    date: pending.date || todayKey()
+  };
+  var inc = firebase.firestore.FieldValue.increment;
+  var batch = firebaseDb.batch();
+  batch.set(firebaseDb.collection("usage_stats").doc(deviceId), {
+  deviceId: deviceId,
+  name: binding.name || "",
+  code: binding.code || "",
+  tier: binding.tier || "",
+  photos: inc(sent.photos),
+  downloads: inc(sent.downloads),
+  lastUsedAt: firebase.firestore.FieldValue.serverTimestamp(),
+  lastUsedAtMillis: sent.lastMs || Date.now()
+  }, { merge: true});
+  batch.set(firebaseDb.collection("usage_daily").doc(sent.date + "_" + deviceId), {
+  date: sent.date,
+  deviceId: deviceId,
+  name: binding.name || "",
+  photos: inc(sent.photos),
+  downloads: inc(sent.downloads),
+  nightPhotos: inc(sent.nightPhotos),
+  lastUsedAtMillis: sent.lastMs || Date.now()
+  }, { merge: true});
+  batch.commit().then(function(){
+  usageFlushInFlight = false;
+  var now = loadJson(USAGE_STATS_KEY, null) ||
+    { photos: 0, downloads: 0, nightPhotos: 0, lastMs: 0, date: todayKey()};
+  now.photos = Math.max(0, now.photos - sent.photos);
+  now.downloads = Math.max(0, now.downloads - sent.downloads);
+  now.nightPhotos = Math.max(0, (now.nightPhotos || 0) - sent.nightPhotos);
+  if (!now.photos && !now.downloads){ now.lastMs = 0; now.date = todayKey(); }
+  saveJson(USAGE_STATS_KEY, now);
+  if (now.photos || now.downloads) flushUsageStats();
+  }).catch(function(){ usageFlushInFlight = false;});
+  }
   function initFirebase(){
   if (typeof firebase === "undefined" ||!firebase.initializeApp ||!firebase.firestore){
   boardState = "offline";
@@ -5590,6 +6135,7 @@
   return;
   }
   registerVisitor();
+  flushUsageStats();
   firebaseDb.collection("messages").orderBy("createdAt", "desc").limit(200)
   .onSnapshot(function(snap){
   remoteComments = snap.docs.map(function(doc){
@@ -5598,7 +6144,8 @@
   : (d.createdAt && d.createdAt.toMillis? d.createdAt.toMillis(): Date.now());
   return {
   id: doc.id, name: d.name || "", cat: d.cat || "其他",
-  text: String(d.text || ""), at: at, deviceId: d.deviceId || ""
+  text: String(d.text || ""), at: at, deviceId: d.deviceId || "",
+  isAdmin: !!d.isAdmin, replyToName: d.replyToName || ""
   };
   }).filter(function(c){ return c.text;});
   boardState = "online";
@@ -5631,6 +6178,7 @@
   networkOffline = false;
   if (boardState === "offline" && remoteComments === null) boardState = "loading";
   registerVisitor();
+  flushUsageStats();
   syncPending();
   renderComments();
   });
@@ -5663,6 +6211,9 @@
   });
   if (localComments.length > 200) localComments.length = 200;
   saveJson(COMMENT_KEY, localComments);
+  notifyLineInstant(($("commentName").value.trim()
+    ? $("commentName").value.trim() + " 留言：" : "有人留言：") +
+    text.slice(0, 40));
   $("commentText").value = "";
   renderComments();
   $("commentStatus").textContent = firebaseDb && boardState === "online"
@@ -5759,7 +6310,7 @@
   ?admin=1 opens the management screen (generate codes, see every
   code / binding / repeat attempt). No sign-in for now, per spec:
   the entry is hidden, hardening comes later. */
-  var pendingCode = "", pendingIssuedTo = "", gateBusy = false;
+  var pendingCode = "", pendingIssuedTo = "", pendingTier = "", gateBusy = false;
   var adminCodesById = {};
 
   function isAdminMode(){
@@ -5767,7 +6318,8 @@
   }
   function refreshInert(){
     var locked = document.documentElement.getAttribute("data-access") !== "bound";
-    var block = locked || isAdminMode();
+    var block = locked || isAdminMode() ||
+      (maintenanceOn && !isAdminMode());
     [document.querySelector(".wrap"), $("actionbar"), $("downloadFab"), $("tour")]
       .forEach(function(el){
         if (el && "inert" in el) el.inert = block;
@@ -5789,6 +6341,10 @@
     if (binding){
       el.textContent = "已綁定：" + binding.name +
         (binding.code ? "（邀請碼 " + binding.code + "）" : "") +
+        "，等級：" + tierLabel(binding.tier || "") +
+        (binding.tier === "general"
+          ? "，今天已下載 " + todayDownloadedPhotos() + " / " + DAILY_LIMIT + " 張"
+          : "") +
         "。這台裝置之後打開直接進，不用再輸邀請碼。";
       if (!$("commentName").value) $("commentName").value = binding.name;
     } else {
@@ -5799,6 +6355,7 @@
     document.documentElement.setAttribute("data-access", "bound");
     refreshInert();
     updateBindingUI();
+    startPresence();
   }
   function lockTool(msg){
     try { localStorage.removeItem(BINDING_KEY); } catch (e) {}
@@ -5825,6 +6382,258 @@
     var clean = String(raw || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
     if (clean.length === 8) return clean.slice(0, 4) + "-" + clean.slice(4);
     return String(raw || "").trim().toUpperCase();
+  }
+  /* Expiry chosen by the admin when the code was generated
+  (expiresAtMillis / expiresAt); 0 = never expires (older codes). */
+  function codeExpiryMs(d){
+    return tsMillis(d.expiresAtMillis) || tsMillis(d.expiresAt) || 0;
+  }
+  function codeExpired(d){
+    var exp = codeExpiryMs(d);
+    return !!exp && exp <= Date.now();
+  }
+  /* Blacklist (Firestore "blacklist"): a blocked device id or name
+  cannot bind even with a fresh code, and a bound device that gets
+  blacklisted is locked back to the gate on its next open. A failed
+  check never blocks anyone (offline tolerance, same as binding). */
+  function checkBlacklisted(name){
+    if (!firebaseDb) return Promise.resolve(false);
+    var values = [deviceId];
+    var cleanName = String(name || "").trim();
+    if (cleanName && cleanName !== deviceId) values.push(cleanName);
+    return withTimeout(
+      firebaseDb.collection("blacklist").where("value", "in", values)
+        .get({ source: "server" }), 10000
+    ).then(function(snap){
+      var blocked = false;
+      snap.docs.forEach(function(doc){
+        var d = doc.data() || {};
+        if (d.type === "device" && d.value === deviceId) blocked = true;
+        if (d.type === "name" && cleanName && d.value === cleanName) blocked = true;
+      });
+      return blocked;
+    }).catch(function(){ return false; });
+  }
+  var BLACKLIST_MSG = "此裝置已被封鎖，無法使用這個工具。如有疑問，請聯絡管理員。";
+
+  /* ----- user tiers: general = 50 photos/day, VIP = unlimited.
+  Bindings from before tiers existed have no tier and stay
+  unlimited, so existing users are never suddenly capped. ----- */
+  var DAILY_LIMIT = 50;
+  var DAILY_COUNT_KEY = "photo-rename-daily-count-v1";
+  function bindingTier(){
+    var b = getBinding();
+    return b ? String(b.tier || "") : "";
+  }
+  function tierLabel(tier){
+    if (tier === "vip") return "VIP";
+    if (tier === "general") return "一般用戶";
+    return "未分級（不限）";
+  }
+  function todayDownloadedPhotos(){
+    var saved = loadJson(DAILY_COUNT_KEY, null);
+    return saved && saved.date === todayKey() ? (saved.photos || 0) : 0;
+  }
+  function recordDailyPhotos(count){
+    saveJson(DAILY_COUNT_KEY, {
+      date: todayKey(), photos: todayDownloadedPhotos() + count
+    });
+  }
+  /* Returns true when this download may go ahead. */
+  function checkDailyLimit(count){
+    if (bindingTier() !== "general") return true;
+    var used = todayDownloadedPhotos();
+    if (used >= DAILY_LIMIT){
+      showOk("今日用量已達上限（一般用戶一天 " + DAILY_LIMIT +
+        " 張），請明天再試。需要更多張數請聯絡管理員升級 VIP。");
+      return false;
+    }
+    if (used + count > DAILY_LIMIT){
+      showOk("今日用量已達上限：一般用戶一天 " + DAILY_LIMIT + " 張，今天已下載 " +
+        used + " 張、還剩 " + (DAILY_LIMIT - used) + " 張，這批 " + count +
+        " 張超過上限，請減少張數或明天再試。");
+      return false;
+    }
+    return true;
+  }
+
+  /* ----- auto lockout: >5 wrong invite codes locks this device
+  for 30 minutes. Counted on the device and mirrored to Firestore
+  "lockouts" so the admin can see it and unlock early; a manual
+  unlock in the admin screen clears the local lock on next try. ----- */
+  var LOCKOUT_KEY = "photo-rename-lockout-v1";
+  var LOCKOUT_MAX_FAILS = 5, LOCKOUT_MS = 30 * 60 * 1000;
+  function lockoutState(){
+    return loadJson(LOCKOUT_KEY, null) || { fails: 0, lockedUntil: 0 };
+  }
+  function saveLockoutState(s){ saveJson(LOCKOUT_KEY, s); }
+  function lockoutRemainingMs(){
+    var s = lockoutState();
+    return Math.max(0, (s.lockedUntil || 0) - Date.now());
+  }
+  function lockoutMessage(){
+    var mins = Math.max(1, Math.ceil(lockoutRemainingMs() / 60000));
+    return "此裝置已暫時鎖定，請 " + mins + " 分鐘後再試（試錯邀請碼太多次，自動鎖定 30 分鐘）。";
+  }
+  function recordCodeFailure(){
+    var s = lockoutState();
+    if (s.lockedUntil && s.lockedUntil <= Date.now()) s = { fails: 0, lockedUntil: 0 };
+    s.fails = (s.fails || 0) + 1;
+    if (s.fails > LOCKOUT_MAX_FAILS){
+      s.lockedUntil = Date.now() + LOCKOUT_MS;
+      if (firebaseDb){
+        firebaseDb.collection("lockouts").doc(deviceId).set({
+          deviceId: deviceId,
+          fails: s.fails,
+          lockedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          lockedAtMillis: Date.now(),
+          unlockAtMillis: s.lockedUntil
+        }).catch(function(){});
+      }
+    }
+    saveLockoutState(s);
+    return s;
+  }
+  function resetCodeFailures(){
+    saveLockoutState({ fails: 0, lockedUntil: 0 });
+  }
+  /* Every wrong-code try is also logged to "code_failures" so the
+  admin anomaly check can spot bursts (e.g. >10 tries in an hour).
+  Separate from "code_attempts" (re-used codes = leak signal). */
+  function logCodeFailure(code, reason){
+    if (!firebaseDb) return;
+    firebaseDb.collection("code_failures").add({
+      code: code, deviceId: deviceId, reason: reason || "",
+      at: Date.now(),
+      attemptedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }).catch(function(){});
+  }
+  function codeFailureSuffix(state){
+    if (state.lockedUntil && state.lockedUntil > Date.now())
+      return " " + lockoutMessage();
+    var left = LOCKOUT_MAX_FAILS + 1 - (state.fails || 0);
+    return left > 0 && state.fails >= 3
+      ? "（已試錯 " + state.fails + " 次，再錯 " + left + " 次這台裝置會被鎖定 30 分鐘）"
+      : "";
+  }
+  /* Locked locally? Ask Firestore: if the admin already unlocked
+  (doc removed / expired), clear the local lock and let them try. */
+  function checkLockout(){
+    if (!lockoutRemainingMs()) return Promise.resolve(false);
+    if (!firebaseDb || !navigator.onLine) return Promise.resolve(true);
+    return withTimeout(
+      firebaseDb.collection("lockouts").doc(deviceId).get({ source: "server" }), 8000
+    ).then(function(doc){
+      var d = doc.exists ? (doc.data() || {}) : {};
+      var until = tsMillis(d.unlockAtMillis) || tsMillis(d.unlockAt);
+      if (!doc.exists || until <= Date.now()){
+        resetCodeFailures();
+        return false;
+      }
+      var s = lockoutState();
+      s.lockedUntil = until;
+      saveLockoutState(s);
+      return true;
+    }).catch(function(){ return lockoutRemainingMs() > 0; });
+  }
+
+  /* ----- presence heartbeat: bound devices report every 30s to
+  Firestore "presence" so the admin screen shows who is online.
+  No heartbeat for 2 minutes = offline. ----- */
+  var presenceTimer = null, presenceOpenedMs = 0;
+  function sendPresence(){
+    var binding = getBinding();
+    if (!firebaseDb || !binding) return;
+    if (!presenceOpenedMs) presenceOpenedMs = Date.now();
+    firebaseDb.collection("presence").doc(deviceId).set({
+      deviceId: deviceId,
+      name: binding.name || "",
+      code: binding.code || "",
+      tier: binding.tier || "",
+      openedAtMillis: presenceOpenedMs,
+      lastSeen: firebase.firestore.FieldValue.serverTimestamp(),
+      lastSeenMillis: Date.now(),
+      ua: String(navigator.userAgent || "").slice(0, 160)
+    }, { merge: true }).catch(function(){});
+  }
+  function startPresence(){
+    if (presenceTimer || !getBinding()) return;
+    sendPresence();
+    presenceTimer = setInterval(sendPresence, 30000);
+  }
+  window.addEventListener("beforeunload", function(){
+    if (firebaseDb && getBinding() && presenceOpenedMs){
+      try { firebaseDb.collection("presence").doc(deviceId).delete(); } catch (e) {}
+    }
+  });
+  document.addEventListener("visibilitychange", function(){
+    if (!document.hidden) sendPresence();
+  });
+
+  /* ----- maintenance switch (settings/maintenance): when on,
+  everyone except the admin screen sees 暫停使用中. Checked on
+  open, every minute, and on reconnect; offline never blocks. ----- */
+  var maintenanceOn = false;
+  function applyMaintenance(on){
+    maintenanceOn = !!on;
+    if (maintenanceOn) document.documentElement.setAttribute("data-maintenance", "1");
+    else document.documentElement.removeAttribute("data-maintenance");
+    refreshInert();
+  }
+  function checkMaintenance(){
+    if (!firebaseDb || !navigator.onLine) return Promise.resolve(maintenanceOn);
+    return withTimeout(
+      firebaseDb.collection("settings").doc("maintenance").get({ source: "server" }), 8000
+    ).then(function(doc){
+      var d = doc.exists ? (doc.data() || {}) : {};
+      applyMaintenance(!!d.enabled);
+      return maintenanceOn;
+    }).catch(function(){ return maintenanceOn; });
+  }
+  setInterval(checkMaintenance, 60000);
+  window.addEventListener("online", checkMaintenance);
+
+  /* ----- instant LINE notification from the actor's device -----
+  When the admin enables 即時通知， the webhook relay URL is stored
+  in settings/line_notify and the device that just bound / posted
+  a message pings it immediately, so the admin's LINE gets the
+  notice even with the admin screen closed. Fire-and-forget: a
+  failed ping never blocks binding or posting. The channel token
+  itself is never stored in Firestore. */
+  var lineInstantCache = null;
+  function notifyLineInstant(text){
+    if (!firebaseDb || !navigator.onLine) return;
+    function send(webhook){
+      if (!webhook) return;
+      fetch(webhook, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: "【照片改名工具】" + text,
+          source: "photo-rename-instant",
+          at: new Date().toISOString()
+        })
+      }).catch(function(){
+        fetch(webhook, {
+          method: "POST", mode: "no-cors",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({
+            text: "【照片改名工具】" + text,
+            source: "photo-rename-instant",
+            at: new Date().toISOString()
+          })
+        }).catch(function(){});
+      });
+    }
+    if (lineInstantCache !== null){ send(lineInstantCache); return; }
+    withTimeout(
+      firebaseDb.collection("settings").doc("line_notify").get({ source: "server" }),
+      8000
+    ).then(function(doc){
+      var d = doc.exists ? (doc.data() || {}) : {};
+      lineInstantCache = d.enabled && d.webhook ? String(d.webhook) : "";
+      send(lineInstantCache);
+    }).catch(function(){});
   }
   function logCodeAttempt(code){
     if (!firebaseDb) return;
@@ -5860,26 +6669,55 @@
     $("gateVerifyBtn").disabled = true;
     $("gateVerifyBtn").textContent = "驗證中…";
     setGateStatus("", "");
-    withTimeout(
-      firebaseDb.collection("invite_codes").doc(code).get({ source: "server" }),
-      15000
-    ).then(function(doc){
+    checkLockout().then(function(locked){
+      if (locked){
+        setGateStatus(lockoutMessage(), "err");
+        return null;
+      }
+      return checkBlacklisted("");
+    }).then(function(blocked){
+      if (blocked === null) return null;
+      if (blocked){
+        setGateStatus(BLACKLIST_MSG, "err");
+        return null;
+      }
+      return withTimeout(
+        firebaseDb.collection("invite_codes").doc(code).get({ source: "server" }),
+        15000
+      );
+    }).then(function(doc){
+      if (!doc) return;
       if (!doc.exists){
-        setGateStatus("邀請碼不存在，請確認有沒有打錯，或向管理員要一組新的邀請碼。", "err");
+        logCodeFailure(code, "not-found");
+        setGateStatus("邀請碼不存在，請確認有沒有打錯，或向管理員要一組新的邀請碼。" +
+          codeFailureSuffix(recordCodeFailure()), "err");
         return;
       }
       var d = doc.data() || {};
       if (d.status === "used"){
         logCodeAttempt(code);
-        setGateStatus("邀請碼已使用過：一組邀請碼只能綁定一台裝置，這組已經被用掉了。請向管理員要一組屬於你的新邀請碼。", "err");
+        logCodeFailure(code, "used");
+        setGateStatus("邀請碼已使用過：一組邀請碼只能綁定一台裝置，這組已經被用掉了。請向管理員要一組屬於你的新邀請碼。" +
+          codeFailureSuffix(recordCodeFailure()), "err");
+        return;
+      }
+      if (d.status === "disabled"){
+        setGateStatus("這組邀請碼已被管理員停用，不能再用來綁定。請向管理員要一組新的邀請碼。", "err");
+        return;
+      }
+      if (codeExpired(d)){
+        setGateStatus("這組邀請碼已過期（到期時間 " + fmtAdminTime(codeExpiryMs(d)) +
+          "），不能再用來綁定。請向管理員要一組新的邀請碼。", "err");
         return;
       }
       if (d.status !== "unused"){
         setGateStatus("這組邀請碼目前不能使用，請向管理員確認。", "err");
         return;
       }
+      resetCodeFailures();
       pendingCode = code;
       pendingIssuedTo = String(d.issuedTo || "");
+      pendingTier = String(d.tier || "");
       setGateStep(true);
       if (pendingIssuedTo && !$("gateNameInput").value)
         $("gateNameInput").value = pendingIssuedTo;
@@ -5910,13 +6748,19 @@
     $("gateBindBtn").textContent = "綁定中…";
     var codeRef = firebaseDb.collection("invite_codes").doc(code);
     var deviceRef = firebaseDb.collection("device_bindings").doc(deviceId);
-    /* Transaction: the code flips to used and the device binding is
-    written together, so two devices racing one code cannot both win. */
-    withTimeout(firebaseDb.runTransaction(function(tx){
+    /* Blacklist by device id or by the name just typed: blocked
+    either way, and the code stays unused. */
+    checkBlacklisted(name).then(function(blocked){
+      if (blocked) throw { accessError: "blacklisted" };
+      /* Transaction: the code flips to used and the device binding is
+      written together, so two devices racing one code cannot both win. */
+      return withTimeout(firebaseDb.runTransaction(function(tx){
       return tx.get(codeRef).then(function(doc){
         if (!doc.exists) throw { accessError: "missing" };
         var d = doc.data() || {};
         if (d.status === "used") throw { accessError: "used" };
+        if (d.status === "disabled") throw { accessError: "disabled" };
+        if (codeExpired(d)) throw { accessError: "expired", expiresMs: codeExpiryMs(d) };
         if (d.status !== "unused") throw { accessError: "disabled" };
         var now = Date.now();
         tx.update(codeRef, {
@@ -5930,13 +6774,15 @@
           deviceId: deviceId,
           name: name,
           code: code,
+          tier: String(d.tier || "general"),
           issuedTo: String(d.issuedTo || ""),
           boundAt: firebase.firestore.FieldValue.serverTimestamp(),
           boundAtMillis: now
         });
       });
-    }), 20000).then(function(){
-      var binding = { deviceId: deviceId, name: name, code: code, boundAt: Date.now() };
+      }), 20000);
+    }).then(function(){
+      var binding = { deviceId: deviceId, name: name, code: code, tier: pendingTier || "general", boundAt: Date.now() };
       var saved = true;
       try { localStorage.setItem(BINDING_KEY, JSON.stringify(binding)); }
       catch (e) { saved = false; }
@@ -5945,12 +6791,17 @@
       setGateStep(false);
       unlockTool();
       registerVisitor();
+      notifyLineInstant(name + " 綁定了一台裝置");
       showOk(saved
         ? "綁定成功，歡迎 " + name + "！這台裝置之後打開直接進，不用再輸邀請碼，離線也能用。"
         : "綁定成功，歡迎 " + name + "！但這個瀏覽器封鎖了儲存，下次打開可能需要一組新的邀請碼。");
       maybeShowTour(state.files.length > 0, false);
     }).catch(function(err){
-      if (err && err.accessError === "used"){
+      if (err && err.accessError === "blacklisted"){
+        pendingCode = ""; pendingIssuedTo = "";
+        setGateStep(false);
+        setGateStatus(BLACKLIST_MSG, "err");
+      } else if (err && err.accessError === "used"){
         logCodeAttempt(code);
         pendingCode = ""; pendingIssuedTo = "";
         setGateStep(false);
@@ -5959,8 +6810,16 @@
         pendingCode = ""; pendingIssuedTo = "";
         setGateStep(false);
         setGateStatus("邀請碼不存在，請向管理員要一組新的邀請碼。", "err");
+      } else if (err && err.accessError === "expired"){
+        pendingCode = ""; pendingIssuedTo = "";
+        setGateStep(false);
+        setGateStatus("這組邀請碼已過期" +
+          (err.expiresMs ? "（到期時間 " + fmtAdminTime(err.expiresMs) + "）" : "") +
+          "，不能再用來綁定。請向管理員要一組新的邀請碼。", "err");
       } else if (err && err.accessError === "disabled"){
-        setGateStatus("這組邀請碼目前不能使用，請向管理員確認。", "err");
+        pendingCode = ""; pendingIssuedTo = "";
+        setGateStep(false);
+        setGateStatus("這組邀請碼已被管理員停用，不能再用來綁定。請向管理員要一組新的邀請碼。", "err");
       } else {
         setGateStatus(accessErrorMessage(err, "綁定"), "err");
       }
@@ -5986,12 +6845,17 @@
         return;
       }
       var d = doc.data() || {};
-      if (d.name && (d.name !== binding.name || (d.code || "") !== (binding.code || ""))){
+      if (d.name && (d.name !== binding.name || (d.code || "") !== (binding.code || "") ||
+          (d.tier || "") !== (binding.tier || ""))){
         binding.name = String(d.name);
         binding.code = String(d.code || binding.code || "");
+        binding.tier = String(d.tier || "");
         try { localStorage.setItem(BINDING_KEY, JSON.stringify(binding)); } catch (e) {}
         updateBindingUI();
       }
+      return checkBlacklisted(binding.name);
+    }).then(function(blocked){
+      if (blocked) lockTool(BLACKLIST_MSG);
     }).catch(function(){ /* offline tolerance: stay in */ });
   }
 
@@ -6059,49 +6923,38 @@
     }
     return "";
   }
-  function renderAdmin(codes, devices, attempts){
-    adminCodesById = {};
-    codes.forEach(function(c){ adminCodesById[c.code] = c; });
-    var unused = codes.filter(function(c){ return c.status !== "used"; });
-    var used = codes.filter(function(c){ return c.status === "used"; });
-    $("adminStatUnused").textContent = unused.length;
-    $("adminStatUsed").textContent = used.length;
-    $("adminStatDevices").textContent = devices.length;
-    $("adminStatAttempts").textContent = attempts.length;
+  /* ----- admin data + rendering -----
+  Everything the admin screen shows is cached here after each load,
+  so the LINE Bot simulation and anomaly check can answer instantly. */
+  var adminCache = {
+    codes: [], devices: [], attempts: [], messages: [], visitors: [],
+    blacklist: [], usage: [], usageDaily: [], failures: [], lockouts: [],
+    maintenance: false, loaded: false
+  };
+  var adminReplyOpenId = "";
 
-    var sortedCodes = unused.concat(used);
-    $("adminCodeEmpty").hidden = sortedCodes.length > 0;
-    $("adminCodeList").innerHTML = sortedCodes.map(function(c){
-      var isUsed = c.status === "used";
-      var meta = "給誰：<b>" + esc(c.issuedTo || "未填") + "</b> · 建立：" +
-        esc(fmtAdminTime(c.createdMs));
-      if (isUsed){
-        meta += "<br>被誰用掉：<b>" + esc(c.usedBy || "未填名字") + "</b> · 使用時間：" +
-          esc(fmtAdminTime(c.usedMs)) +
-          "<br>綁定裝置：<span class=\"mono dev\">" + esc(c.deviceId || "—") + "</span>";
-      }
-      return "<li class=\"admin-item\"><div class=\"admin-item-top\">" +
-        "<span class=\"code mono\">" + esc(c.code) + "</span>" +
-        "<span class=\"pill " + (isUsed ? "used" : "unused") + "\">" +
-        (isUsed ? "已使用" : "未使用") + "</span><span class=\"spacer\"></span>" +
-        (isUsed ? "" :
-          "<button class=\"btn small\" type=\"button\" data-copy-code=\"" +
-          esc(c.code) + "\">複製邀請碼</button>") +
-        "</div><div class=\"admin-meta\">" + meta + "</div></li>";
-    }).join("");
-
-    $("adminDeviceEmpty").hidden = devices.length > 0;
-    $("adminDeviceList").innerHTML = devices.map(function(d){
-      return "<li class=\"admin-item\"><div class=\"admin-item-top\">" +
-        "<span class=\"who\">" + esc(d.name || "未填名字") + "</span>" +
-        "<span class=\"pill unused\">已綁定</span></div>" +
-        "<div class=\"admin-meta\">綁定時間：" + esc(fmtAdminTime(d.boundMs)) +
-        " · 邀請碼：<span class=\"mono\">" + esc(d.code || "—") + "</span>" +
-        "<br>裝置：<span class=\"mono dev\">" + esc(d.deviceId || "—") + "</span></div></li>";
-    }).join("");
-
-    /* Aggregate repeat attempts per code: how many times, when last,
-    and from which device(s) — the leak signal. */
+  function codeState(c){
+    var now = Date.now();
+    if (c.status === "disabled") return "disabled";
+    if (c.status === "used" || c.usedBy) return "used";
+    if (c.expiresMs && c.expiresMs <= now) return "expired";
+    if (c.expiresMs && c.expiresMs - now < 24 * 60 * 60 * 1000) return "soon";
+    return "unused";
+  }
+  function expiryText(c){
+    var st = codeState(c);
+    if (!c.expiresMs) return "有效期限：永不過期";
+    var when = fmtAdminTime(c.expiresMs);
+    if (st === "expired")
+      return "<span class=\"expire-over\">已過期（到期時間 " + esc(when) + "）</span>";
+    if (st === "soon"){
+      var hrs = Math.max(1, Math.round((c.expiresMs - Date.now()) / 3600000));
+      return "<span class=\"expire-soon\">快到期：剩不到 1 天（約 " + hrs +
+        " 小時，到期時間 " + esc(when) + "）</span>";
+    }
+    return "到期時間：" + esc(when);
+  }
+  function aggregateAttempts(attempts){
     var byCode = {}, order = [];
     attempts.forEach(function(a){
       if (!byCode[a.code]){
@@ -6114,58 +6967,423 @@
       if (a.deviceId) g.devices[a.deviceId] = true;
     });
     order.sort(function(a, b){ return b.lastMs - a.lastMs; });
-    $("adminAttemptEmpty").hidden = order.length > 0;
-    $("adminAttemptList").innerHTML = order.map(function(g){
-      var orig = adminCodesById[g.code];
-      var meta = "最後一次：" + esc(fmtAdminTime(g.lastMs));
-      if (orig){
-        meta += " · 這組碼原本給：<b>" + esc(orig.issuedTo || "未填") + "</b>" +
-          (orig.usedBy ? "（" + esc(orig.usedBy) + " 已綁定）" : "");
+    return order;
+  }
+  function attemptMetaHtml(g){
+    var orig = adminCodesById[g.code];
+    var meta = "最後一次：" + esc(fmtAdminTime(g.lastMs));
+    if (orig){
+      meta += " · 這組碼原本給：<b>" + esc(orig.issuedTo || "未填") + "</b>" +
+        (orig.usedBy ? "（" + esc(orig.usedBy) + " 已綁定）" : "");
+    }
+    meta += "<br>試的裝置：" + Object.keys(g.devices).map(function(dev){
+      return "<span class=\"mono dev\">" + esc(dev) + "</span>";
+    }).join("、");
+    return meta;
+  }
+  function renderLeakAlert(attempts){
+    var box = $("adminLeakAlert");
+    var groups = aggregateAttempts(attempts);
+    if (!groups.length){
+      box.className = "admin-alert ok";
+      box.textContent = "✓ 目前沒有外流紀錄（沒有邀請碼被重複試用）";
+      return;
+    }
+    box.className = "admin-alert bad";
+    box.innerHTML =
+      "<button type=\"button\" id=\"adminLeakToggle\" aria-expanded=\"false\">" +
+      "⚠ 有邀請碼被重複試用（共 " + attempts.length + " 次、" + groups.length +
+      " 組碼）— 點一下展開看是哪組碼</button>" +
+      "<div class=\"alert-detail\" id=\"adminLeakDetail\" hidden>" +
+      "<ul class=\"admin-list\">" + groups.map(function(g){
+        return "<li class=\"admin-item\"><div class=\"admin-item-top\">" +
+          "<span class=\"code mono\">" + esc(g.code) + "</span>" +
+          "<span class=\"pill warn\">重複試了 " + g.count + " 次</span></div>" +
+          "<div class=\"admin-meta\">" + attemptMetaHtml(g) + "</div></li>";
+      }).join("") + "</ul></div>";
+  }
+  function renderAdminCodesDevicesAttempts(){
+    var codes = adminCache.codes, devices = adminCache.devices,
+        attempts = adminCache.attempts;
+    adminCodesById = {};
+    codes.forEach(function(c){ adminCodesById[c.code] = c; });
+    var usable = codes.filter(function(c){
+      var st = codeState(c); return st === "unused" || st === "soon";
+    });
+    var used = codes.filter(function(c){ return codeState(c) === "used"; });
+    $("adminStatUnused").textContent = usable.length;
+    $("adminStatUsed").textContent = used.length;
+    $("adminStatDevices").textContent = devices.length;
+    $("adminStatAttempts").textContent = attempts.length;
+    renderLeakAlert(attempts);
+
+    var rank = { soon: 0, unused: 1, expired: 2, disabled: 3, used: 4 };
+    var sortedCodes = codes.slice().sort(function(a, b){
+      var r = rank[codeState(a)] - rank[codeState(b)];
+      return r !== 0 ? r : b.createdMs - a.createdMs;
+    });
+    $("adminCodeEmpty").hidden = sortedCodes.length > 0;
+    $("adminCodeList").innerHTML = sortedCodes.map(function(c){
+      var st = codeState(c);
+      var pill = st === "used" ? "<span class=\"pill used\">已使用</span>"
+        : st === "disabled" ? "<span class=\"pill disabled\">已停用</span>"
+        : st === "expired" ? "<span class=\"pill expired\">已過期</span>"
+        : st === "soon" ? "<span class=\"pill soon\">未使用 · 快到期</span>"
+        : "<span class=\"pill unused\">未使用</span>";
+      var tierPill = c.tier === "vip"
+        ? "<span class=\"pill vip\">VIP</span>"
+        : c.tier === "general" ? "<span class=\"pill general\">一般用戶</span>" : "";
+      var meta = "給誰：<b>" + esc(c.issuedTo || "未填") + "</b> · 建立：" +
+        esc(fmtAdminTime(c.createdMs)) + "<br>" + expiryText(c);
+      if (c.usedBy){
+        meta += "<br>被誰用掉：<b>" + esc(c.usedBy) + "</b> · 使用時間：" +
+          esc(fmtAdminTime(c.usedMs)) +
+          "<br>綁定裝置：<span class=\"mono dev\">" + esc(c.deviceId || "—") + "</span>";
       }
-      meta += "<br>試的裝置：" + Object.keys(g.devices).map(function(dev){
-        return "<span class=\"mono dev\">" + esc(dev) + "</span>";
-      }).join("、");
+      if (st === "disabled" && c.disabledMs)
+        meta += "<br>停用時間：" + esc(fmtAdminTime(c.disabledMs));
+      var ops = "<div class=\"admin-item-ops\">";
+      if (st === "unused" || st === "soon")
+        ops += "<button class=\"btn small\" type=\"button\" data-copy-code=\"" +
+          esc(c.code) + "\">複製邀請碼</button>";
+      if (st === "disabled")
+        ops += "<button class=\"btn small\" type=\"button\" disabled>已停用</button>";
+      else
+        ops += "<button class=\"btn small danger\" type=\"button\" data-disable-code=\"" +
+          esc(c.code) + "\">停用</button>";
+      ops += "</div>";
+      return "<li class=\"admin-item" + (st === "expired" ? " is-expired" : "") +
+        "\"><div class=\"admin-item-top\">" +
+        "<span class=\"code mono\">" + esc(c.code) + "</span>" + pill + tierPill +
+        "</div><div class=\"admin-meta\">" + meta + "</div>" + ops + "</li>";
+    }).join("");
+
+    $("adminDeviceEmpty").hidden = devices.length > 0;
+    $("adminDeviceList").innerHTML = devices.map(function(d){
+      var tierPill = d.tier === "vip"
+        ? "<span class=\"pill vip\">VIP</span>"
+        : d.tier === "general"
+          ? "<span class=\"pill general\">一般用戶</span>"
+          : "<span class=\"pill general\">未分級（不限）</span>";
+      return "<li class=\"admin-item\"><div class=\"admin-item-top\">" +
+        "<span class=\"who\">" + esc(d.name || "未填名字") + "</span>" +
+        "<span class=\"pill unused\">已綁定</span>" + tierPill + "</div>" +
+        "<div class=\"admin-meta\">綁定時間：" + esc(fmtAdminTime(d.boundMs)) +
+        " · 邀請碼：<span class=\"mono\">" + esc(d.code || "—") + "</span>" +
+        "<br>裝置：<span class=\"mono dev\">" + esc(d.deviceId || "—") + "</span></div>" +
+        "<div class=\"admin-item-ops\">" +
+        "<label style=\"font-size:13px;font-weight:700;color:var(--muted)\">等級 " +
+        "<select data-tier-device=\"" + esc(d.deviceId) + "\" aria-label=\"更改 " +
+        esc(d.name || "") + " 的等級\" style=\"min-height:38px;border:1px solid var(--line);" +
+        "border-radius:8px;background:var(--panel2);color:var(--ink);padding:4px 8px;font-size:13.5px\">" +
+        "<option value=\"general\"" + (d.tier === "general" ? " selected" : "") +
+        ">一般用戶（一天 50 張）</option>" +
+        "<option value=\"vip\"" + (d.tier === "vip" ? " selected" : "") +
+        ">VIP（不限張數）</option>" +
+        (d.tier ? "" : "<option value=\"\" selected>未分級（不限）</option>") +
+        "</select></label>" +
+        "<button class=\"btn small danger\" type=\"button\" data-disable-device=\"" +
+        esc(d.deviceId) + "\">停用（解除綁定）</button>" +
+        "<button class=\"btn small danger\" type=\"button\" data-blacklist-device=\"" +
+        esc(d.deviceId) + "\">加入黑名單</button>" +
+        "</div></li>";
+    }).join("");
+
+    var groups = aggregateAttempts(attempts);
+    $("adminAttemptEmpty").hidden = groups.length > 0;
+    $("adminAttemptList").innerHTML = groups.map(function(g){
       return "<li class=\"admin-item\"><div class=\"admin-item-top\">" +
         "<span class=\"code mono\">" + esc(g.code) + "</span>" +
         "<span class=\"pill warn\">重複試了 " + g.count + " 次</span></div>" +
-        "<div class=\"admin-meta\">" + meta + "</div></li>";
+        "<div class=\"admin-meta\">" + attemptMetaHtml(g) + "</div></li>";
     }).join("");
   }
+  function dateKeyOf(d){
+    var pad = function(n){ return (n < 10 ? "0" : "") + n; };
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  }
+  function renderTrend(){
+    var byDate = {};
+    adminCache.visitors.forEach(function(v){
+      if (!byDate[v.date]) byDate[v.date] = {};
+      byDate[v.date][v.deviceId || v.id] = v.name || "";
+    });
+    var days = [], now = new Date();
+    for (var i = 6; i >= 0; i--){
+      var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+      var key = dateKeyOf(d);
+      days.push({
+        key: key, date: d, isToday: i === 0,
+        count: byDate[key] ? Object.keys(byDate[key]).length : 0,
+        names: byDate[key] ? Object.keys(byDate[key]).map(function(k){
+          return byDate[key][k];
+        }).filter(Boolean) : []
+      });
+    }
+    adminCache.trendDays = days;
+    var max = Math.max.apply(null, days.map(function(d){ return d.count; }).concat([1]));
+    var weekTotal = days.reduce(function(s, d){ return s + d.count; }, 0);
+    $("adminTrendToday").textContent = days[6].count;
+    $("adminTrendYesterday").textContent = days[5].count;
+    $("adminTrendWeek").textContent = weekTotal;
+    $("adminTrendEmpty").hidden = weekTotal > 0;
+    var weekNames = ["日", "一", "二", "三", "四", "五", "六"];
+    $("adminTrendChart").innerHTML = days.map(function(d){
+      var h = Math.max(3, Math.round(d.count / max * 104));
+      return "<div class=\"trend-col" + (d.isToday ? " today" : "") + "\">" +
+        "<span class=\"n\">" + d.count + "</span>" +
+        "<div class=\"bar\" style=\"height:" + h + "px\"></div>" +
+        "<span class=\"d\">" + (d.date.getMonth() + 1) + "/" + d.date.getDate() +
+        "<br>週" + weekNames[d.date.getDay()] + (d.isToday ? "（今天）" : "") +
+        "</span></div>";
+    }).join("");
+    $("adminTrendChart").setAttribute("aria-label",
+      "最近 7 天每天使用人數：" + days.map(function(d){
+        return (d.date.getMonth() + 1) + "/" + d.date.getDate() + " " + d.count + " 人";
+      }).join("、"));
+  }
+  function renderAdminMessages(){
+    var msgs = adminCache.messages;
+    $("adminMessageEmpty").hidden = msgs.length > 0;
+    $("adminMessageList").innerHTML = msgs.map(function(m, i){
+      var open = adminReplyOpenId === m.id;
+      return "<li class=\"admin-item\"><div class=\"admin-item-top\">" +
+        "<span class=\"who\">" + esc(m.name || "匿名") + "</span>" +
+        "<span class=\"pill general\">" + esc(m.cat || "其他") + "</span>" +
+        (m.isAdmin ? "<span class=\"pill admin-reply\">管理員回覆</span>" : "") +
+        "<span class=\"admin-meta\" style=\"margin:0\">" + esc(fmtAdminTime(m.atMs)) +
+        (m.isAdmin && m.replyToName ? " · 回覆 " + esc(m.replyToName) : "") +
+        "</span></div>" +
+        "<p class=\"admin-msg-text\">" + esc(m.text) + "</p>" +
+        "<div class=\"admin-item-ops\">" +
+        "<button class=\"btn small\" type=\"button\" data-reply-message=\"" + i +
+        "\">回覆</button>" +
+        "<button class=\"btn small danger\" type=\"button\" data-delete-message=\"" + i +
+        "\">刪除</button></div>" +
+        "<div class=\"admin-reply-box\"" + (open ? "" : " hidden") + ">" +
+        "<textarea id=\"adminReplyText-" + i + "\" maxlength=\"500\" " +
+        "placeholder=\"以管理員身分回覆「" + esc(m.name || "匿名") +
+        "」，回覆會顯示在留言板上\"></textarea>" +
+        "<div class=\"row\">" +
+        "<button class=\"btn small primary\" type=\"button\" data-send-reply=\"" + i +
+        "\">送出回覆</button>" +
+        "<button class=\"btn small\" type=\"button\" data-cancel-reply=\"1\">取消</button>" +
+        "</div></div></li>";
+    }).join("");
+  }
+  function renderBlacklist(){
+    var list = adminCache.blacklist;
+    $("adminBlacklistEmpty").hidden = list.length > 0;
+    $("adminBlacklistList").innerHTML = list.map(function(b){
+      return "<li class=\"admin-item\"><div class=\"admin-item-top\">" +
+        "<span class=\"pill blacklist\">" +
+        (b.type === "name" ? "封鎖名字" : "封鎖裝置") + "</span>" +
+        "<span class=\"who\" style=\"word-break:break-all\">" + esc(b.value) + "</span>" +
+        "</div><div class=\"admin-meta\">加入時間：" + esc(fmtAdminTime(b.createdMs)) +
+        "</div><div class=\"admin-item-ops\">" +
+        "<button class=\"btn small\" type=\"button\" data-remove-blacklist=\"" +
+        esc(b.id) + "\">移除黑名單</button></div></li>";
+    }).join("");
+  }
+  function renderLockouts(){
+    var now = Date.now();
+    var list = adminCache.lockouts.slice().sort(function(a, b){
+      return b.lockedMs - a.lockedMs;
+    });
+    $("adminLockoutEmpty").hidden = list.length > 0;
+    $("adminLockoutList").innerHTML = list.map(function(l){
+      var active = l.unlockMs > now;
+      var dev = adminCache.devices.filter(function(d){
+        return d.deviceId === l.deviceId;
+      })[0];
+      return "<li class=\"admin-item\"><div class=\"admin-item-top\">" +
+        "<span class=\"who\">" + esc(dev ? (dev.name || "未填名字") : "未綁定裝置") +
+        "</span>" +
+        (active ? "<span class=\"pill disabled\">鎖定中</span>"
+                : "<span class=\"pill used\">已解鎖</span>") +
+        "</div><div class=\"admin-meta\">裝置：<span class=\"mono dev\">" +
+        esc(l.deviceId) + "</span><br>鎖定時間：" + esc(fmtAdminTime(l.lockedMs)) +
+        " · 解鎖時間：" + esc(fmtAdminTime(l.unlockMs)) +
+        " · 試錯次數：" + (l.fails || "—") + "</div>" +
+        (active
+          ? "<div class=\"admin-item-ops\"><button class=\"btn small\" type=\"button\" " +
+            "data-unlock-device=\"" + esc(l.deviceId) + "\">手動提前解鎖</button></div>"
+          : "") +
+        "</li>";
+    }).join("");
+  }
+  function renderUsageStats(){
+    var byName = {}, order = [];
+    adminCache.usage.forEach(function(u){
+      var name = u.name || "未填名字";
+      if (!byName[name]){
+        byName[name] = { name: name, photos: 0, downloads: 0, lastMs: 0, devices: 0 };
+        order.push(byName[name]);
+      }
+      var g = byName[name];
+      g.photos += u.photos || 0;
+      g.downloads += u.downloads || 0;
+      g.devices++;
+      if (u.lastMs > g.lastMs) g.lastMs = u.lastMs;
+    });
+    order.sort(function(a, b){ return b.photos - a.photos; });
+    $("adminUsageEmpty").hidden = order.length > 0;
+    $("adminUsageList").innerHTML = order.map(function(g){
+      return "<li class=\"admin-item\"><div class=\"admin-item-top\">" +
+        "<span class=\"who\">" + esc(g.name) + "</span>" +
+        "<span class=\"pill general\">" + g.devices + " 台裝置</span></div>" +
+        "<div class=\"usage-nums\">" +
+        "<span>改了 <b>" + g.photos + "</b> 張照片</span>" +
+        "<span>下載 <b>" + g.downloads + "</b> 次</span>" +
+        "<span>最後使用：" + esc(fmtAdminTime(g.lastMs)) + "</span>" +
+        "</div></li>";
+    }).join("");
+  }
+  function renderAnomaly(){
+    var today = todayKey();
+    var byDevice = {};
+    adminCache.usageDaily.forEach(function(u){
+      if (!byDevice[u.deviceId]) byDevice[u.deviceId] = { days: {}, name: u.name || "" };
+      byDevice[u.deviceId].days[u.date] = u;
+      if (u.name) byDevice[u.deviceId].name = u.name;
+    });
+    var found = [];
+    Object.keys(byDevice).forEach(function(devId){
+      var entry = byDevice[devId];
+      var t = entry.days[today];
+      if (!t) return;
+      var prev = Object.keys(entry.days).filter(function(d){ return d !== today; })
+        .sort().slice(-7).map(function(d){ return entry.days[d].photos || 0; });
+      var avg = prev.length
+        ? prev.reduce(function(s, n){ return s + n; }, 0) / prev.length : 0;
+      if (avg > 0 && t.photos >= 50 && t.photos > avg * 5){
+        found.push({ deviceId: devId, name: entry.name, atMs: t.lastMs,
+          reason: "單日用量暴增：平常一天約 " + Math.round(avg) +
+            " 張，今天已 " + t.photos + " 張（超過平常 5 倍）" });
+      } else if (!prev.length && t.photos >= 500){
+        found.push({ deviceId: devId, name: entry.name, atMs: t.lastMs,
+          reason: "單日用量異常高：沒有平常紀錄，今天已 " + t.photos + " 張" });
+      }
+      if ((t.nightPhotos || 0) >= 100){
+        found.push({ deviceId: devId, name: entry.name, atMs: t.lastMs,
+          reason: "半夜大量使用：今天 0 點到 5 點下載了 " + t.nightPhotos + " 張" });
+      }
+    });
+    var failsByDevice = {};
+    adminCache.failures.forEach(function(f){
+      if (!failsByDevice[f.deviceId]) failsByDevice[f.deviceId] = [];
+      failsByDevice[f.deviceId].push(f.atMs);
+    });
+    Object.keys(failsByDevice).forEach(function(devId){
+      var times = failsByDevice[devId].sort(function(a, b){ return a - b; });
+      for (var i = 0; i < times.length; i++){
+        var inHour = times.filter(function(t){
+          return t >= times[i] && t < times[i] + 3600000;
+        }).length;
+        if (inHour > 10){
+          var dev = adminCache.devices.filter(function(d){
+            return d.deviceId === devId;
+          })[0];
+          found.push({ deviceId: devId, name: dev ? dev.name : "",
+            atMs: times[i],
+            reason: "短時間重複試錯邀請碼：1 小時內試錯 " + inHour + " 次" });
+          break;
+        }
+      }
+    });
+    adminCache.anomalies = found;
+    $("adminAnomalyOk").hidden = found.length > 0;
+    if (!found.length)
+      $("adminAnomalyOk").textContent = "✓ 目前沒有異常（沒有裝置符合上面的異常規則）";
+    $("adminAnomalyList").innerHTML = found.map(function(a, i){
+      return "<li class=\"admin-item\"><div class=\"admin-item-top\">" +
+        "<span class=\"anomaly-bad\">⚠ 可能有異常</span>" +
+        "<span class=\"who\">" + esc(a.name || "未填名字") + "</span></div>" +
+        "<div class=\"admin-meta\">原因：<b>" + esc(a.reason) + "</b>" +
+        "<br>發生時間：" + esc(fmtAdminTime(a.atMs)) +
+        "<br>裝置：<span class=\"mono dev\">" + esc(a.deviceId) + "</span></div>" +
+        "<div class=\"admin-item-ops\">" +
+        "<button class=\"btn small danger-solid\" type=\"button\" " +
+        "data-anomaly-disable=\"" + i + "\">一鍵停用這台裝置</button></div></li>";
+    }).join("");
+  }
+  function renderMaintenanceState(){
+    var on = adminCache.maintenance;
+    $("adminMaintenanceToggle").checked = on;
+    $("adminMaintenanceState").textContent = on
+      ? "目前：暫停使用中（全部人進不去）"
+      : "目前：正常開放使用";
+    $("adminMaintenanceState").style.color = on ? "var(--danger)" : "";
+  }
+  function renderAllAdmin(){
+    renderAdminCodesDevicesAttempts();
+    renderTrend();
+    renderAdminMessages();
+    renderBlacklist();
+    renderLockouts();
+    renderUsageStats();
+    renderAnomaly();
+    renderMaintenanceState();
+  }
+
   function loadAdminData(){
     if (!navigator.onLine || !firebaseDb){
       setAdminStatus("需要連線才能讀取管理資料，請確認網路連線後按「重新整理」。", "info");
-      return;
+      return Promise.resolve(false);
     }
     setAdminStatus("管理資料讀取中…", "info");
-    function readAll(name){
-      return withTimeout(
-        firebaseDb.collection(name).limit(1000).get({ source: "server" }), 15000);
+    function settle(promise){
+      return promise.then(function(snap){ return { ok: true, snap: snap }; },
+        function(err){ return { ok: false, err: err }; });
     }
-    Promise.all([
-      readAll("invite_codes"), readAll("device_bindings"), readAll("code_attempts")
-    ]).then(function(snaps){
-      var codes = snaps[0].docs.map(function(doc){
+    function readAll(name){
+      return settle(withTimeout(
+        firebaseDb.collection(name).limit(1000).get({ source: "server" }), 15000));
+    }
+    var start7 = dateKeyOf(new Date(Date.now() - 6 * 86400000));
+    var start8 = dateKeyOf(new Date(Date.now() - 7 * 86400000));
+    return Promise.all([
+      readAll("invite_codes"), readAll("device_bindings"), readAll("code_attempts"),
+      readAll("messages"), readAll("blacklist"), readAll("usage_stats"),
+      readAll("code_failures"), readAll("lockouts"),
+      settle(withTimeout(firebaseDb.collection("daily_visitors")
+        .where("date", ">=", start7).limit(5000).get({ source: "server" }), 15000)),
+      settle(withTimeout(firebaseDb.collection("usage_daily")
+        .where("date", ">=", start8).limit(5000).get({ source: "server" }), 15000)),
+      settle(withTimeout(firebaseDb.collection("settings").doc("maintenance")
+        .get({ source: "server" }), 10000))
+    ]).then(function(r){
+      var failed = [];
+      function docs(i, label){
+        if (!r[i].ok){ failed.push(label); return []; }
+        return r[i].snap.docs;
+      }
+      adminCache.codes = docs(0, "邀請碼").map(function(doc){
         var d = doc.data() || {};
         return {
           code: adminField(d, ["code"]) || doc.id,
           issuedTo: adminField(d, ["issuedTo", "issued_to", "givenTo"]),
           status: adminField(d, ["status"]) || "unused",
+          tier: adminField(d, ["tier"]),
           usedBy: adminField(d, ["usedBy", "used_by"]),
           deviceId: adminField(d, ["deviceId", "device_id"]),
           createdMs: pickTime(d, ["createdAtMillis", "createdAt"]),
-          usedMs: pickTime(d, ["usedAtMillis", "usedAt"])
+          usedMs: pickTime(d, ["usedAtMillis", "usedAt"]),
+          expiresMs: pickTime(d, ["expiresAtMillis", "expiresAt"]),
+          disabledMs: pickTime(d, ["disabledAtMillis", "disabledAt"])
         };
-      }).sort(function(a, b){ return b.createdMs - a.createdMs; });
-      var devices = snaps[1].docs.map(function(doc){
+      });
+      adminCache.devices = docs(1, "綁定裝置").map(function(doc){
         var d = doc.data() || {};
         return {
           deviceId: adminField(d, ["deviceId", "device_id"]) || doc.id,
           name: adminField(d, ["name", "usedBy"]),
           code: adminField(d, ["code", "inviteCode"]),
+          tier: adminField(d, ["tier"]),
           boundMs: pickTime(d, ["boundAtMillis", "boundAt", "createdAtMillis", "createdAt"])
         };
       }).sort(function(a, b){ return b.boundMs - a.boundMs; });
-      var attempts = snaps[2].docs.map(function(doc){
+      adminCache.attempts = docs(2, "重複試用紀錄").map(function(doc){
         var d = doc.data() || {};
         return {
           code: adminField(d, ["code"]) || "（未知）",
@@ -6173,14 +7391,184 @@
           atMs: pickTime(d, ["at", "attemptedAtMillis", "attemptedAt", "time"])
         };
       });
-      renderAdmin(codes, devices, attempts);
-      setAdminStatus("", "");
-    }).catch(function(err){
-      setAdminStatus(err && err.code === "permission-denied"
-        ? "管理資料讀不到（權限未開放），請先處理 Firestore 規則後再按「重新整理」。"
-        : "管理資料讀取失敗，請確認網路連線後按「重新整理」。", "err");
+      adminCache.messages = docs(3, "留言").map(function(doc){
+        var d = doc.data() || {};
+        return {
+          id: doc.id, name: d.name || "", cat: d.cat || "其他",
+          text: String(d.text || ""), deviceId: d.deviceId || "",
+          isAdmin: !!d.isAdmin, replyToName: d.replyToName || "",
+          atMs: pickTime(d, ["at", "createdAt"])
+        };
+      }).filter(function(m){ return m.text; })
+        .sort(function(a, b){ return b.atMs - a.atMs; });
+      adminCache.blacklist = docs(4, "黑名單").map(function(doc){
+        var d = doc.data() || {};
+        return {
+          id: doc.id, type: d.type || "device", value: String(d.value || ""),
+          createdMs: pickTime(d, ["createdAtMillis", "createdAt"])
+        };
+      }).sort(function(a, b){ return b.createdMs - a.createdMs; });
+      adminCache.usage = docs(5, "使用統計").map(function(doc){
+        var d = doc.data() || {};
+        return {
+          deviceId: d.deviceId || doc.id, name: d.name || "",
+          photos: typeof d.photos === "number" ? d.photos : 0,
+          downloads: typeof d.downloads === "number" ? d.downloads : 0,
+          lastMs: pickTime(d, ["lastUsedAtMillis", "lastUsedAt"])
+        };
+      });
+      adminCache.failures = docs(6, "試錯紀錄").map(function(doc){
+        var d = doc.data() || {};
+        return { deviceId: d.deviceId || "", code: d.code || "",
+          atMs: pickTime(d, ["at", "attemptedAt"]) };
+      }).filter(function(f){ return f.deviceId && f.atMs; });
+      adminCache.lockouts = docs(7, "自動封鎖紀錄").map(function(doc){
+        var d = doc.data() || {};
+        return {
+          deviceId: d.deviceId || doc.id,
+          fails: typeof d.fails === "number" ? d.fails : 0,
+          lockedMs: pickTime(d, ["lockedAtMillis", "lockedAt"]),
+          unlockMs: pickTime(d, ["unlockAtMillis", "unlockAt"])
+        };
+      });
+      adminCache.visitors = docs(8, "人數趨勢").map(function(doc){
+        var d = doc.data() || {};
+        return { id: doc.id, date: d.date || "", deviceId: d.deviceId || "",
+          name: d.name || "" };
+      });
+      adminCache.usageDaily = docs(9, "每日用量").map(function(doc){
+        var d = doc.data() || {};
+        return {
+          date: d.date || "", deviceId: d.deviceId || "", name: d.name || "",
+          photos: typeof d.photos === "number" ? d.photos : 0,
+          downloads: typeof d.downloads === "number" ? d.downloads : 0,
+          nightPhotos: typeof d.nightPhotos === "number" ? d.nightPhotos : 0,
+          lastMs: pickTime(d, ["lastUsedAtMillis", "lastUsedAt"])
+        };
+      });
+      if (r[10].ok){
+        var md = r[10].snap.exists ? (r[10].snap.data() || {}) : {};
+        adminCache.maintenance = !!md.enabled;
+        applyMaintenance(adminCache.maintenance);
+      } else failed.push("暫停使用狀態");
+      adminCache.loaded = true;
+      renderAllAdmin();
+      if (failed.length){
+        var denied = r.some(function(x){
+          return !x.ok && x.err && x.err.code === "permission-denied";
+        });
+        setAdminStatus("部分管理資料讀不到（" + failed.join("、") + "）" +
+          (denied ? "：權限未開放，請先處理 Firestore 規則後再按「重新整理」。"
+                  : "，請確認網路連線後按「重新整理」。"), "err");
+      } else setAdminStatus("", "");
+      return true;
     });
   }
+
+  /* ----- in-page confirm dialog (native dialogs are blocked) ----- */
+  var adminConfirmResolve = null;
+  function adminConfirm(title, body, okText){
+    return new Promise(function(resolve){
+      adminConfirmResolve = resolve;
+      $("adminConfirmTitle").textContent = title;
+      $("adminConfirmBody").textContent = body;
+      $("adminConfirmOkBtn").textContent = okText || "確定";
+      $("adminConfirmBack").className = "admin-confirm-back show";
+      $("adminConfirmCancelBtn").focus();
+    });
+  }
+  function closeAdminConfirm(result){
+    $("adminConfirmBack").className = "admin-confirm-back";
+    if (adminConfirmResolve){
+      var resolve = adminConfirmResolve;
+      adminConfirmResolve = null;
+      resolve(result);
+    }
+  }
+  $("adminConfirmCancelBtn").addEventListener("click", function(){
+    closeAdminConfirm(false);
+  });
+  $("adminConfirmOkBtn").addEventListener("click", function(){
+    closeAdminConfirm(true);
+  });
+  $("adminConfirmBack").addEventListener("click", function(e){
+    if (e.target === this) closeAdminConfirm(false);
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" &&
+        $("adminConfirmBack").className.indexOf("show") >= 0)
+      closeAdminConfirm(false);
+  });
+  function adminWriteError(action, err){
+    setAdminStatus(action + "失敗" +
+      (err && err.code === "permission-denied"
+        ? "（權限未開放），請先處理 Firestore 規則後再試。"
+        : "，請確認網路連線後再試一次。"), "err");
+  }
+  function disableInviteCode(code){
+    var c = adminCodesById[code] || {};
+    var body = "停用邀請碼 " + code + "（給「" + (c.issuedTo || "未填") +
+      "」）後，這組碼就不能再用來綁定裝置。";
+    if (c.usedBy)
+      body += "\n注意：這組碼已經被「" + c.usedBy +
+        "」使用，停用邀請碼不會解除那台裝置的綁定；要擋那台裝置，請到「已綁定裝置」按停用。";
+    adminConfirm("確定停用這組邀請碼？", body, "確定停用").then(function(ok){
+      if (!ok) return;
+      withTimeout(firebaseDb.collection("invite_codes").doc(code).update({
+        status: "disabled",
+        disabledAt: firebase.firestore.FieldValue.serverTimestamp(),
+        disabledAtMillis: Date.now()
+      }), 15000).then(function(){
+        setAdminStatus("邀請碼 " + code + " 已停用，不能再用來綁定。", "info");
+        loadAdminData();
+      }).catch(function(err){ adminWriteError("停用邀請碼", err); });
+    });
+  }
+  function disableDevice(deviceIdToDisable, done){
+    var dev = adminCache.devices.filter(function(d){
+      return d.deviceId === deviceIdToDisable;
+    })[0] || {};
+    adminConfirm("確定停用這台裝置？",
+      "解除「" + (dev.name || "未填名字") + "」這台裝置的綁定後，它下次打開工具會被鎖回邀請碼畫面，要重新輸一組新的邀請碼才能進。",
+      "確定停用").then(function(ok){
+      if (!ok) return;
+      var batch = firebaseDb.batch();
+      batch.delete(firebaseDb.collection("device_bindings").doc(deviceIdToDisable));
+      batch.delete(firebaseDb.collection("presence").doc(deviceIdToDisable));
+      withTimeout(batch.commit(), 15000).then(function(){
+        setAdminStatus("已解除「" + (dev.name || "未填名字") +
+          "」這台裝置的綁定，它下次打開要重新輸邀請碼。", "info");
+        loadAdminData();
+        if (done) done(true);
+      }).catch(function(err){
+        adminWriteError("停用裝置", err);
+        if (done) done(false);
+      });
+    });
+  }
+  function addToBlacklist(type, value){
+    var exists = adminCache.blacklist.some(function(b){
+      return b.type === type && b.value === value;
+    });
+    if (exists){
+      setAdminStatus("「" + value + "」已經在黑名單裡了。", "info");
+      return Promise.resolve(false);
+    }
+    return withTimeout(firebaseDb.collection("blacklist").add({
+      type: type, value: value,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+      createdAtMillis: Date.now()
+    }), 15000).then(function(){
+      setAdminStatus("已把" + (type === "name" ? "名字" : "裝置") + "「" + value +
+        "」加入黑名單，之後就算有新邀請碼也進不去。", "info");
+      loadAdminData();
+      return true;
+    }).catch(function(err){
+      adminWriteError("加入黑名單", err);
+      return false;
+    });
+  }
+
   function randomInviteCode(){
     /* No 0/O/1/I/L: codes get read aloud and typed by hand. */
     var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", out = "";
@@ -6193,6 +7581,36 @@
     }
     return out;
   }
+  function createInviteCode(issuedTo, expiryDays, tier){
+    var tries = 0;
+    function attempt(){
+      var code = randomInviteCode();
+      var ref = firebaseDb.collection("invite_codes").doc(code);
+      return withTimeout(ref.get({ source: "server" }), 15000).then(function(doc){
+        if (doc.exists && ++tries < 6) return attempt();
+        if (doc.exists) throw { accessError: "collision" };
+        var now = Date.now();
+        var expiresMs = expiryDays > 0 ? now + expiryDays * 86400000 : null;
+        return withTimeout(ref.set({
+          code: code,
+          issuedTo: issuedTo,
+          status: "unused",
+          tier: tier || "general",
+          expiryDays: expiryDays || 0,
+          expiresAt: expiresMs
+            ? firebase.firestore.Timestamp.fromMillis(expiresMs) : null,
+          expiresAtMillis: expiresMs,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+          createdAtMillis: now,
+          usedBy: "",
+          deviceId: "",
+          usedAt: null,
+          usedAtMillis: null
+        }), 15000).then(function(){ return code; });
+      });
+    }
+    return attempt();
+  }
   function generateInviteCode(){
     var issuedTo = $("adminIssuedTo").value.trim().slice(0, 24);
     if (!issuedTo){
@@ -6204,34 +7622,21 @@
       setAdminStatus("需要連線才能產生邀請碼，請確認網路連線後再試。", "info");
       return;
     }
+    var expiryDays = parseInt($("adminExpirySelect").value, 10) || 0;
+    var tier = $("adminTierSelect").value === "vip" ? "vip" : "general";
     var btn = $("adminGenBtn");
     btn.disabled = true;
     btn.textContent = "產生中…";
     setAdminStatus("", "");
-    var tries = 0;
-    function attempt(){
-      var code = randomInviteCode();
-      var ref = firebaseDb.collection("invite_codes").doc(code);
-      return withTimeout(ref.get({ source: "server" }), 15000).then(function(doc){
-        if (doc.exists && ++tries < 6) return attempt();
-        if (doc.exists) throw { accessError: "collision" };
-        return withTimeout(ref.set({
-          code: code,
-          issuedTo: issuedTo,
-          status: "unused",
-          createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-          createdAtMillis: Date.now(),
-          usedBy: "",
-          deviceId: "",
-          usedAt: null,
-          usedAtMillis: null
-        }), 15000).then(function(){ return code; });
-      });
-    }
-    attempt().then(function(code){
+    createInviteCode(issuedTo, expiryDays, tier).then(function(code){
       $("adminGenCode").textContent = code;
-      $("adminGenNote").textContent = "這組邀請碼給「" + issuedTo +
-        "」：把工具連結和邀請碼分開傳給他，他第一次打開輸入這組碼、填名字就綁定成功，之後不用再輸。這組碼只能用一次。";
+      $("adminGenNote").textContent = "這組邀請碼給「" + issuedTo + "」（" +
+        tierLabel(tier) + "，" +
+        (expiryDays > 0
+          ? "有效期限 " + expiryDays + " 天，到期時間 " +
+            fmtAdminTime(Date.now() + expiryDays * 86400000) + "，過期自動失效"
+          : "永不過期") +
+        "）：把工具連結和邀請碼分開傳給他，他第一次打開輸入這組碼、填名字就綁定成功，之後不用再輸。這組碼只能用一次。";
       $("adminGenResult").className = "admin-gen-result show";
       $("adminIssuedTo").value = "";
       loadAdminData();
@@ -6244,41 +7649,1285 @@
       btn.textContent = "產生邀請碼";
     });
   }
-  $("adminGenBtn").addEventListener("click", generateInviteCode);
-  $("adminIssuedTo").addEventListener("keydown", function(e){
-    if (e.key === "Enter"){ e.preventDefault(); generateInviteCode(); }
-  });
-  $("adminRefreshBtn").addEventListener("click", loadAdminData);
-  $("adminCloseBtn").addEventListener("click", function(){
-    document.documentElement.removeAttribute("data-admin");
-    refreshInert();
-    if (!getBinding()) $("gateCodeInput").focus();
-  });
-  $("adminPanel").addEventListener("click", function(e){
-    var btn = e.target.closest ? e.target.closest("[data-copy-code]") : null;
-    var code = btn ? btn.getAttribute("data-copy-code") :
-      ($("adminGenResult").className.indexOf("show") >= 0 &&
-       e.target.closest && e.target.closest("#adminGenCopyBtn")
-        ? $("adminGenCode").textContent : "");
-    if (!code) return;
-    copyPlainText(code, function(){
-      setAdminStatus("邀請碼 " + code + " 已複製，可以貼給對方（建議和工具連結分開傳）。", "info");
+
+/* ----- binding / message notifications (stored on this device) -----
+Listeners watch device_bindings + messages while the admin screen
+has been opened. Seen ids persist locally, so events that happen
+while the admin screen is closed show as unread on next open.
+The first time notifications are switched on, existing records
+are marked seen instead of flooding the list. */
+var NOTIFY_KEY = "photo-rename-admin-notify-v1";
+var LINE_KEY = "photo-rename-admin-line-v1";
+var notifyListeners = [], notifyStarted = false;
+function notifyState(){
+var s = loadJson(NOTIFY_KEY, null);
+if (!s || typeof s!== "object")
+s = { enabled: false, baselined: false, seenBindings: [],
+seenMessages: [], items: []};
+if (!Array.isArray(s.items)) s.items = [];
+if (!Array.isArray(s.seenBindings)) s.seenBindings = [];
+if (!Array.isArray(s.seenMessages)) s.seenMessages = [];
+return s;
+}
+function saveNotifyState(s){
+s.seenBindings = s.seenBindings.slice(-500);
+s.seenMessages = s.seenMessages.slice(-500);
+s.items = s.items.slice(0, 50);
+saveJson(NOTIFY_KEY, s);
+}
+function lineConfig(){
+var c = loadJson(LINE_KEY, null);
+if (!c || typeof c!== "object")
+c = { enabled: false, method: "webhook", webhook: "", token: "", to: "", instant: false};
+return c;
+}
+function lineConfigured(c){
+c = c || lineConfig();
+return c.method === "oa"?!!(c.token && c.to):!!c.webhook;
+}
+function relTime(ms){
+var diff = Date.now() - ms;
+if (diff < 90000) return "剛剛";
+if (diff < 3600000) return Math.round(diff / 60000) + " 分鐘前";
+if (diff < 86400000) return Math.round(diff / 3600000) + " 小時前";
+return fmtAdminTime(ms);
+}
+function renderNotifications(){
+var s = notifyState();
+$("adminNotifyToggle").checked =!!s.enabled;
+var unread = s.items.filter(function(n){ return!n.read;}).length;
+var badge = $("adminNotifyUnread");
+badge.hidden = unread === 0;
+badge.textContent = unread + " 未讀";
+$("adminNotifyReadAllBtn").hidden = unread === 0;
+var list = $("adminNotifyList");
+list.hidden =!s.enabled || s.items.length === 0;
+$("adminNotifyEmpty").hidden =!s.enabled || s.items.length > 0;
+list.innerHTML = s.items.map(function(n){
+return "<li class=\"" + (n.read? "read": "") + "\">" +
+"<button type=\"button\" data-notify-id=\"" + esc(n.id) + "\">" +
+"<span class=\"dot\" aria-hidden=\"true\"></span>" +
+"<span style=\"flex:1\">" + esc(n.text) + "</span>" +
+"<span class=\"when\">" + esc(relTime(n.atMs)) + "</span>" +
+"</button></li>";
+}).join("");
+}
+function pushNotification(type, text, target){
+var s = notifyState();
+var item = {
+id: type + "-" + Date.now().toString(36) + "-" +
+Math.random().toString(36).slice(2, 7),
+type: type, text: text, target: target,
+atMs: Date.now(), read: false, lineSent: false
+};
+s.items.unshift(item);
+saveNotifyState(s);
+renderNotifications();
+maybeSendLineFor(item);
+return item;
+}
+function startNotifyListeners(){
+if (notifyStarted ||!firebaseDb) return;
+var s = notifyState();
+var line = lineConfig();
+if (!s.enabled &&!(line.enabled && lineConfigured(line))) return;
+notifyStarted = true;
+var firstBindings =!s.baselined, firstMessages =!s.baselined;
+notifyListeners.push(
+firebaseDb.collection("device_bindings").onSnapshot(function(snap){
+var st = notifyState();
+var changed = false;
+snap.docs.forEach(function(doc){
+if (st.seenBindings.indexOf(doc.id) >= 0) return;
+st.seenBindings.push(doc.id);
+changed = true;
+if (firstBindings || doc.id === deviceId) return;
+var d = doc.data() || {};
+saveNotifyState(st);
+pushNotification("binding",
+(d.name || "有人") + " 綁定了一台裝置", "adminDevicesCard");
+st = notifyState();
+});
+if (changed) saveNotifyState(st);
+if (firstBindings){
+firstBindings = false;
+var st2 = notifyState();
+st2.baselined = true;
+saveNotifyState(st2);
+}
+}, function(){})
+);
+notifyListeners.push(
+firebaseDb.collection("messages").orderBy("createdAt", "desc").limit(50)
+.onSnapshot(function(snap){
+var st = notifyState();
+var changed = false;
+var fresh = [];
+snap.docs.forEach(function(doc){
+if (st.seenMessages.indexOf(doc.id) >= 0) return;
+st.seenMessages.push(doc.id);
+changed = true;
+var d = doc.data() || {};
+if (firstMessages || d.isAdmin || d.deviceId === deviceId) return;
+fresh.push(d);
+});
+if (changed) saveNotifyState(st);
+fresh.reverse().forEach(function(d){
+var text = String(d.text || "").slice(0, 40);
+pushNotification("message",
+(d.name? d.name + " 留言：": "有人留言：") + text,
+"adminMessagesCard");
+});
+if (firstMessages){
+firstMessages = false;
+var st2 = notifyState();
+st2.baselined = true;
+saveNotifyState(st2);
+}
+}, function(){})
+);
+}
+function stopNotifyListeners(){
+notifyListeners.forEach(function(unsub){
+try { unsub();} catch (e) {}
+});
+notifyListeners = [];
+notifyStarted = false;
+}
+
+/* ----- LINE notification sending -----
+Config lives only on this device. Webhook relay is recommended:
+browsers calling the LINE push API directly are usually blocked
+by CORS, which the test button will reveal. */
+var lineSending = {};
+function renderLineSettings(){
+var c = lineConfig();
+$("adminLineMethod").value = c.method === "oa"? "oa": "webhook";
+$("adminLineWebhook").value = c.webhook || "";
+$("adminLineToken").value = c.token || "";
+$("adminLineTo").value = c.to || "";
+$("adminLineToggle").checked =!!c.enabled;
+$("adminLineInstantToggle").checked =!!c.instant;
+$("adminLineInstantWrap").hidden = c.method === "oa";
+$("adminLineWebhookFields").hidden = c.method === "oa";
+$("adminLineOaFields").hidden = c.method!== "oa";
+var state = $("adminLineState");
+if (!lineConfigured(c)){
+state.className = "line-state off";
+state.textContent = "尚未設定 LINE 通知（照下面步驟設定後，有人綁定或留言就會傳到你的 LINE）";
+} else if (!c.enabled){
+state.className = "line-state off";
+state.textContent = "LINE 通知已設定，但目前關閉（打開下面的「啟用 LINE 通知」才會傳送）";
+} else {
+state.className = "line-state on";
+state.textContent = "LINE 通知已啟用（" +
+(c.method === "oa"? "官方帳號直接推播": c.instant? "Webhook 中繼 · 即時通知": "Webhook 中繼") +
+"）：有人綁定或留言" + (c.instant? "當下就": "後") + "會傳到你的 LINE";
+}
+}
+function sendLineMessage(text){
+var c = lineConfig();
+if (!lineConfigured(c))
+return Promise.resolve({ ok: false, msg: "尚未設定 LINE 通知"});
+var request;
+if (c.method === "oa"){
+request = fetch("https://api.line.me/v2/bot/message/push", {
+method: "POST",
+headers: {
+"Content-Type": "application/json",
+"Authorization": "Bearer " + c.token
+},
+body: JSON.stringify({
+to: c.to, messages: [{ type: "text", text: text}]
+})
+});
+} else {
+request = fetch(c.webhook, {
+method: "POST",
+headers: { "Content-Type": "application/json"},
+body: JSON.stringify({
+text: text, source: "photo-rename-admin", at: new Date().toISOString()
+})
+});
+}
+return request.then(function(res){
+if (res.ok) return { ok: true, msg: "LINE 通知已送出"};
+return { ok: false, msg: "LINE 通知送出失敗（HTTP " + res.status +
+"），請檢查設定"};
+}).catch(function(){
+/* A CORS-blocked webhook may still have received the POST;
+retry opaque so Apps Script / Make relays still get it. */
+if (c.method!== "oa"){
+return fetch(c.webhook, {
+method: "POST", mode: "no-cors",
+headers: { "Content-Type": "text/plain"},
+body: JSON.stringify({
+text: text, source: "photo-rename-admin",
+at: new Date().toISOString()
+})
+}).then(function(){
+return { ok: true, msg: "LINE 通知已送出（中繼未回覆確認，請看 LINE 有沒有收到）"};
+}).catch(function(){
+return { ok: false, msg: "LINE 通知送不出去，請檢查 Webhook 網址與網路"};
+});
+}
+return { ok: false,
+msg: "LINE 直接推播被瀏覽器擋下（跨網域限制），請改用 Webhook 中繼方式"};
+});
+}
+function maybeSendLineFor(item){
+var c = lineConfig();
+if (!c.enabled ||!lineConfigured(c) || item.lineSent || c.instant) return;
+if (lineSending[item.id]) return;
+lineSending[item.id] = true;
+sendLineMessage("" + item.text).then(function(result){
+delete lineSending[item.id];
+var s = notifyState();
+s.items.forEach(function(n){
+if (n.id === item.id){
+n.lineSent = result.ok;
+n.lineResult = result.msg;
+}
+});
+saveNotifyState(s);
+$("adminLineResult").textContent =
+fmtAdminTime(Date.now()) + " " + result.msg + "：" + item.text;
+});
+}
+function flushPendingLineNotifications(){
+var c = lineConfig();
+if (!c.enabled ||!lineConfigured(c) || c.instant) return;
+notifyState().items.filter(function(n){
+return!n.lineSent &&!n.read;
+}).slice(0, 10).reverse().forEach(maybeSendLineFor);
+}
+
+  /* ----- real-time presence (admin side) ----- */
+  var presenceDocs = [], presenceListening = false;
+  function renderPresence(){
+    var cutoff = Date.now() - 2 * 60 * 1000;
+    var online = presenceDocs.filter(function(p){ return p.lastMs >= cutoff; })
+      .sort(function(a, b){ return a.openedMs - b.openedMs; });
+    $("adminPresenceCount").textContent = "現在 " + online.length + " 人在線";
+    $("adminPresenceEmpty").hidden = online.length > 0;
+    $("adminPresenceList").innerHTML = online.map(function(p){
+      var secs = Math.max(0, Math.round((Date.now() - p.lastMs) / 1000));
+      return "<li class=\"admin-item\"><div class=\"admin-item-top\">" +
+        "<span class=\"who\"><span class=\"online-dot\" aria-hidden=\"true\"></span>" +
+        esc(p.name || "未填名字") + "</span>" +
+        (p.tier === "vip" ? "<span class=\"pill vip\">VIP</span>"
+          : p.tier === "general" ? "<span class=\"pill general\">一般用戶</span>" : "") +
+        "</div><div class=\"admin-meta\">打開時間：" + esc(fmtAdminTime(p.openedMs)) +
+        " · 最後回報：" + secs + " 秒前" +
+        "<br>裝置：<span class=\"mono dev\">" + esc(p.deviceId) + "</span>" +
+        (p.deviceId === deviceId ? "（這台）" : "") + "</div></li>";
+    }).join("");
+  }
+  function startPresenceListener(){
+    if (presenceListening || !firebaseDb) return;
+    presenceListening = true;
+    firebaseDb.collection("presence").onSnapshot(function(snap){
+      presenceDocs = snap.docs.map(function(doc){
+        var d = doc.data() || {};
+        return {
+          deviceId: d.deviceId || doc.id, name: d.name || "", tier: d.tier || "",
+          openedMs: pickTime(d, ["openedAtMillis", "openedAt"]),
+          lastMs: pickTime(d, ["lastSeenMillis", "lastSeen"])
+        };
+      });
+      renderPresence();
     }, function(){
-      setAdminStatus("複製失敗，請手動選取邀請碼 " + code + " 複製。", "err");
+      $("adminPresenceCount").textContent = "讀取失敗";
     });
-  });
+    setInterval(renderPresence, 15000);
+  }
+
+  /* ----- backup / restore (JSON) ----- */
+  var BACKUP_COLLECTIONS = ["invite_codes", "device_bindings", "messages",
+    "code_attempts", "blacklist", "usage_stats", "usage_daily",
+    "daily_visitors", "code_failures", "lockouts", "settings"];
+  function serializeValue(v){
+    if (v && typeof v.toMillis === "function") return { __ts: v.toMillis() };
+    if (Array.isArray(v)) return v.map(serializeValue);
+    if (v && typeof v === "object"){
+      var out = {};
+      Object.keys(v).forEach(function(k){ out[k] = serializeValue(v[k]); });
+      return out;
+    }
+    return v === undefined ? null : v;
+  }
+  function deserializeValue(v){
+    if (v && typeof v === "object" && typeof v.__ts === "number" &&
+        Object.keys(v).length === 1)
+      return firebase.firestore.Timestamp.fromMillis(v.__ts);
+    if (Array.isArray(v)) return v.map(deserializeValue);
+    if (v && typeof v === "object"){
+      var out = {};
+      Object.keys(v).forEach(function(k){ out[k] = deserializeValue(v[k]); });
+      return out;
+    }
+    return v;
+  }
+  function exportBackup(){
+    if (!navigator.onLine || !firebaseDb){
+      setAdminStatus("需要連線才能匯出備份，請確認網路連線後再試。", "info");
+      return;
+    }
+    var btn = $("adminBackupBtn");
+    btn.disabled = true;
+    btn.textContent = "匯出中…";
+    $("adminBackupResult").textContent = "";
+    Promise.all(BACKUP_COLLECTIONS.map(function(name){
+      return withTimeout(
+        firebaseDb.collection(name).limit(5000).get({ source: "server" }), 20000)
+        .then(function(snap){
+          return { name: name, docs: snap.docs.map(function(doc){
+            return { id: doc.id, data: serializeValue(doc.data() || {}) };
+          }) };
+        }, function(){ return { name: name, docs: null }; });
+    })).then(function(results){
+      var backup = {
+        app: "photo-rename-tool", kind: "admin-backup", version: 1,
+        exportedAt: new Date().toISOString(), collections: {}
+      };
+      var counts = [], failed = [];
+      results.forEach(function(r){
+        if (r.docs === null){ failed.push(r.name); return; }
+        backup.collections[r.name] = r.docs;
+        counts.push(r.name + " " + r.docs.length + " 筆");
+      });
+      var blob = new Blob([JSON.stringify(backup, null, 2)],
+        { type: "application/json" });
+      var d = new Date(), pad = function(n){ return (n < 10 ? "0" : "") + n; };
+      var filename = "改名工具備份-" + d.getFullYear() + pad(d.getMonth() + 1) +
+        pad(d.getDate()) + "-" + pad(d.getHours()) + pad(d.getMinutes()) + ".json";
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+      $("adminBackupResult").textContent = "備份檔「" + filename + "」已匯出（" +
+        counts.join("、") + "）。" +
+        (failed.length ? "注意：" + failed.join("、") + " 讀不到，沒有包進備份。" : "");
+    }).catch(function(err){
+      adminWriteError("匯出備份", err);
+    }).then(function(){
+      btn.disabled = false;
+      btn.textContent = "匯出備份檔（JSON）";
+    });
+  }
+  function restoreBackup(file){
+    var reader = new FileReader();
+    reader.onload = function(){
+      var backup;
+      try { backup = JSON.parse(String(reader.result || "")); }
+      catch (e){
+        setAdminStatus("這個檔案不是有效的備份檔（JSON 讀不出來），請確認選的是匯出的備份檔。", "err");
+        return;
+      }
+      if (!backup || backup.kind !== "admin-backup" || !backup.collections){
+        setAdminStatus("這個檔案不是改名工具的備份檔，請確認選的是管理畫面匯出的備份檔。", "err");
+        return;
+      }
+      var names = BACKUP_COLLECTIONS.filter(function(name){
+        return Array.isArray(backup.collections[name]);
+      });
+      var summary = names.map(function(name){
+        return name + " " + backup.collections[name].length + " 筆";
+      }).join("、");
+      var total = names.reduce(function(s, name){
+        return s + backup.collections[name].length;
+      }, 0);
+      adminConfirm("確定還原備份？",
+        "備份時間：" + (backup.exportedAt || "未知") + "\n內容：" + summary +
+        "\n\n還原會完整覆蓋現有資料：把備份裡的 " + total +
+        " 筆資料寫回 Firebase，並刪除備份之後新增、備份檔裡沒有的資料（邀請碼、綁定裝置、留言等都會回到備份當下的狀態）。確定要還原嗎？",
+        "確定還原").then(function(ok){
+        if (!ok) return;
+        if (!navigator.onLine || !firebaseDb){
+          setAdminStatus("需要連線才能還原備份，請確認網路連線後再試。", "info");
+          return;
+        }
+        var writes = [];
+        names.forEach(function(name){
+          backup.collections[name].forEach(function(entry){
+            if (entry && entry.id && entry.data)
+              writes.push({ name: name, id: String(entry.id), data: entry.data });
+          });
+        });
+        /* Full overwrite, safely ordered: write the backup first,
+        then delete current docs that are not in the backup, so a
+        failed restore never leaves the collections empty. */
+        var keepIds = {};
+        writes.forEach(function(w){
+          if (!keepIds[w.name]) keepIds[w.name] = {};
+          keepIds[w.name][w.id] = true;
+        });
+        var done = 0, deleted = 0;
+        function finishRestore(){
+          $("adminBackupResult").textContent = "還原完成：已寫回 " + done +
+            " 筆、刪除備份後新增的 " + deleted +
+            " 筆，資料已回到備份當下狀態。管理畫面已重新整理。";
+          setAdminStatus("備份還原完成，共寫回 " + done + " 筆、刪除 " +
+            deleted + " 筆備份後新增的資料。", "info");
+          loadAdminData();
+          checkMaintenance();
+        }
+        function deleteExtras(){
+          Promise.all(names.map(function(name){
+            return withTimeout(
+              firebaseDb.collection(name).limit(5000).get({ source: "server" }),
+              20000).then(function(snap){
+              return snap.docs.filter(function(doc){
+                return !(keepIds[name] && keepIds[name][doc.id]);
+              }).map(function(doc){ return { name: name, id: doc.id }; });
+            });
+          })).then(function(lists){
+            var extras = [].concat.apply([], lists);
+            function deleteChunk(i){
+              if (i >= extras.length){ finishRestore(); return; }
+              var batch = firebaseDb.batch();
+              extras.slice(i, i + 400).forEach(function(w){
+                batch.delete(firebaseDb.collection(w.name).doc(w.id));
+              });
+              withTimeout(batch.commit(), 30000).then(function(){
+                deleted += Math.min(400, extras.length - i);
+                $("adminBackupResult").textContent =
+                  "還原中… 清除備份後新增的資料 " + deleted + " / " +
+                  extras.length + " 筆";
+                deleteChunk(i + 400);
+              }).catch(function(err){
+                adminWriteError("還原備份（已寫回 " + done +
+                  " 筆，清除多餘資料時失敗）", err);
+              });
+            }
+            deleteChunk(0);
+          }).catch(function(err){
+            adminWriteError("還原備份（已寫回 " + done +
+              " 筆，讀取現有資料失敗）", err);
+          });
+        }
+        function writeChunk(i){
+          if (i >= writes.length){ deleteExtras(); return; }
+          var batch = firebaseDb.batch();
+          writes.slice(i, i + 400).forEach(function(w){
+            batch.set(firebaseDb.collection(w.name).doc(w.id),
+              deserializeValue(w.data));
+          });
+          withTimeout(batch.commit(), 30000).then(function(){
+            done += Math.min(400, writes.length - i);
+            $("adminBackupResult").textContent =
+              "還原中… " + done + " / " + writes.length + " 筆";
+            writeChunk(i + 400);
+          }).catch(function(err){
+            adminWriteError("還原備份（已寫回 " + done + " 筆）", err);
+          });
+        }
+        writeChunk(0);
+      });
+    };
+    reader.onerror = function(){
+      setAdminStatus("備份檔讀取失敗，請重新選一次檔案。", "err");
+    };
+    reader.readAsText(file);
+  }
+
+  /* ----- LINE Bot command simulation ----- */
+  var botGreeted = false;
+  function botSay(text, mine){
+    var chat = $("adminBotChat");
+    var div = document.createElement("div");
+    div.className = "bot-msg " + (mine ? "me" : "bot");
+    div.textContent = text;
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+  }
+  function botHelpText(){
+    return "支援的指令：\n" +
+      "・今天幾個人用 — 今日人數與名單\n" +
+      "・幫我停掉阿明 — 停用該使用者的綁定（換成對方名字）\n" +
+      "・產生邀請碼給瑋姍 — 產生一組新碼（可加 VIP）\n" +
+      "・查看留言 — 最新 5 則留言\n" +
+      "・指令 — 顯示這份說明";
+  }
+  function runBotCommand(raw){
+    var cmd = String(raw || "").trim();
+    if (!cmd) return;
+    botSay(cmd, true);
+    var ensure = adminCache.loaded ? Promise.resolve(true) : loadAdminData();
+    ensure.then(function(){
+      if (/^(指令|help|說明|功能)$/i.test(cmd)){
+        botSay(botHelpText());
+        return;
+      }
+      if (/今天.*(幾個人|人數)|今日人數/.test(cmd)){
+        var today = (adminCache.trendDays || [])[6] || { count: 0, names: [] };
+        var names = today.names.filter(function(n, i, arr){
+          return arr.indexOf(n) === i;
+        });
+        botSay("今天有 " + today.count + " 個人用過工具" +
+          (names.length ? "：" + names.join("、") : "。"));
+        return;
+      }
+      if (/查看留言|最新留言|留言/.test(cmd) && !/產生|停/.test(cmd)){
+        var latest = adminCache.messages.slice(0, 5);
+        if (!latest.length){ botSay("留言板目前沒有留言。"); return; }
+        botSay("最新 " + latest.length + " 則留言：\n" + latest.map(function(m){
+          return "・" + (m.name || "匿名") + "（" + fmtAdminTime(m.atMs) + "）：" +
+            m.text.slice(0, 60);
+        }).join("\n"));
+        return;
+      }
+      var genMatch = cmd.match(/產生\s*(VIP\s*)?邀請碼給\s*(.+)$/i) ||
+        cmd.match(/產生邀請碼給\s*(.+)$/);
+      if (genMatch){
+        var issuedTo = String(genMatch[genMatch.length - 1] || "").trim().slice(0, 24);
+        var tier = /vip/i.test(cmd) ? "vip" : "general";
+        if (!issuedTo){ botSay("要產生給誰？例如：產生邀請碼給瑋姍"); return; }
+        if (!navigator.onLine || !firebaseDb){
+          botSay("需要連線才能產生邀請碼，請確認網路後再試。");
+          return;
+        }
+        botSay("產生中…");
+        createInviteCode(issuedTo, 0, tier).then(function(code){
+          botSay("給「" + issuedTo + "」的邀請碼（" + tierLabel(tier) +
+            "、永不過期）：\n" + code +
+            "\n把工具連結和邀請碼分開傳給他，第一次打開輸入這組碼、填名字就綁定成功。");
+          loadAdminData();
+        }).catch(function(){
+          botSay("邀請碼產生失敗，請確認網路連線後再試一次。");
+        });
+        return;
+      }
+      var stopMatch = cmd.match(/(?:幫我)?(?:停掉|停用|解除綁定)\s*(.+)$/);
+      if (stopMatch){
+        var name = String(stopMatch[1] || "").trim();
+        var targets = adminCache.devices.filter(function(d){
+          return (d.name || "") === name;
+        });
+        if (!targets.length){
+          botSay("找不到名字是「" + name + "」的已綁定裝置。已綁定的人：" +
+            (adminCache.devices.map(function(d){ return d.name || "未填名字"; })
+              .filter(function(n, i, arr){ return arr.indexOf(n) === i; })
+              .join("、") || "（還沒有人綁定）"));
+          return;
+        }
+        adminConfirm("確定停掉「" + name + "」？",
+          "這會解除「" + name + "」的 " + targets.length +
+          " 台綁定裝置，他下次打開工具會被鎖回邀請碼畫面，要重新輸一組新的碼才能進。",
+          "確定停掉").then(function(ok){
+          if (!ok){ botSay("已取消，沒有停掉「" + name + "」。"); return; }
+          var batch = firebaseDb.batch();
+          targets.forEach(function(d){
+            batch.delete(firebaseDb.collection("device_bindings").doc(d.deviceId));
+            batch.delete(firebaseDb.collection("presence").doc(d.deviceId));
+          });
+          withTimeout(batch.commit(), 15000).then(function(){
+            botSay("已停掉「" + name + "」的 " + targets.length +
+              " 台裝置，他下次打開要重新輸邀請碼。");
+            loadAdminData();
+          }).catch(function(){
+            botSay("停用失敗，請確認網路連線後再試一次。");
+          });
+        });
+        return;
+      }
+      botSay("這個指令我還不懂。\n" + botHelpText());
+    });
+  }
+
+/* ----- admin auth gate: WebAuthn biometric, password fallback -----
+Verified session lasts 30 minutes (localStorage timestamp).
+Credential id + password hash live only on this device. There is
+no server to verify signatures against, so this is a device-local
+lock against someone opening the admin screen on your phone. */
+var ADMIN_CRED_KEY = "photo-rename-admin-cred-v1";
+var ADMIN_PW_KEY = "photo-rename-admin-pw-v1";
+var ADMIN_AUTH_UNTIL_KEY = "photo-rename-admin-auth-until";
+var adminEntered = false;
+function adminAuthValid(){
+var until = 0;
+try { until = parseInt(localStorage.getItem(ADMIN_AUTH_UNTIL_KEY) || "0", 10);}
+catch (e) {}
+return until > Date.now();
+}
+function grantAdminAuth(){
+try {
+localStorage.setItem(ADMIN_AUTH_UNTIL_KEY,
+String(Date.now() + 30 * 60 * 1000));
+} catch (e) {}
+document.documentElement.setAttribute("data-admin-auth", "1");
+enterAdmin();
+}
+function lockAdminNow(){
+try { localStorage.removeItem(ADMIN_AUTH_UNTIL_KEY);} catch (e) {}
+document.documentElement.setAttribute("data-admin-auth", "0");
+initAdminAuthGate();
+}
+function b64urlEncode(buf){
+var bytes = new Uint8Array(buf), bin = "";
+bytes.forEach(function(b){ bin += String.fromCharCode(b);});
+return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function b64urlDecode(str){
+var b64 = String(str).replace(/-/g, "+").replace(/_/g, "/");
+while (b64.length % 4) b64 += "=";
+var bin = atob(b64), bytes = new Uint8Array(bin.length);
+for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+return bytes.buffer;
+}
+function randomBytes(n){
+var buf = new Uint8Array(n);
+if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(buf);
+else for (var i = 0; i < n; i++) buf[i] = Math.floor(Math.random() * 256);
+return buf;
+}
+function platformAuthAvailable(){
+if (!window.PublicKeyCredential ||
+!PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable)
+return Promise.resolve(false);
+return PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()
+.catch(function(){ return false;});
+}
+function registerBiometric(){
+return navigator.credentials.create({ publicKey: {
+challenge: randomBytes(32),
+rp: { name: "照片批次改名工具"},
+user: {
+id: randomBytes(16), name: "admin", displayName: "管理員"
+},
+pubKeyCredParams: [
+{ type: "public-key", alg: -7},
+{ type: "public-key", alg: -257}
+],
+authenticatorSelection: {
+authenticatorAttachment: "platform",
+userVerification: "required",
+residentKey: "preferred"
+},
+timeout: 60000,
+attestation: "none"
+}}).then(function(cred){
+try {
+localStorage.setItem(ADMIN_CRED_KEY, b64urlEncode(cred.rawId));
+} catch (e) {}
+return true;
+});
+}
+function verifyBiometric(){
+var credId = "";
+try { credId = localStorage.getItem(ADMIN_CRED_KEY) || "";} catch (e) {}
+if (!credId) return Promise.reject(new Error("no-credential"));
+return navigator.credentials.get({ publicKey: {
+challenge: randomBytes(32),
+allowCredentials: [{ type: "public-key", id: b64urlDecode(credId)}],
+userVerification: "required",
+timeout: 60000
+}}).then(function(){ return true;});
+}
+function hashPassword(pw, salt){
+var text = salt + ":" + pw;
+if (window.crypto && crypto.subtle && crypto.subtle.digest){
+return crypto.subtle.digest("SHA-256",
+new TextEncoder().encode(text)).then(function(buf){
+return b64urlEncode(buf);
+});
+}
+var h1 = 0x811c9dc5, h2 = 0x01000193;
+for (var i = 0; i < text.length; i++){
+h1 = Math.imul(h1 ^ text.charCodeAt(i), 0x01000193) >>> 0;
+h2 = Math.imul(h2 + text.charCodeAt(i), 31) >>> 0;
+}
+return Promise.resolve("fallback-" + h1.toString(16) + h2.toString(16));
+}
+function setAdminPassword(pw){
+var salt = b64urlEncode(randomBytes(16).buffer);
+return hashPassword(pw, salt).then(function(hash){
+try {
+localStorage.setItem(ADMIN_PW_KEY,
+JSON.stringify({ salt: salt, hash: hash}));
+} catch (e) {}
+});
+}
+function checkAdminPassword(pw){
+var saved = loadJson(ADMIN_PW_KEY, null);
+if (!saved ||!saved.salt ||!saved.hash) return Promise.resolve(false);
+return hashPassword(pw, saved.salt).then(function(hash){
+return hash === saved.hash;
+});
+}
+function setAdminAuthStatus(msg, kind){
+var el = $("adminAuthStatus");
+el.textContent = msg || "";
+el.className = "admin-auth-status" + (msg? " show " + (kind || "info"): "");
+}
+function renderLockState(){
+var hasCred = false, hasPw = false;
+try {
+hasCred =!!localStorage.getItem(ADMIN_CRED_KEY);
+hasPw =!!localStorage.getItem(ADMIN_PW_KEY);
+} catch (e) {}
+$("adminLockState").textContent =
+"打開管理畫面（?admin=1）要先驗證，成功後 30 分鐘內不用再驗證。目前這台裝置：" +
+(hasCred? "已啟用指紋 / 臉部辨識": "尚未啟用生物辨識") + "、" +
+(hasPw? "已設定管理密碼": "尚未設定管理密碼") +
+"。密碼與生物辨識設定只存在這台裝置，不存在 Firebase。";
+}
+function initAdminAuthGate(){
+var hasCred = false, hasPw = false;
+try {
+hasCred =!!localStorage.getItem(ADMIN_CRED_KEY);
+hasPw =!!localStorage.getItem(ADMIN_PW_KEY);
+} catch (e) {}
+$("adminAuthBioWrap").hidden =!hasCred;
+$("adminAuthSetupWrap").hidden = hasCred || hasPw;
+$("adminAuthPwWrap").hidden = hasCred &&!hasPw;
+$("adminAuthPw2Wrap").hidden = hasPw;
+$("adminAuthPwLabel").textContent = hasPw? "管理密碼": "設定管理密碼（至少 6 個字）";
+$("adminAuthPwBtn").textContent = hasPw
+? "驗證並進入管理畫面": "設定密碼並進入管理畫面";
+$("adminAuthSub").textContent = hasCred
+? "用指紋或臉部辨識驗證，成功後 30 分鐘內不用再驗證。" +
+(hasPw? "生物辨識無法使用時，也可以輸入管理密碼。": "")
+: hasPw
+? "輸入管理密碼，正確才能看到管理畫面，成功後 30 分鐘內不用再驗證。"
+: "第一次使用先設定驗證方式：啟用指紋 / 臉部辨識，或設定一組管理密碼（只存在這台裝置）。驗證成功後 30 分鐘內不用再驗證。";
+if (!hasCred &&!hasPw){
+platformAuthAvailable().then(function(ok){
+$("adminAuthSetupBioBtn").hidden =!ok;
+if (!ok)
+setAdminAuthStatus(
+"這台裝置不支援指紋 / 臉部辨識（或瀏覽器擋下），請改用管理密碼。", "info");
+});
+}
+setAdminAuthStatus("", "");
+}
+function enterAdmin(){
+if (!isAdminMode()) return;
+document.documentElement.setAttribute("data-admin-auth", "1");
+refreshInert();
+renderNotifications();
+renderLineSettings();
+renderLockState();
+if (!botGreeted){
+botGreeted = true;
+botSay("你好，我是 LINE Bot 指令模擬。輸入「指令」看支援什麼，" +
+"或直接點上面的按鈕試試。");
+}
+loadAdminData();
+startNotifyListeners();
+startPresenceListener();
+flushPendingLineNotifications();
+adminEntered = true;
+}
+
+/* ----- admin event wiring ----- */
+$("adminGenBtn").addEventListener("click", generateInviteCode);
+$("adminIssuedTo").addEventListener("keydown", function(e){
+if (e.key === "Enter"){ e.preventDefault(); generateInviteCode();}
+});
+$("adminRefreshBtn").addEventListener("click", loadAdminData);
+$("adminLockBtn").addEventListener("click", lockAdminNow);
+$("adminCloseBtn").addEventListener("click", function(){
+document.documentElement.removeAttribute("data-admin");
+refreshInert();
+if (!getBinding()) $("gateCodeInput").focus();
+});
+$("maintenanceRetryBtn").addEventListener("click", function(){
+checkMaintenance().then(function(on){
+if (!on) showOk("工具已恢復開放，可以繼續使用。");
+});
+});
+$("adminNotifyToggle").addEventListener("change", function(){
+var s = notifyState();
+s.enabled = this.checked;
+if (s.enabled &&!s.baselined){
+/* first switch-on: baseline in the listeners, no flood */
+}
+saveNotifyState(s);
+renderNotifications();
+if (s.enabled) startNotifyListeners();
+else if (!lineConfig().enabled) stopNotifyListeners();
+});
+$("adminNotifyReadAllBtn").addEventListener("click", function(){
+var s = notifyState();
+s.items.forEach(function(n){ n.read = true;});
+saveNotifyState(s);
+renderNotifications();
+});
+$("adminLineMethod").addEventListener("change", function(){
+$("adminLineWebhookFields").hidden = this.value === "oa";
+$("adminLineOaFields").hidden = this.value!== "oa";
+$("adminLineInstantWrap").hidden = this.value === "oa";
+});
+$("adminLineSaveBtn").addEventListener("click", function(){
+var c = {
+enabled: $("adminLineToggle").checked,
+instant: $("adminLineInstantToggle").checked &&
+$("adminLineMethod").value !== "oa",
+method: $("adminLineMethod").value === "oa"? "oa": "webhook",
+webhook: $("adminLineWebhook").value.trim(),
+token: $("adminLineToken").value.trim(),
+to: $("adminLineTo").value.trim()
+};
+if (c.enabled &&!lineConfigured(c)){
+$("adminLineResult").textContent = c.method === "oa"
+? "還沒填 Channel access token 或你的 userId，填好再儲存。"
+: "還沒填 Webhook 網址，填好再儲存。";
+return;
+}
+saveJson(LINE_KEY, c);
+/* Instant mode: publish only the webhook relay URL to Firestore so
+the binding / posting device can ping it at event time. The token
+never leaves this device. Turning instant (or LINE) off clears it. */
+if (firebaseDb){
+firebaseDb.collection("settings").doc("line_notify").set({
+enabled: !!(c.enabled && c.instant && c.webhook),
+webhook: c.enabled && c.instant ? c.webhook: "",
+updatedAtMillis: Date.now()
+}, { merge: true}).catch(function(){
+$("adminLineResult").textContent =
+"即時通知設定寫入 Firebase 失敗，請確認網路後再儲存一次。";
+});
+lineInstantCache = null;
+}
+/* Existing unread notifications are not blasted to LINE on setup. */
+var s = notifyState();
+s.items.forEach(function(n){ n.lineSent = true;});
+saveNotifyState(s);
+renderLineSettings();
+$("adminLineResult").textContent = lineConfigured(c)
+? "LINE 設定已儲存" + (c.instant
+? "，即時通知已開啟：有人綁定或留言當下就會傳到你的 LINE，管理畫面沒開也一樣。"
+: "（只存在這台裝置）。") + "建議按「送測試通知」確認收得到。"
+: "LINE 設定已儲存，目前尚未設定完成。";
+if (c.enabled) startNotifyListeners();
+});
+$("adminLineTestBtn").addEventListener("click", function(){
+var c = {
+enabled: true,
+method: $("adminLineMethod").value === "oa"? "oa": "webhook",
+webhook: $("adminLineWebhook").value.trim(),
+token: $("adminLineToken").value.trim(),
+to: $("adminLineTo").value.trim()
+};
+if (!lineConfigured(c)){
+$("adminLineResult").textContent =
+"尚未設定 LINE 通知：先照步驟填好 Webhook 網址（或 token + userId），再送測試通知。";
+return;
+}
+saveJson(LINE_KEY, Object.assign({}, lineConfig(), c,
+{ enabled: $("adminLineToggle").checked}));
+$("adminLineResult").textContent = "測試通知送出中…";
+sendLineMessage("這是測試通知，收到代表 LINE 通知設定成功。")
+.then(function(result){
+$("adminLineResult").textContent =
+fmtAdminTime(Date.now()) + " " + result.msg + "。";
+renderLineSettings();
+});
+});
+$("adminBlacklistAddBtn").addEventListener("click", function(){
+var type = $("adminBlacklistType").value === "name"? "name": "device";
+var value = $("adminBlacklistValue").value.trim().slice(0, 80);
+if (!value){
+setAdminStatus("請先輸入要封鎖的" +
+(type === "name"? "名字": "裝置 ID") + "。", "err");
+$("adminBlacklistValue").focus();
+return;
+}
+if (!navigator.onLine ||!firebaseDb){
+setAdminStatus("需要連線才能加入黑名單，請確認網路連線後再試。", "info");
+return;
+}
+adminConfirm("確定加入黑名單？",
+"把" + (type === "name"? "名字": "裝置") + "「" + value +
+"」加入黑名單後，就算有新的邀請碼也進不去，輸入邀請碼時會顯示「此裝置已被封鎖」。",
+"確定加入").then(function(ok){
+if (!ok) return;
+addToBlacklist(type, value).then(function(added){
+if (added) $("adminBlacklistValue").value = "";
+});
+});
+});
+$("adminBackupBtn").addEventListener("click", exportBackup);
+$("adminRestoreInput").addEventListener("change", function(){
+if (this.files && this.files[0]) restoreBackup(this.files[0]);
+this.value = "";
+});
+$("adminBotSendBtn").addEventListener("click", function(){
+runBotCommand($("adminBotInput").value);
+$("adminBotInput").value = "";
+});
+$("adminBotInput").addEventListener("keydown", function(e){
+if (e.key === "Enter"){
+e.preventDefault();
+runBotCommand(this.value);
+this.value = "";
+}
+});
+$("adminMaintenanceToggle").addEventListener("change", function(){
+var turningOn = this.checked;
+var self = this;
+adminConfirm(turningOn? "確定暫停使用整個工具？": "確定恢復開放？",
+turningOn
+? "開啟後，全部人打開工具都只會看到「暫停使用中，請稍後再試」，已綁定的裝置也進不去。管理畫面不受影響，隨時可以回來關閉。"
+: "關閉後工具立刻恢復正常，全部人都可以繼續使用。",
+turningOn? "確定暫停": "確定恢復").then(function(ok){
+if (!ok){ self.checked =!turningOn; return;}
+withTimeout(firebaseDb.collection("settings").doc("maintenance").set({
+enabled: turningOn,
+updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+updatedAtMillis: Date.now()
+}, { merge: true}), 15000).then(function(){
+adminCache.maintenance = turningOn;
+applyMaintenance(turningOn);
+renderMaintenanceState();
+setAdminStatus(turningOn
+? "已暫停使用整個工具，全部人打開都會看到「暫停使用中」。"
+: "已恢復開放，全部人可以繼續使用。", "info");
+}).catch(function(err){
+self.checked =!turningOn;
+adminWriteError(turningOn? "暫停使用": "恢復開放", err);
+});
+});
+});
+$("adminAuthBioBtn").addEventListener("click", function(){
+setAdminAuthStatus("請用指紋或臉部辨識驗證…", "info");
+verifyBiometric().then(function(){
+grantAdminAuth();
+}).catch(function(){
+setAdminAuthStatus(
+"生物辨識驗證失敗或已取消，請再試一次" +
+($("adminAuthPwWrap").hidden? "。": "，或輸入管理密碼。"), "err");
+});
+});
+$("adminAuthSetupBioBtn").addEventListener("click", function(){
+setAdminAuthStatus("請用指紋或臉部辨識完成設定…", "info");
+registerBiometric().then(function(){
+grantAdminAuth();
+}).catch(function(){
+setAdminAuthStatus(
+"生物辨識設定失敗（裝置不支援或已取消），請改用管理密碼設定。", "err");
+$("adminAuthPwWrap").hidden = false;
+});
+});
+function submitAdminPassword(){
+var hasPw = false;
+try { hasPw =!!localStorage.getItem(ADMIN_PW_KEY);} catch (e) {}
+var pw = $("adminAuthPwInput").value;
+if (!hasPw){
+if (pw.length < 6){
+setAdminAuthStatus("管理密碼至少 6 個字，請重新設定。", "err");
+return;
+}
+if (pw!== $("adminAuthPw2Input").value){
+setAdminAuthStatus("兩次輸入的密碼不一樣，請重新輸入。", "err");
+return;
+}
+setAdminPassword(pw).then(function(){
+$("adminAuthPwInput").value = "";
+$("adminAuthPw2Input").value = "";
+grantAdminAuth();
+});
+return;
+}
+checkAdminPassword(pw).then(function(ok){
+if (!ok){
+setAdminAuthStatus("管理密碼不正確，請再試一次。", "err");
+$("adminAuthPwInput").select();
+return;
+}
+$("adminAuthPwInput").value = "";
+grantAdminAuth();
+});
+}
+$("adminAuthPwBtn").addEventListener("click", submitAdminPassword);
+$("adminAuthPwInput").addEventListener("keydown", function(e){
+if (e.key === "Enter"){ e.preventDefault(); submitAdminPassword();}
+});
+$("adminAuthPw2Input").addEventListener("keydown", function(e){
+if (e.key === "Enter"){ e.preventDefault(); submitAdminPassword();}
+});
+$("adminLockNowBtn").addEventListener("click", lockAdminNow);
+$("adminLockBioBtn").addEventListener("click", function(){
+platformAuthAvailable().then(function(ok){
+if (!ok){
+setAdminStatus("這台裝置不支援指紋 / 臉部辨識（或瀏覽器擋下），請用管理密碼。", "err");
+return;
+}
+registerBiometric().then(function(){
+renderLockState();
+setAdminStatus("指紋 / 臉部辨識已啟用，下次打開管理畫面會先驗證。", "info");
+}).catch(function(){
+setAdminStatus("生物辨識設定失敗或已取消，沒有變更。", "err");
+});
+});
+});
+$("adminLockPwBtn").addEventListener("click", function(){
+$("adminLockPwForm").hidden =!$("adminLockPwForm").hidden;
+if (!$("adminLockPwForm").hidden) $("adminLockPwInput").focus();
+});
+$("adminLockPwSaveBtn").addEventListener("click", function(){
+var pw = $("adminLockPwInput").value;
+if (pw.length < 6){
+setAdminStatus("管理密碼至少 6 個字，請重新設定。", "err");
+return;
+}
+if (pw!== $("adminLockPw2Input").value){
+setAdminStatus("兩次輸入的密碼不一樣，請重新輸入。", "err");
+return;
+}
+setAdminPassword(pw).then(function(){
+$("adminLockPwInput").value = "";
+$("adminLockPw2Input").value = "";
+$("adminLockPwForm").hidden = true;
+renderLockState();
+setAdminStatus("管理密碼已儲存（只存在這台裝置），下次打開管理畫面要輸入正確才能進。", "info");
+});
+});
+$("adminPanel").addEventListener("change", function(e){
+var sel = e.target.closest? e.target.closest("[data-tier-device]"): null;
+if (!sel) return;
+var devId = sel.getAttribute("data-tier-device");
+var tier = sel.value === "vip"? "vip": "general";
+var dev = adminCache.devices.filter(function(d){
+return d.deviceId === devId;
+})[0] || {};
+withTimeout(firebaseDb.collection("device_bindings").doc(devId)
+.update({ tier: tier}), 15000).then(function(){
+setAdminStatus("已把「" + (dev.name || "未填名字") + "」這台裝置改成" +
+tierLabel(tier) + "，他下次打開工具就會生效。", "info");
+loadAdminData();
+}).catch(function(err){
+adminWriteError("更改等級", err);
+loadAdminData();
+});
+});
+$("adminPanel").addEventListener("click", function(e){
+function closest(sel){
+return e.target.closest? e.target.closest(sel): null;
+}
+var leakToggle = closest("#adminLeakToggle");
+if (leakToggle){
+var detail = $("adminLeakDetail");
+detail.hidden =!detail.hidden;
+leakToggle.setAttribute("aria-expanded", detail.hidden? "false": "true");
+return;
+}
+var notifyBtn = closest("[data-notify-id]");
+if (notifyBtn){
+var nid = notifyBtn.getAttribute("data-notify-id");
+var s = notifyState();
+var item = null;
+s.items.forEach(function(n){
+if (n.id === nid){ n.read = true; item = n;}
+});
+saveNotifyState(s);
+renderNotifications();
+var targetId = item? item.target: "adminDevicesCard";
+loadAdminData().then(function(){
+var target = $(targetId);
+if (target){
+target.scrollIntoView({ behavior: "smooth", block: "start"});
+target.className += " flash";
+setTimeout(function(){
+target.className = target.className.replace(" flash", "");
+}, 1600);
+}
+});
+return;
+}
+var botChip = closest("[data-bot-cmd]");
+if (botChip){
+runBotCommand(botChip.getAttribute("data-bot-cmd"));
+return;
+}
+var copyBtn = closest("[data-copy-code]");
+var genCopy = closest("#adminGenCopyBtn");
+if (copyBtn || genCopy){
+var code = copyBtn? copyBtn.getAttribute("data-copy-code")
+: $("adminGenCode").textContent;
+if (!code) return;
+copyPlainText(code, function(){
+setAdminStatus("邀請碼 " + code + " 已複製，可以貼給對方（建議和工具連結分開傳）。", "info");
+}, function(){
+setAdminStatus("複製失敗，請手動選取邀請碼 " + code + " 複製。", "err");
+});
+return;
+}
+var disableCodeBtn = closest("[data-disable-code]");
+if (disableCodeBtn){
+disableInviteCode(disableCodeBtn.getAttribute("data-disable-code"));
+return;
+}
+var disableDevBtn = closest("[data-disable-device]");
+if (disableDevBtn){
+disableDevice(disableDevBtn.getAttribute("data-disable-device"));
+return;
+}
+var blacklistDevBtn = closest("[data-blacklist-device]");
+if (blacklistDevBtn){
+var devId2 = blacklistDevBtn.getAttribute("data-blacklist-device");
+var dev2 = adminCache.devices.filter(function(d){
+return d.deviceId === devId2;
+})[0] || {};
+adminConfirm("確定加入黑名單？",
+"把「" + (dev2.name || "未填名字") +
+"」這台裝置加入黑名單後，它就算有新的邀請碼也進不去，輸入邀請碼時會顯示「此裝置已被封鎖」；已經綁定的它下次打開也會被鎖回去。",
+"確定加入").then(function(ok){
+if (ok) addToBlacklist("device", devId2);
+});
+return;
+}
+var removeBlBtn = closest("[data-remove-blacklist]");
+if (removeBlBtn){
+var blId = removeBlBtn.getAttribute("data-remove-blacklist");
+var bl = adminCache.blacklist.filter(function(b){ return b.id === blId;})[0] || {};
+adminConfirm("確定移除黑名單？",
+"移除後，「" + (bl.value || "") + "」就可以再用新的邀請碼綁定進入。",
+"確定移除").then(function(ok){
+if (!ok) return;
+withTimeout(firebaseDb.collection("blacklist").doc(blId).delete(), 15000)
+.then(function(){
+setAdminStatus("已把「" + (bl.value || "") + "」移出黑名單。", "info");
+loadAdminData();
+}).catch(function(err){ adminWriteError("移除黑名單", err);});
+});
+return;
+}
+var unlockBtn = closest("[data-unlock-device]");
+if (unlockBtn){
+var unlockId = unlockBtn.getAttribute("data-unlock-device");
+adminConfirm("確定提前解鎖這台裝置？",
+"解鎖後這台裝置可以馬上再試邀請碼，不用等 30 分鐘鎖定期結束。",
+"確定解鎖").then(function(ok){
+if (!ok) return;
+withTimeout(firebaseDb.collection("lockouts").doc(unlockId).delete(), 15000)
+.then(function(){
+setAdminStatus("已解鎖這台裝置，它可以馬上再試邀請碼。", "info");
+loadAdminData();
+}).catch(function(err){ adminWriteError("解鎖裝置", err);});
+});
+return;
+}
+var anomalyBtn = closest("[data-anomaly-disable]");
+if (anomalyBtn){
+var anomaly = (adminCache.anomalies || [])[
+parseInt(anomalyBtn.getAttribute("data-anomaly-disable"), 10)];
+if (!anomaly) return;
+adminConfirm("確定一鍵停用這台裝置？",
+"「" + (anomaly.name || "未填名字") + "」這台裝置（" + anomaly.reason +
+"）會被解除綁定並加入黑名單，之後就算有新邀請碼也進不去；要恢復可以在黑名單區移除、再發一組新碼給他。",
+"確定停用").then(function(ok){
+if (!ok) return;
+var batch = firebaseDb.batch();
+batch.delete(firebaseDb.collection("device_bindings").doc(anomaly.deviceId));
+batch.delete(firebaseDb.collection("presence").doc(anomaly.deviceId));
+withTimeout(batch.commit(), 15000).then(function(){
+return addToBlacklist("device", anomaly.deviceId);
+}).then(function(){
+setAdminStatus("已停用「" + (anomaly.name || "未填名字") +
+"」這台裝置並加入黑名單。", "info");
+loadAdminData();
+}).catch(function(err){ adminWriteError("停用裝置", err);});
+});
+return;
+}
+var replyBtn = closest("[data-reply-message]");
+if (replyBtn){
+var msg = adminCache.messages[
+parseInt(replyBtn.getAttribute("data-reply-message"), 10)];
+adminReplyOpenId = msg && adminReplyOpenId!== msg.id? msg.id: "";
+renderAdminMessages();
+if (adminReplyOpenId){
+var ta = $("adminReplyText-" +
+replyBtn.getAttribute("data-reply-message"));
+if (ta) ta.focus();
+}
+return;
+}
+if (closest("[data-cancel-reply]")){
+adminReplyOpenId = "";
+renderAdminMessages();
+return;
+}
+var sendReplyBtn = closest("[data-send-reply]");
+if (sendReplyBtn){
+var idx = parseInt(sendReplyBtn.getAttribute("data-send-reply"), 10);
+var target = adminCache.messages[idx];
+var textEl = $("adminReplyText-" + idx);
+var text = textEl? textEl.value.trim().slice(0, 500): "";
+if (!target) return;
+if (!text){
+setAdminStatus("請先寫回覆內容再送出。", "err");
+if (textEl) textEl.focus();
+return;
+}
+if (!navigator.onLine ||!firebaseDb){
+setAdminStatus("需要連線才能送出回覆，請確認網路連線後再試。", "info");
+return;
+}
+sendReplyBtn.disabled = true;
+var now = Date.now();
+withTimeout(firebaseDb.collection("messages").add({
+name: "管理員",
+cat: "管理員回覆",
+text: text,
+at: now,
+deviceId: deviceId,
+isAdmin: true,
+replyTo: target.id,
+replyToName: target.name || "匿名",
+createdAt: firebase.firestore.Timestamp.fromMillis(now)
+}), 15000).then(function(){
+adminReplyOpenId = "";
+setAdminStatus("管理員回覆已送出，留言板上會標示為「管理員回覆」。", "info");
+loadAdminData();
+}).catch(function(err){
+sendReplyBtn.disabled = false;
+adminWriteError("送出回覆", err);
+});
+return;
+}
+var deleteMsgBtn = closest("[data-delete-message]");
+if (deleteMsgBtn){
+var delMsg = adminCache.messages[
+parseInt(deleteMsgBtn.getAttribute("data-delete-message"), 10)];
+if (!delMsg) return;
+adminConfirm("確定刪除這則留言？",
+"「" + (delMsg.name || "匿名") + "」的留言：\n" + delMsg.text.slice(0, 120) +
+"\n\n刪除後留言板上就看不到了，無法復原。",
+"確定刪除").then(function(ok){
+if (!ok) return;
+withTimeout(firebaseDb.collection("messages").doc(delMsg.id).delete(), 15000)
+.then(function(){
+setAdminStatus("已刪除「" + (delMsg.name || "匿名") + "」的留言。", "info");
+loadAdminData();
+}).catch(function(err){ adminWriteError("刪除留言", err);});
+});
+}
+});
 
   (function initAccess(){
     refreshInert();
     updateBindingUI();
+    checkMaintenance();
     if (getBinding()){
       unlockTool();
       verifyBindingOnline();
     } else if (!navigator.onLine && !isAdminMode()){
       setGateStatus("需要連線驗證邀請碼：這台裝置還沒有綁定，請連上網路後再輸入邀請碼。", "info");
     }
+    if (!getBinding() && lockoutRemainingMs() > 0 && !isAdminMode())
+      setGateStatus(lockoutMessage(), "err");
     if (isAdminMode()){
-      loadAdminData();
+      /* Biometric / password first; a verified session (30 min)
+      goes straight in. Admin data loads only after auth. */
+      if (adminAuthValid()) enterAdmin();
+      else initAdminAuthGate();
     } else if (!getBinding() && window.matchMedia &&
                window.matchMedia("(pointer: fine)").matches){
       setTimeout(function(){ $("gateCodeInput").focus({ preventScroll: true }); }, 60);
