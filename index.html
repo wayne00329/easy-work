@@ -376,6 +376,52 @@
   .alert.show{display:block}
   .alert.err{background:var(--danger-soft);color:var(--danger)}
   .alert.ok{background:var(--accent-soft);color:var(--accent)}
+  .alert.warn{background:var(--amber-soft);color:var(--amber)}
+  .backup-box{display:none;align-items:center;gap:10px;flex-wrap:wrap}
+  .backup-box.show{display:flex}
+  .backup-box .backup-text{flex:1 1 240px;min-width:0}
+  .backup-box .btn{flex:none}
+  .dl-estimate{
+    display:inline-block;margin-left:8px;padding:1px 9px;border-radius:999px;
+    background:var(--panel2);border:1px solid var(--line);color:var(--muted);
+    font-size:12.5px;font-weight:700;vertical-align:1px;
+  }
+  /* Download completion report: pops up when a batch finishes. */
+  .dl-done{
+    position:fixed;inset:0;z-index:92;display:flex;align-items:center;justify-content:center;
+    background:rgba(5,15,20,.5);padding:16px;
+    padding-bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  .dl-done[hidden]{display:none}
+  .dl-done-card{
+    width:min(480px,100%);max-height:calc(100dvh - 48px);overflow-y:auto;overscroll-behavior:contain;
+    background:var(--panel-solid);color:var(--ink);border:1px solid var(--line);
+    border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.35);padding:22px 20px 18px;text-align:center;
+  }
+  .dl-done-icon{
+    width:54px;height:54px;margin:0 auto 10px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--accent-soft);color:var(--accent);font-size:28px;font-weight:900;
+  }
+  .dl-done-icon.partial{background:var(--amber-soft);color:var(--amber)}
+  .dl-done-card h3{margin:0 0 6px;font-size:20px}
+  .dl-done-sub{margin:0;color:var(--muted);font-size:14px;line-height:1.6}
+  .dl-done-stats{display:flex;gap:8px;margin:16px 0 4px}
+  .dl-done-stat{flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 4px}
+  .dl-done-stat b{display:block;font-size:17px;line-height:1.3}
+  .dl-done-stat span{font-size:12px;color:var(--muted)}
+  .dl-done-failed{
+    text-align:left;background:var(--danger-soft);color:var(--danger);
+    border-radius:12px;padding:11px 14px;margin-top:12px;font-size:13.5px;line-height:1.6;
+  }
+  .dl-done-failed ul{margin:6px 0 0;padding-left:18px;max-height:150px;overflow-y:auto}
+  .dl-done-note{color:var(--muted);font-size:13px;line-height:1.65;margin:12px 0 0;text-align:left}
+  .dl-done-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+  .dl-done-actions .btn{min-height:46px;padding:10px 18px}
+  @media (prefers-reduced-motion:no-preference){
+    .dl-done-card{animation:dl-done-in .25s ease}
+    @keyframes dl-done-in{from{opacity:0;transform:translateY(12px) scale(.98)}}
+  }
 
   /* ---------- download: slim collapsible bar (desktop),
      round floating button + pop-up menu (mobile) ---------- */
@@ -442,7 +488,7 @@
       flex-direction:column;align-items:center;justify-content:center;gap:1px;font-weight:900;
     }
     .download-fab svg{width:23px;height:23px;flex:none}
-    .download-fab .fab-label{font-size:12.5px;line-height:1.15}
+    .download-fab .fab-label{font-size:11.5px;line-height:1.15;max-width:60px;text-align:center;letter-spacing:-.02em}
     .fab-badge{
       position:absolute;top:-3px;right:-3px;min-width:23px;height:23px;padding:0 6px;
       border-radius:999px;background:var(--panel-solid);color:var(--accent);
@@ -983,7 +1029,7 @@
       <button class="btn small" type="button" id="tourBtn" title="再看一次 30 秒新手教學">新手教學</button>
       </div>
     </div>
-    <p>選好照片、填上每一組的主檔名，工具會照順序幫你改名；改好後可以直接一張一張下載照片（不用解壓縮），也可以打包成 ZIP 下載；副檔名可以保持原格式、全部轉成 JPG、PNG 或 WEBP，也可以每張照片自己選（例如第 1、2、3 張 JPG、第 4、5 張 PNG，一次改完、一次下載完）；照片與設定會自動保存在這台裝置的瀏覽器裡，關掉頁面再開還在；照片太大時，下載前還可以一鍵壓縮，自己選要壓到多大。照片只在你的裝置上處理，不會上傳到任何地方。一次加很多張也沒關係，縮圖會先顯示小圖、慢慢載入，不會卡住；點縮圖可以放大看，確認沒選錯張再下載；對照表可以直接下載 Excel 方便對帳；手機還可以把這個工具加到主畫面，點圖示就打開；加到主畫面後離線也能開工具改名下載。右上角可以切換英文版、釘選常用風格，每張照片還可以打勾只下載選中的幾張。</p>
+    <p>選好照片、填上每一組的主檔名，工具會照順序幫你改名；改好後可以直接一張一張下載照片（不用解壓縮），也可以打包成 ZIP 下載；副檔名可以保持原格式、全部轉成 JPG、PNG 或 WEBP，也可以每張照片自己選（例如第 1、2、3 張 JPG、第 4、5 張 PNG，一次改完、一次下載完）；照片與設定會自動保存在這台裝置的瀏覽器裡，關掉頁面再開還在；照片太大時，下載前還可以一鍵壓縮，自己選要壓到多大。照片只在你的裝置上處理，不會上傳到任何地方。一次加很多張也沒關係，縮圖會先顯示小圖、慢慢載入，不會卡住；點縮圖可以放大看，確認沒選錯張再下載；對照表可以直接下載 Excel 方便對帳；手機還可以把這個工具加到主畫面，點圖示就打開；加到主畫面後離線也能開工具改名下載。右上角可以切換英文版、釘選常用風格，每張照片還可以打勾只下載選中的幾張。下載列會先顯示預估時間（例如 100 張直接下載約 36 秒、ZIP 約幾秒），有一張沒下到會自動重試，不用整批重下；下載完會跳出完成清單，顯示下了幾張、總共多大、有沒有哪張失敗；改了 50 張還沒下載時，會提醒你先下載備份再關掉頁面。</p>
     <div class="pattern mono" aria-hidden="true">
       <span class="chip">aaa.<b>A</b>.jpg</span><span class="chip">aaa.<b>B</b>.jpg</span><span class="chip">aaa.<b>C</b>.jpg</span><span class="chip">aaa.<b>D</b>.jpg</span><span class="chip">aaa.<b>E</b>.jpg</span>
       <span class="dots">→</span>
@@ -1239,6 +1285,11 @@
       </div>
       <div class="alert err" id="alertBox" role="alert"></div>
       <div class="alert ok" id="okBox" role="status"></div>
+      <div class="alert warn backup-box" id="backupBox" role="alert">
+        <span class="backup-text" id="backupText"></span>
+        <button class="btn small primary" type="button" id="backupZipBtn">立即下載 ZIP 備份</button>
+        <button class="btn small" type="button" id="backupDismissBtn">知道了，先不用</button>
+      </div>
       <div id="emptyBox" class="empty">
         還沒有照片。按上方「＋ 加入照片」開始，可以分批一直加。<br>加入後，這裡會即時顯示每一張改名後的檔名。
         <br>
@@ -1315,6 +1366,24 @@
   <span class="medal" id="badgeToastMedal" aria-hidden="true">🥉</span>
   <b id="badgeToastTitle">解鎖成就徽章！</b>
   <span id="badgeToastText"></span>
+</div>
+
+<div class="dl-done" id="dlDone" hidden>
+  <div class="dl-done-card" role="dialog" aria-modal="true" aria-labelledby="dlDoneTitle">
+    <div class="dl-done-icon" id="dlDoneIcon" aria-hidden="true">✓</div>
+    <h3 id="dlDoneTitle">下載完成</h3>
+    <p class="dl-done-sub" id="dlDoneSub"></p>
+    <div class="dl-done-stats" id="dlDoneStats"></div>
+    <div class="dl-done-failed" id="dlDoneFailed" hidden>
+      <b id="dlDoneFailedTitle"></b>
+      <ul id="dlDoneFailedList"></ul>
+    </div>
+    <p class="dl-done-note" id="dlDoneNote"></p>
+    <div class="dl-done-actions">
+      <button class="btn" type="button" id="dlDoneRetryBtn" hidden>只重試失敗的</button>
+      <button class="btn primary" type="button" id="dlDoneCloseBtn">知道了</button>
+    </div>
+  </div>
 </div>
 
 <div class="tour" id="tour" hidden>
@@ -2234,14 +2303,30 @@
   function ensureBlobs(items, onProgress){
     var blobs = [];
     var chain = Promise.resolve();
+    // One photo failing to convert/compress is retried once on its own
+    // (fresh attempt, cache cleared) before falling back to the
+    // original file, so a transient hiccup does not spoil the batch.
+    function resolveBlob(item, attempt){
+      if (!itemProcessingActive(item)){ item._dlConvertFailed = false; return Promise.resolve(item.file); }
+      return compressItem(item).then(function(result){
+        if (result && result.status === "failed" && attempt < 2){
+          item.comp = null; item._compPromise = null; item._compKey = null;
+          return resolveBlob(item, attempt + 1);
+        }
+        item._dlConvertFailed = !!(result && result.status === "failed");
+        return (result && result.blob) ? result.blob : item.file;
+      }, function(){
+        if (attempt < 2){
+          item.comp = null; item._compPromise = null; item._compKey = null;
+          return resolveBlob(item, attempt + 1);
+        }
+        item._dlConvertFailed = true;
+        return item.file;
+      });
+    }
     items.forEach(function(item, i){
       chain = chain.then(function(){
-        if (!itemProcessingActive(item)){ blobs[i] = item.file; }
-        else {
-          return compressItem(item).then(function(result){
-            blobs[i] = (result && result.blob) ? result.blob : item.file;
-          }, function(){ blobs[i] = item.file; });
-        }
+        return resolveBlob(item, 1).then(function(blob){ blobs[i] = blob; });
       }).then(function(){ if (onProgress) onProgress(i + 1, items.length); });
     });
     return chain.then(function(){ return blobs; });
@@ -2433,6 +2518,7 @@
       alertBox.textContent = "";
     }
 
+    updateBackupReminder(p);
     var ready = total > 0 && msgs.length === 0 && !state.busy;
     $("zipBtn").disabled = !ready;
     $("directBtn").disabled = !ready;
@@ -2458,6 +2544,7 @@
       var ct2 = compTotals();
       sum.innerHTML = total + " 張 · " + groups + " 組，可以下載了" +
         (selIdx.length ? "（已勾選 " + selIdx.length + " 張，只下載選中的）" : "") +
+        '<span class="dl-estimate">' + esc(estimateText(dlIdx)) + '</span>' +
         (processingActive()
           ? (ct2.done === ct2.total
               ? "（" + (state.comp.enabled ? "壓縮" : "轉換") + "後 " + fmtBytes(ct2.orig) + " → " + fmtBytes(ct2.out) + "）"
@@ -2801,6 +2888,7 @@
     return state.lang === "en" ? "filename-mapping" : "檔名對照表";
   }
   function downloadBlob(blob, name){
+    if (!blob || !blob.size) throw new Error("empty-blob");
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = name;
@@ -2808,6 +2896,250 @@
     a.click();
     setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 4000);
   }
+  function delayMs(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+  // Hand one file to the browser, retrying automatically (up to 3 tries
+  // total) if that single hand-off throws, so one failed photo never
+  // means re-downloading the whole batch. Resolves true/false.
+  function downloadBlobWithRetry(blob, name, onRetry){
+    var attempt = 0;
+    function tryOnce(){
+      attempt++;
+      try {
+        downloadBlob(blob, name);
+        return Promise.resolve(true);
+      } catch (e) {
+        if (attempt >= 3) return Promise.resolve(false);
+        if (onRetry) onRetry(attempt);
+        return delayMs(attempt * 600).then(tryOnce);
+      }
+    }
+    return tryOnce();
+  }
+
+  /* ---------- download time estimate (shown before downloading) ----------
+     Direct download sends one file every 350ms; ZIP packing is mostly
+     copying bytes. Photos still waiting to convert/compress add their
+     processing time. It is an estimate, labelled as one. */
+  function outputSizeOf(item){
+    return (itemProcessingActive(item) && compReady(item)) ? item.comp.outSize : item.file.size;
+  }
+  function estimateDownload(idx){
+    var bytes = 0, pending = 0, pendingSec = 0;
+    idx.forEach(function(i){
+      var item = state.files[i];
+      bytes += outputSizeOf(item);
+      if (itemProcessingActive(item) && !compReady(item)){
+        pending++;
+        pendingSec += 0.45 + item.file.size / (6 * 1024 * 1024);
+      }
+    });
+    return {
+      count: idx.length, bytes: bytes, pending: pending,
+      directSec: pendingSec + idx.length * 0.35 + 0.5,
+      zipSec: pendingSec + bytes / (35 * 1024 * 1024) + idx.length * 0.015 + 0.5
+    };
+  }
+  function fmtDuration(sec){
+    if (sec < 2) return "不到 2 秒";
+    if (sec < 60) return "約 " + Math.ceil(sec) + " 秒";
+    var m = Math.floor(sec / 60), rest = Math.round(sec % 60);
+    if (rest === 60){ m++; rest = 0; }
+    return "約 " + m + " 分" + (rest ? " " + rest + " 秒" : "");
+  }
+  function fmtElapsed(sec){
+    sec = Math.max(1, Math.round(sec));
+    if (sec < 60) return sec + " 秒";
+    var m = Math.floor(sec / 60), rest = sec % 60;
+    return m + " 分" + (rest ? " " + rest + " 秒" : "");
+  }
+  function estimateText(idx){
+    var e = estimateDownload(idx);
+    if (state.lang === "en"){
+      return "Estimated: direct " + durEn(fmtDuration(e.directSec)) +
+        " · ZIP " + durEn(fmtDuration(e.zipSec)) + " · " + fmtBytes(e.bytes) +
+        (e.pending ? " (incl. " + e.pending + " awaiting " +
+          (state.comp.enabled ? "compression" : "conversion") + ")" : "");
+    }
+    return "預估下載：直接" + fmtDuration(e.directSec) + " · ZIP " + fmtDuration(e.zipSec) +
+      " · 共 " + fmtBytes(e.bytes) +
+      (e.pending ? "（含 " + e.pending + " 張待" + (state.comp.enabled ? "壓縮" : "轉換") + "）" : "");
+  }
+
+  /* ---------- backup reminder: 50+ renamed but not yet downloaded ----------
+     A photo counts as backed up only under the exact name it was
+     downloaded with; renaming it again makes it count again. The flag
+     rides along in the autosave snapshot. */
+  var BACKUP_THRESHOLD = 50;
+  var backupDismissedAt = 0;
+  function undownloadedCount(p){
+    p = p || plan();
+    var n = 0;
+    state.files.forEach(function(item, i){
+      if (item.downloadedName !== p[i].newName) n++;
+    });
+    return n;
+  }
+  function updateBackupReminder(p){
+    var box = $("backupBox");
+    if (!box) return;
+    var n = undownloadedCount(p);
+    if (n < BACKUP_THRESHOLD) backupDismissedAt = 0;
+    var show = n >= BACKUP_THRESHOLD &&
+      (backupDismissedAt === 0 || n >= backupDismissedAt + 25);
+    box.className = "alert warn backup-box" + (show ? " show" : "");
+    if (show){
+      $("backupText").textContent = state.lang === "en"
+        ? "Backup reminder: " + n + " renamed photos have not been downloaded yet. " +
+          "Download before closing so they are not lost — auto-save lives only in this " +
+          "device's browser; another device or cleared browser data means they are gone."
+        : "提醒備份：已有 " + n +
+          " 張照片改好還沒下載。建議先下載再關掉頁面，免得不見——自動保存只在這台裝置的瀏覽器裡，換裝置或清除瀏覽器資料就找不回來。";
+    }
+  }
+  function markDownloaded(entries){
+    entries.forEach(function(en){
+      if (en.item) en.item.downloadedName = en.name;
+    });
+  }
+  $("backupZipBtn").addEventListener("click", function(){
+    if (!state.busy) $("zipBtn").click();
+  });
+  $("backupDismissBtn").addEventListener("click", function(){
+    backupDismissedAt = undownloadedCount();
+    updateBackupReminder();
+  });
+  // Closing with a big undownloaded batch (or mid-download) asks first.
+  window.addEventListener("beforeunload", function(e){
+    if (state.busy || undownloadedCount() >= BACKUP_THRESHOLD){
+      e.preventDefault();
+      e.returnValue = "";
+    }
+  });
+
+  /* ---------- completion report (pops up after a batch download) ---------- */
+  var lastReport = null, dlDoneReturnFocus = null;
+  function convertFailedNotes(items, p){
+    var names = [];
+    items.forEach(function(item, i){
+      if (item._dlConvertFailed) names.push(p[i].newName);
+    });
+    if (!names.length) return [];
+    if (state.lang === "en"){
+      return [names.length + " could not be " +
+        (state.comp.enabled ? "compressed" : "converted") +
+        " (retried once automatically) and downloaded as originals: " +
+        names.join(", ") + "."];
+    }
+    return ["其中 " + names.length + " 張無法" + (state.comp.enabled ? "壓縮" : "轉換") +
+      "（已自動重試一次），下載的是原圖：" + names.join("、") + "。"];
+  }
+  function showDownloadReport(report){
+    lastReport = report;
+    var failed = report.failed, okCount = report.success.length;
+    var icon = $("dlDoneIcon");
+    icon.textContent = failed.length ? "!" : "✓";
+    icon.className = "dl-done-icon" + (failed.length ? " partial" : "");
+    var en = state.lang === "en";
+    $("dlDoneTitle").textContent = failed.length
+      ? (okCount ? (en ? "Download complete, but " + failed.length + " failed"
+                       : "下載完成，但有 " + failed.length + " 張失敗")
+                 : (en ? "Download failed" : "下載失敗"))
+      : (en ? "Download complete" : "下載完成");
+    $("dlDoneSub").textContent = en
+      ? translateString(report.methodText, EN_EXACT, EN_PATTERNS)
+      : report.methodText;
+    var totalBytes = report.zipSize || report.success.reduce(function(sum, en){
+      return sum + (en.size || 0);
+    }, 0);
+    $("dlDoneStats").innerHTML =
+      '<div class="dl-done-stat"><b>' + okCount + (en ? "" : " 張") + '</b><span>' +
+        (en ? "photos sent to download" : "成功送出下載") + '</span></div>' +
+      '<div class="dl-done-stat"><b>' + fmtBytes(totalBytes) + '</b><span>' +
+        (report.zipSize ? (en ? "ZIP total size" : "ZIP 總大小")
+                        : (en ? "photos total size" : "照片總大小")) + '</span></div>' +
+      '<div class="dl-done-stat"><b>' + (en ? durEn(fmtElapsed(report.elapsedSec))
+                                           : fmtElapsed(report.elapsedSec)) +
+        '</b><span>' + (en ? "took" : "這次用了") + '</span></div>';
+    var failedBox = $("dlDoneFailed");
+    failedBox.hidden = !failed.length;
+    if (failed.length){
+      $("dlDoneFailedTitle").textContent = en
+        ? failed.length + " failed (retried automatically, still not sent):"
+        : "失敗的 " + failed.length + " 張（已自動重試，還是沒送出）：";
+      $("dlDoneFailedList").innerHTML = failed.map(function(entry){
+        var reason = entry.reason || "瀏覽器沒接住這個檔案";
+        if (en) reason = translateString(reason, EN_EXACT, EN_PATTERNS);
+        return '<li><span class="mono">' + esc(entry.name) + '</span>' +
+          (en ? " (" : "（") + esc(reason) + (en ? ")" : "）") + '</li>';
+      }).join("");
+    }
+    var notes = (report.notes || []).slice();
+    if (report.method === "direct" || report.method === "zip-fallback"){
+      notes.push("「成功送出」表示工具已把檔案交給瀏覽器下載；如果下載資料夾裡少了照片，通常是瀏覽器擋住多檔案下載，請在提示按「允許」後，用下面「只重試失敗的」或再按一次下載。");
+    }
+    if (en) notes = notes.map(function(n){
+      return translateString(n, EN_EXACT, EN_PATTERNS);
+    });
+    $("dlDoneNote").innerHTML = notes.map(function(n){
+      return "<span>" + esc(n) + "</span>";
+    }).join(" ");
+    var retryBtn = $("dlDoneRetryBtn");
+    retryBtn.hidden = !failed.length;
+    retryBtn.disabled = false;
+    if (failed.length){
+      retryBtn.textContent = en
+        ? "Retry only the failed " + failed.length + " (no need to redo the batch)"
+        : "只重試失敗的 " + failed.length + " 張（不用整批重下）";
+    }
+    $("dlDoneCloseBtn").textContent = en ? "Got it" : "知道了";
+    var box = $("dlDone");
+    if (box.hidden){
+      dlDoneReturnFocus = document.activeElement;
+      box.hidden = false;
+      $("dlDoneCloseBtn").focus();
+    }
+    if (state.lang === "en") scheduleI18n();
+  }
+  function closeDownloadReport(){
+    $("dlDone").hidden = true;
+    if (dlDoneReturnFocus && dlDoneReturnFocus.focus) dlDoneReturnFocus.focus();
+    dlDoneReturnFocus = null;
+  }
+  $("dlDoneCloseBtn").addEventListener("click", closeDownloadReport);
+  $("dlDone").addEventListener("click", function(e){
+    if (e.target === this) closeDownloadReport();
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && !$("dlDone").hidden) closeDownloadReport();
+  });
+  $("dlDoneRetryBtn").addEventListener("click", function(){
+    if (!lastReport || !lastReport.failed.length || state.busy) return;
+    var btn = this;
+    var retryEntries = lastReport.failed.slice();
+    var startedAt = Date.now();
+    state.busy = true;
+    btn.disabled = true;
+    btn.textContent = "重試中… 0/" + retryEntries.length;
+    render();
+    downloadEntries(retryEntries, function(doneCount, total){
+      btn.textContent = "重試中… " + doneCount + "/" + total;
+    }).then(function(result){
+      state.busy = false;
+      markDownloaded(result.success);
+      if (result.success.length) recordRenamed(result.success.length);
+      lastReport.success = lastReport.success.concat(result.success);
+      lastReport.failed = result.failed;
+      lastReport.elapsedSec += (Date.now() - startedAt) / 1000;
+      if (result.success.length && !result.failed.length){
+        lastReport.notes = (lastReport.notes || []).concat(["剛才失敗的照片已重試成功，全部下載完了。"]);
+      }
+      render();
+      showDownloadReport(lastReport);
+      showOk(result.failed.length
+        ? "重試後還有 " + result.failed.length + " 張沒送出，清單還開著，可以再試一次。"
+        : "重試成功，失敗的照片都下載完了。");
+    });
+  });
   // Choosing the save location up front (File System Access API) works
   // in desktop Chrome / Edge; Safari and most mobile browsers do not
   // expose it, so those fall back to a normal download into the
@@ -2821,16 +3153,25 @@
     });
   }
   var SAVE_SETTING_HINT = "想每次自己選儲存位置，可在瀏覽器設定開啟「下載前先詢問儲存位置」（Chrome／Edge：設定 → 下載）。";
-  function downloadOneByOne(p, blobs, onEach, onDone){
-    var total = p.length;
-    if (!total){ if (onDone) onDone(); return; }
-    p.forEach(function(r, i){
-      setTimeout(function(){
-        downloadBlob(blobs[i], r.newName);
-        if (onEach) onEach(i + 1, total);
-        if (i === total - 1 && onDone) onDone();
-      }, i * 350);
+  // Send entries ({item, name, blob, size}) one by one, 350ms apart so
+  // the browser keeps up. Each file retries on its own (see
+  // downloadBlobWithRetry); the rest of the batch carries on either way.
+  // Resolves {success:[...], failed:[...]}.
+  function downloadEntries(entries, onEach){
+    var success = [], failed = [];
+    var chain = Promise.resolve();
+    entries.forEach(function(en, i){
+      chain = chain.then(function(){
+        return downloadBlobWithRetry(en.blob, en.name).then(function(ok){
+          if (ok) success.push(en);
+          else failed.push({ item: en.item, name: en.name, blob: en.blob,
+                             size: en.size, reason: "重試 3 次都沒送出" });
+          if (onEach) onEach(i + 1, entries.length);
+          if (i < entries.length - 1) return delayMs(350);
+        });
+      });
     });
+    return chain.then(function(){ return { success: success, failed: failed }; });
   }
   function stamp(){
     var d = new Date(), pad = function(n){ return (n < 10 ? "0" : "") + n; };
@@ -2858,11 +3199,14 @@
     state.busy = true; render();
     var csvIdx = downloadIndices();
     ensureBlobs(csvIdx.map(function(i){ return state.files[i]; })).then(function(){
-      downloadBlob(new Blob([csvText(plan(), csvIdx)], { type: "text/csv;charset=utf-8" }),
-                   tableBaseName() + "-" + stamp() + ".csv");
+      return downloadBlobWithRetry(
+        new Blob([csvText(plan(), csvIdx)], { type: "text/csv;charset=utf-8" }),
+        tableBaseName() + "-" + stamp() + ".csv");
+    }).then(function(ok){
       state.busy = false; render();
-      fxCelebrate(false);
-      showOk("對照表已下載（CSV，可用 Excel 開啟，含壓縮前後大小）。");
+      if (ok) fxCelebrate(false);
+      showOk(ok ? "對照表已下載（CSV，可用 Excel 開啟，含壓縮前後大小）。"
+                : "對照表下載失敗（已自動重試 3 次），請再按一次「下載對照表」。");
     });
   });
 
@@ -2874,28 +3218,47 @@
     var total = idx.length;
     var items = idx.map(function(i){ return state.files[i]; });
     shutterFlash(); // film style only: camera-shutter flash on download
+    var startedAt = Date.now();
+    var est = estimateDownload(idx);
     state.busy = true;
     btn.textContent = processingActive() ? (state.comp.enabled ? "壓縮中… 0/" : "轉換中… 0/") + total : "下載中… 0/" + total;
     render();
     btn.disabled = true;
     showOk((state.comp.enabled ? "正在壓縮並逐張下載 " : (processingActive() ? "正在轉換格式並逐張下載 " : "正在逐張下載 ")) + total +
-           " 張改好名字的照片，不用解壓縮，照片會存到瀏覽器預設的下載資料夾。" +
+           " 張改好名字的照片（共 " + fmtBytes(est.bytes) + "，預估" + fmtDuration(est.directSec) +
+           "），不用解壓縮，照片會存到瀏覽器預設的下載資料夾；有一張沒送出會自動重試，不用整批重下，下載完會跳出完成清單。" +
            "如果瀏覽器跳出「允許下載多個檔案」的提示，請按「允許」，不然可能只下載到第一張。");
     ensureBlobs(items, function(doneCount){
       if (processingActive()) btn.textContent = (state.comp.enabled ? "壓縮中… " : "轉換中… ") + doneCount + "/" + total;
     }).then(function(blobs){
       p = subsetPlan(plan(), idx); // extensions follow the chosen output format
+      var entries = p.map(function(r, i){
+        return { item: items[i], name: r.newName, blob: blobs[i], size: blobs[i].size };
+      });
       btn.textContent = "下載中… 0/" + total;
-      downloadOneByOne(p, blobs, function(doneCount){
-      btn.textContent = "下載中… " + doneCount + "/" + total;
-    }, function(){
-      state.busy = false;
-      fxCelebrate(true);
-      recordRenamed(total);
-      render();
-      showOk("已送出 " + total + " 張照片逐張下載，不用解壓縮。" +
-             "如果只下載到第一張，表示瀏覽器擋住了多檔案下載：請在瀏覽器跳出的提示按「允許」，" +
-             "或到瀏覽器設定允許這個網站下載多個檔案後，再按一次「直接下載照片（不用解壓縮）」。");
+      return downloadEntries(entries, function(doneCount){
+        var left = total - doneCount;
+        btn.textContent = "下載中… " + doneCount + "/" + total +
+          (left ? "（剩" + fmtDuration(left * 0.35) + "）" : "");
+      }).then(function(result){
+        state.busy = false;
+        if (result.success.length) fxCelebrate(true);
+        markDownloaded(result.success);
+        if (result.success.length) recordRenamed(result.success.length);
+        render();
+        showOk(result.failed.length
+          ? "逐張下載結束：成功送出 " + result.success.length + " 張，失敗 " + result.failed.length +
+            " 張。完成清單已跳出，可以只重試失敗的那幾張，不用整批重下。"
+          : "已送出 " + total + " 張照片逐張下載，不用解壓縮，完成清單已跳出。" +
+            "如果只下載到第一張，表示瀏覽器擋住了多檔案下載：請在瀏覽器跳出的提示按「允許」，" +
+            "或到瀏覽器設定允許這個網站下載多個檔案後，再按一次「直接下載照片（不用解壓縮）」。");
+        showDownloadReport({
+          method: "direct",
+          methodText: "直接逐張下載（不用解壓縮），共 " + total + " 張",
+          success: result.success, failed: result.failed,
+          notes: convertFailedNotes(items, p),
+          elapsedSec: (Date.now() - startedAt) / 1000
+        });
       });
     });
   });
@@ -2913,73 +3276,135 @@
     // refused to open the picker (e.g. inside an embedded frame).
     function startPacking(handle, pickerBlocked){
       shutterFlash(); // film style only: camera-shutter flash on download
+      var startedAt = Date.now();
+      var est = estimateDownload(idx);
       state.busy = true;
       var items = idx.map(function(i){ return state.files[i]; });
       btn.textContent = processingActive() ? (state.comp.enabled ? "壓縮中… 0/" : "轉換中… 0/") + items.length : "打包中… 0%";
       render();
       btn.disabled = true;
+      showOk("正在打包 " + items.length + " 張照片成 ZIP（共 " + fmtBytes(est.bytes) +
+             "，預估" + fmtDuration(est.zipSec) + "），打包失敗會自動重試一次，下載完會跳出完成清單，請不要關掉頁面。");
 
       ensureBlobs(items, function(doneCount){
         if (processingActive()) btn.textContent = (state.comp.enabled ? "壓縮中… " : "轉換中… ") + doneCount + "/" + items.length;
       }).then(function(blobs){
       var fullPlan = plan();
       p = subsetPlan(fullPlan, idx); // extensions follow the chosen format
-      btn.textContent = "打包中… 0%";
+      var entries = p.map(function(r, i){
+        return { item: items[i], name: r.newName, blob: blobs[i], size: blobs[i].size };
+      });
+      var notes = convertFailedNotes(items, p);
       // JSZip from the CDN when available; the built-in store-only
       // packer otherwise, so ZIP download also works fully offline.
-      var packPromise;
-      if (typeof JSZip !== "undefined"){
-        var zip = new JSZip();
-        items.forEach(function(item, i){ zip.file(p[i].newName, blobs[i]); });
-        zip.file(tableBaseName() + ".csv", csvText(fullPlan, idx));
-        zip.file(tableBaseName() + ".xlsx", buildXlsxBlob(xlsxData(fullPlan, idx)));
-        packPromise = zip.generateAsync({ type: "blob", compression: "STORE" }, function(meta){
-          btn.textContent = "打包中… " + Math.round(meta.percent) + "%";
-        });
-      } else {
-        packPromise = buildXlsxBlob(xlsxData(fullPlan, idx)).then(function(xlsxBlob){
-          var entries = items.map(function(item, i){
-            return { name: p[i].newName, blob: blobs[i] };
-          });
-          entries.push({ name: tableBaseName() + ".csv",
-            blob: new Blob([csvText(fullPlan, idx)], { type: "text/csv;charset=utf-8" }) });
-          entries.push({ name: tableBaseName() + ".xlsx", blob: xlsxBlob });
-          return buildStoreZipBlob(entries);
-        });
-      }
-      return packPromise.then(function(blob){
-        if (handle){
-          return saveBlobToHandle(handle, blob).then(function(){
-            fxCelebrate(true);
-            recordRenamed(idx.length);
-            showOk("完成！" + idx.length + " 張照片已改名並打包成 ZIP，已存到你選的位置（" +
-                   handle.name + "），解壓縮後就是新檔名。");
-          }, function(){
-            downloadBlob(blob, zipName);
-            fxCelebrate(true);
-            recordRenamed(idx.length);
-            showOk("完成！" + idx.length + " 張照片已改名並打包成 ZIP；原本選的位置寫入失敗，已改下載到瀏覽器預設的下載資料夾（" +
-                   zipName + "），解壓縮後就是新檔名。");
+      function packOnce(){
+        btn.textContent = "打包中… 0%";
+        if (typeof JSZip !== "undefined"){
+          var zip = new JSZip();
+          items.forEach(function(item, i){ zip.file(p[i].newName, blobs[i]); });
+          zip.file(tableBaseName() + ".csv", csvText(fullPlan, idx));
+          zip.file(tableBaseName() + ".xlsx", buildXlsxBlob(xlsxData(fullPlan, idx)));
+          return zip.generateAsync({ type: "blob", compression: "STORE" }, function(meta){
+            btn.textContent = "打包中… " + Math.round(meta.percent) + "%";
           });
         }
-        downloadBlob(blob, zipName);
+        return buildXlsxBlob(xlsxData(fullPlan, idx)).then(function(xlsxBlob){
+          var zipEntries = entries.map(function(en){
+            return { name: en.name, blob: en.blob };
+          });
+          zipEntries.push({ name: tableBaseName() + ".csv",
+            blob: new Blob([csvText(fullPlan, idx)], { type: "text/csv;charset=utf-8" }) });
+          zipEntries.push({ name: tableBaseName() + ".xlsx", blob: xlsxBlob });
+          return buildStoreZipBlob(zipEntries);
+        });
+      }
+      function finishZip(blob, whereText, extraNotes){
         fxCelebrate(true);
-        recordRenamed(idx.length);
-        showOk("完成！" + idx.length + " 張照片已改名並打包成 ZIP，已下載到瀏覽器預設的下載資料夾，解壓縮後就是新檔名。" +
-               (pickerBlocked
-                 ? "這個瀏覽器環境無法跳出選儲存位置的視窗；" + SAVE_SETTING_HINT
-                 : "這個瀏覽器不支援在下載前選儲存位置；" + SAVE_SETTING_HINT));
-      }).catch(function(){
-        // Packing failed (e.g. too many / too large files): fall back to
-        // downloading the renamed files one by one instead of failing.
-        downloadOneByOne(p, blobs);
-        recordRenamed(p.length);
-        downloadBlob(new Blob([csvText(plan(), idx)], { type: "text/csv;charset=utf-8" }),
-                     tableBaseName() + "-" + stamp() + ".csv");
-        showOk("打包失敗，改為逐張下載改好名的照片，對照表已一併下載，請允許瀏覽器的多檔案下載；也可以分批處理再試一次。");
-      }).then(function(){
+        markDownloaded(entries);
+        recordRenamed(entries.length);
         state.busy = false;
-        render(); // restores the button label (all / selected count)
+        render();
+        showOk("完成！" + idx.length + " 張照片已改名並打包成 ZIP，" + whereText +
+               "，解壓縮後就是新檔名。完成清單已跳出。");
+        showDownloadReport({
+          method: "zip",
+          methodText: "ZIP 打包下載，共 " + idx.length + " 張（" + zipName + "，裡面附對照表）",
+          success: entries, failed: [], zipSize: blob.size,
+          notes: notes.concat(extraNotes || []),
+          elapsedSec: (Date.now() - startedAt) / 1000
+        });
+      }
+      function finishZipFailed(blob){
+        state.busy = false;
+        render();
+        showOk("ZIP 已打包好，但交給瀏覽器下載時失敗（已自動重試 3 次）。完成清單已跳出，可以只重試這個 ZIP，不用重新打包。");
+        showDownloadReport({
+          method: "zip",
+          methodText: "ZIP 打包下載，共 " + idx.length + " 張（" + zipName + "）",
+          success: [],
+          failed: [{ item: null, name: zipName, blob: blob, size: blob.size,
+                     reason: "重試 3 次都沒送出" }],
+          zipSize: blob.size, notes: notes,
+          elapsedSec: (Date.now() - startedAt) / 1000
+        });
+      }
+      // Packing itself is retried once before giving up on the ZIP.
+      return packOnce().catch(function(){
+        btn.textContent = "打包失敗，自動重試中…";
+        showOk("ZIP 打包失敗，正在自動重試一次，不用重新選照片。");
+        return delayMs(600).then(packOnce);
+      }).then(function(blob){
+        if (handle){
+          // Writing to the chosen location also retries once; only then
+          // fall back to the default download folder.
+          return saveBlobToHandle(handle, blob).catch(function(){
+            return delayMs(600).then(function(){ return saveBlobToHandle(handle, blob); });
+          }).then(function(){
+            finishZip(blob, "已存到你選的位置（" + handle.name + "）");
+          }, function(){
+            return downloadBlobWithRetry(blob, zipName).then(function(ok){
+              if (ok) finishZip(blob,
+                "原本選的位置寫入失敗（已自動重試），已改下載到瀏覽器預設的下載資料夾（" + zipName + "）");
+              else finishZipFailed(blob);
+            });
+          });
+        }
+        return downloadBlobWithRetry(blob, zipName).then(function(ok){
+          if (ok) finishZip(blob, "已下載到瀏覽器預設的下載資料夾",
+            [pickerBlocked
+              ? "這個瀏覽器環境無法跳出選儲存位置的視窗；" + SAVE_SETTING_HINT
+              : "這個瀏覽器不支援在下載前選儲存位置；" + SAVE_SETTING_HINT]);
+          else finishZipFailed(blob);
+        });
+      }).catch(function(){
+        // Packing failed twice (e.g. too many / too large files): fall
+        // back to downloading the renamed files one by one, each with
+        // its own automatic retry, instead of failing the batch.
+        btn.textContent = "打包失敗，改逐張下載中…";
+        showOk("ZIP 打包重試後還是失敗，改為逐張下載改好名的照片（每一張都會自動重試），對照表會一併下載，請允許瀏覽器的多檔案下載。");
+        return downloadEntries(entries, function(doneCount){
+          btn.textContent = "逐張下載中… " + doneCount + "/" + entries.length;
+        }).then(function(result){
+          return downloadBlobWithRetry(
+            new Blob([csvText(plan(), idx)], { type: "text/csv;charset=utf-8" }),
+            tableBaseName() + "-" + stamp() + ".csv").then(function(){
+            state.busy = false;
+            if (result.success.length) fxCelebrate(true);
+            markDownloaded(result.success);
+            if (result.success.length) recordRenamed(result.success.length);
+            render();
+            showOk("ZIP 打包失敗，已改逐張下載：成功送出 " + result.success.length + " 張" +
+                   (result.failed.length ? "，失敗 " + result.failed.length + " 張，可在完成清單只重試失敗的" : "") +
+                   "，對照表已一併下載。");
+            showDownloadReport({
+              method: "zip-fallback",
+              methodText: "ZIP 打包失敗（已自動重試），改為逐張下載，共 " + entries.length + " 張",
+              success: result.success, failed: result.failed,
+              notes: notes.concat(["對照表（CSV）已另外下載。也可以分批處理後再試一次 ZIP。"]),
+              elapsedSec: (Date.now() - startedAt) / 1000
+            });
+          });
+        });
       });
       });
     }
@@ -3105,6 +3530,7 @@
         return { name: item.file.name, type: item.file.type || "",
                  lastModified: item.file.lastModified || 0,
                  format: effectiveFormat(item), selected: !!item.selected,
+                 downloadedName: item.downloadedName || "",
                  blob: item.file };
       })
     };
@@ -3154,9 +3580,11 @@
         file = new File([f.blob], f.name || "photo.jpg",
           { type: f.type || f.blob.type || "", lastModified: f.lastModified || Date.now() });
       } catch (e) { file = f.blob; }
-      return makeItem(file,
+      var item = makeItem(file,
         ["jpeg", "png", "webp"].indexOf(f.format) >= 0 ? f.format : "keep",
         true, !!f.selected);
+      item.downloadedName = typeof f.downloadedName === "string" ? f.downloadedName : "";
+      return item;
     });
     // An explicit language choice (localStorage) wins over a snapshot
     // saved before the toggle had a chance to flush.
@@ -3377,6 +3805,7 @@
   function makeItem(file, format, developed, selected){
     return { file: file, url: URL.createObjectURL(file), developed: !!developed,
              comp: null, format: format, uid: nextUid++, selected: !!selected,
+             downloadedName: "",
              thumbUrl: "", thumbFailed: false, thumbDirect: isThumbDirect(file) };
   }
   function revokeItemUrls(item){
@@ -3529,15 +3958,22 @@
     ensureBlobs([item]).then(function(blobs){
       var idx = state.files.indexOf(item);
       var name = idx >= 0 ? plan()[idx].newName : r.newName;
-      downloadBlob(blobs[0], name);
-      state.busy = false; render();
-      recordRenamed(1);
-      fxCelebrate(false);
-      showOk("已下載「" + name + "」，不用解壓縮，直接就是改好名字的照片" +
-             (itemProcessingActive(item) && compReady(item) && !item.comp.keptOriginal
-               ? "（已" + (state.comp.enabled ? "壓縮" : "轉換") + "：" +
-                 fmtBytes(item.file.size) + " → " + fmtBytes(item.comp.outSize) + "）" : "") + "。");
-      if (lbIndex >= 0) updateLightbox();
+      return downloadBlobWithRetry(blobs[0], name).then(function(ok){
+        state.busy = false;
+        if (ok){
+          markDownloaded([{ item: item, name: name }]);
+          recordRenamed(1);
+          fxCelebrate(false);
+        }
+        render();
+        showOk(ok
+          ? "已下載「" + name + "」，不用解壓縮，直接就是改好名字的照片" +
+            (itemProcessingActive(item) && compReady(item) && !item.comp.keptOriginal
+              ? "（已" + (state.comp.enabled ? "壓縮" : "轉換") + "：" +
+                fmtBytes(item.file.size) + " → " + fmtBytes(item.comp.outSize) + "）" : "") + "。"
+          : "「" + name + "」下載失敗（已自動重試 3 次），請再按一次下載這張。");
+        if (lbIndex >= 0) updateLightbox();
+      });
     });
   }
   function openLightbox(i){
@@ -3776,13 +4212,15 @@
     ensureBlobs(xlsxIdx.map(function(i){ return state.files[i]; })).then(function(){
       return buildXlsxBlob(xlsxData(plan(), xlsxIdx));
     }).then(function(blob){
-      downloadBlob(blob, tableBaseName() + "-" + stamp() + ".xlsx");
+      return downloadBlobWithRetry(blob, tableBaseName() + "-" + stamp() + ".xlsx");
+    }).then(function(ok){
       state.busy = false; render();
-      fxCelebrate(false);
-      showOk("Excel 對照表已下載（.xlsx）：原始檔名、新檔名、大小與格式都在裡面，還有合計，方便對帳。");
+      if (ok) fxCelebrate(false);
+      showOk(ok ? "Excel 對照表已下載（.xlsx）：原始檔名、新檔名、大小與格式都在裡面，還有合計，方便對帳。"
+                : "Excel 對照表下載失敗（已自動重試 3 次），請再按一次「下載 Excel 對照表」。");
     }).catch(function(){
       // Packing component unavailable: fall back to the CSV table.
-      downloadBlob(new Blob([csvText(plan(), xlsxIdx)], { type: "text/csv;charset=utf-8" }),
+      downloadBlobWithRetry(new Blob([csvText(plan(), xlsxIdx)], { type: "text/csv;charset=utf-8" }),
                    tableBaseName() + "-" + stamp() + ".csv");
       state.busy = false; render();
       showOk("Excel 產生失敗，改為下載 CSV 對照表（可用 Excel 開啟，內容相同）。");
@@ -4574,7 +5012,7 @@
     "已加到主畫面": "On home screen",
     "看加入主畫面步驟": "See home-screen steps",
     "解鎖成就徽章！": "Achievement unlocked!",
-    "選好照片、填上每一組的主檔名，工具會照順序幫你改名；改好後可以直接一張一張下載照片（不用解壓縮），也可以打包成 ZIP 下載；副檔名可以保持原格式、全部轉成 JPG、PNG 或 WEBP，也可以每張照片自己選（例如第 1、2、3 張 JPG、第 4、5 張 PNG，一次改完、一次下載完）；照片與設定會自動保存在這台裝置的瀏覽器裡，關掉頁面再開還在；照片太大時，下載前還可以一鍵壓縮，自己選要壓到多大。照片只在你的裝置上處理，不會上傳到任何地方。一次加很多張也沒關係，縮圖會先顯示小圖、慢慢載入，不會卡住；點縮圖可以放大看，確認沒選錯張再下載；對照表可以直接下載 Excel 方便對帳；手機還可以把這個工具加到主畫面，點圖示就打開；加到主畫面後離線也能開工具改名下載。右上角可以切換英文版、釘選常用風格，每張照片還可以打勾只下載選中的幾張。": "Pick photos, fill in each group's main name, and the tool renames them in order. Download photos one by one (no unzipping) or packed as a ZIP. Extensions can stay original, all become JPG/PNG/WEBP, or be chosen per photo (1–3 JPG, 4–5 PNG) in one pass. Photos and settings auto-save in this device's browser; large photos can be compressed to a size you choose. Everything is processed on your device, never uploaded. Adding 100+ photos is fine — small thumbnails load gradually. Tap a thumbnail to enlarge and check it; download the mapping table as Excel; add the tool to your home screen and it even works offline. Top-right switches language and pins favourite styles, and each photo can be ticked to download only the selected ones.",
+    "選好照片、填上每一組的主檔名，工具會照順序幫你改名；改好後可以直接一張一張下載照片（不用解壓縮），也可以打包成 ZIP 下載；副檔名可以保持原格式、全部轉成 JPG、PNG 或 WEBP，也可以每張照片自己選（例如第 1、2、3 張 JPG、第 4、5 張 PNG，一次改完、一次下載完）；照片與設定會自動保存在這台裝置的瀏覽器裡，關掉頁面再開還在；照片太大時，下載前還可以一鍵壓縮，自己選要壓到多大。照片只在你的裝置上處理，不會上傳到任何地方。一次加很多張也沒關係，縮圖會先顯示小圖、慢慢載入，不會卡住；點縮圖可以放大看，確認沒選錯張再下載；對照表可以直接下載 Excel 方便對帳；手機還可以把這個工具加到主畫面，點圖示就打開；加到主畫面後離線也能開工具改名下載。右上角可以切換英文版、釘選常用風格，每張照片還可以打勾只下載選中的幾張。下載列會先顯示預估時間（例如 100 張直接下載約 36 秒、ZIP 約幾秒），有一張沒下到會自動重試，不用整批重下；下載完會跳出完成清單，顯示下了幾張、總共多大、有沒有哪張失敗；改了 50 張還沒下載時，會提醒你先下載備份再關掉頁面。": "Pick photos, fill in each group's main name, and the tool renames them in order. Download photos one by one (no unzipping) or packed as a ZIP. Extensions can stay original, all become JPG/PNG/WEBP, or be chosen per photo (1–3 JPG, 4–5 PNG) in one pass. Photos and settings auto-save in this device's browser; large photos can be compressed to a size you choose. Everything is processed on your device, never uploaded. Adding 100+ photos is fine — small thumbnails load gradually. Tap a thumbnail to enlarge and check it; download the mapping table as Excel; add the tool to your home screen and it even works offline. Top-right switches language and pins favourite styles, and each photo can be ticked to download only the selected ones. The download bar shows an estimated time first (100 photos direct ≈ 36s, ZIP a few seconds); a photo that fails retries automatically instead of redoing the batch; a completion list pops up showing how many downloaded, the total size, and any failures; and at 50 renamed-but-not-downloaded photos it reminds you to download a backup before closing.",
     "還沒有照片。按上方「＋ 加入照片」開始，可以分批一直加。": "No photos yet. Tap “＋ Add photos” above to start; batches are fine.",
     "加入後，這裡會即時顯示每一張改名後的檔名。": "Once added, every renamed filename shows here live.",
     "照片、主檔名、後綴、每張照片的副檔名選擇、風格和壓縮設定，都會自動存在": "Photos, main names, suffixes, per-photo extension choices, style and compression settings auto-save in ",
@@ -4628,8 +5066,102 @@
     "已取消安裝。想加到主畫面時，再按一次「安裝到主畫面」就好。": "Install cancelled. Tap “Install to home screen” again whenever you're ready.",
     "已清除已保存資料，目前照片與設定也已清空。": "Saved data cleared; current photos and settings are empty too.",
     "確定清除？已保存資料、目前照片與設定都會清空": "Really clear? Saved data, current photos and settings will all be emptied",
+    "下載完成": "Download complete",
+    "下載失敗": "Download failed",
+    "知道了": "Got it",
+    "只重試失敗的": "Retry only the failed ones",
+    "成功送出下載": "sent to download",
+    "ZIP 總大小": "ZIP total size",
+    "照片總大小": "photos total size",
+    "這次用了": "took",
+    "立即下載 ZIP 備份": "Download ZIP backup now",
+    "知道了，先不用": "Got it, not now",
+    "打包失敗，自動重試中…": "Packing failed, retrying automatically…",
+    "打包失敗，改逐張下載中…": "Packing failed, downloading one by one…",
+    "ZIP 打包失敗，正在自動重試一次，不用重新選照片。": "ZIP packing failed — retrying once automatically, no need to re-pick photos.",
+    "對照表下載失敗（已自動重試 3 次），請再按一次「下載對照表」。": "Mapping table download failed (retried 3 times automatically) — tap “Download mapping table” again.",
+    "Excel 對照表下載失敗（已自動重試 3 次），請再按一次「下載 Excel 對照表」。": "Excel mapping table download failed (retried 3 times automatically) — tap “Download Excel mapping table” again.",
+    "重試成功，失敗的照片都下載完了。": "Retry succeeded — the failed photos are all downloaded now.",
+    "「成功送出」表示工具已把檔案交給瀏覽器下載；如果下載資料夾裡少了照片，通常是瀏覽器擋住多檔案下載，請在提示按「允許」後，用下面「只重試失敗的」或再按一次下載。": "“Sent” means the tool handed the files to your browser; if photos are missing from the download folder, the browser likely blocked multiple downloads — tap Allow, then use “Retry only the failed ones” below or download again.",
+    "剛才失敗的照片已重試成功，全部下載完了。": "The photos that failed just now succeeded on retry — everything is downloaded.",
+    "對照表（CSV）已另外下載。也可以分批處理後再試一次 ZIP。": "The mapping table (CSV) downloaded separately. You can also split the batch and try ZIP again.",
   };
+  function durEn(t){
+    return String(t)
+      .replace(/不到 2 秒/g, "under 2s")
+      .replace(/約 (\d+) 分 (\d+) 秒/g, "~$1m $2s")
+      .replace(/約 (\d+) 分/g, "~$1m")
+      .replace(/約 (\d+) 秒/g, "~$1s")
+      .replace(/(\d+) 分 (\d+) 秒/g, "$1m $2s")
+      .replace(/(\d+) 分/g, "$1m")
+      .replace(/(\d+) 秒/g, "$1s");
+  }
   var EN_PATTERNS = [
+    [/^(\d+) 分 (\d+) 秒$/, "$1m $2s"],
+    [/^(\d+) 分$/, "$1m"],
+    [/^(\d+) 秒$/, "$1s"],
+    [/^預估下載：直接(.+) · ZIP (.+) · 共 (.+?)(（含 (\d+) 張待(壓縮|轉換)）)?$/,
+      function(m, d, z, size, pend, n, verb){
+        return "Estimated: direct " + durEn(d) + " · ZIP " + durEn(z) + " · " + size +
+          (pend ? " (incl. " + n + " awaiting " + (verb === "壓縮" ? "compression" : "conversion") + ")" : "");
+      }],
+    [/^提醒備份：已有 (\d+) 張照片改好還沒下載。建議先下載再關掉頁面，免得不見——自動保存只在這台裝置的瀏覽器裡，換裝置或清除瀏覽器資料就找不回來。$/,
+      "Backup reminder: $1 renamed photos have not been downloaded yet. Download before closing so they are not lost — auto-save lives only in this device's browser; another device or cleared browser data means they are gone."],
+    [/^下載完成，但有 (\d+) 張失敗$/, "Download complete, but $1 failed"],
+    [/^直接逐張下載（不用解壓縮），共 (\d+) 張$/, "Direct one-by-one download (no unzipping), $1 photos"],
+    [/^ZIP 打包下載，共 (\d+) 張（(.+)，裡面附對照表）$/, "ZIP download, $1 photos ($2, mapping table inside)"],
+    [/^ZIP 打包下載，共 (\d+) 張（(.+)）$/, "ZIP download, $1 photos ($2)"],
+    [/^ZIP 打包失敗（已自動重試），改為逐張下載，共 (\d+) 張$/,
+      "ZIP packing failed (retried automatically); downloaded one by one instead, $1 photos"],
+    [/^失敗的 (\d+) 張（已自動重試，還是沒送出）：$/,
+      "$1 failed (retried automatically, still not sent):"],
+    [/^（重試 3 次都沒送出）$/, "(not sent after 3 retries)"],
+    [/^只重試失敗的 (\d+) 張（不用整批重下）$/, "Retry only the failed $1 (no need to redo the batch)"],
+    [/^重試中… (\d+)\/(\d+)$/, "Retrying… $1/$2"],
+    [/^逐張下載中… (\d+)\/(\d+)$/, "Downloading one by one… $1/$2"],
+    [/^下載中… (\d+)\/(\d+)（剩(.+)）$/,
+      function(m, a, b, left){ return "Downloading… " + a + "/" + b + " (" + durEn(left) + " left)"; }],
+    [/^其中 (\d+) 張無法(壓縮|轉換)（已自動重試一次），下載的是原圖：(.+)。$/,
+      function(m, n, verb, names){
+        return n + " could not be " + (verb === "壓縮" ? "compressed" : "converted") +
+          " (retried once automatically) and downloaded as originals: " + names + ".";
+      }],
+    [/^這個瀏覽器環境無法跳出選儲存位置的視窗；(.+)$/,
+      "This browser context cannot show the save-location picker."],
+    [/^這個瀏覽器不支援在下載前選儲存位置；(.+)$/,
+      "This browser cannot choose a save location before downloading."],
+    [/^正在(壓縮並逐張下載|轉換格式並逐張下載|逐張下載) (\d+) 張改好名字的照片（共 (.+)，預估(.+)），不用解壓縮，照片會存到瀏覽器預設的下載資料夾；有一張沒送出會自動重試，不用整批重下，下載完會跳出完成清單。如果瀏覽器跳出「允許下載多個檔案」的提示，請按「允許」，不然可能只下載到第一張。$/,
+      function(m, verb, n, size, est){
+        return "Downloading " + n + " renamed photos one by one (" + size + " total, estimated " +
+          durEn(est) + "), no unzipping, into the browser's default download folder. Any photo that fails retries automatically, and a completion list pops up at the end. If the browser asks to allow multiple downloads, tap Allow or only the first may arrive.";
+      }],
+    [/^逐張下載結束：成功送出 (\d+) 張，失敗 (\d+) 張。完成清單已跳出，可以只重試失敗的那幾張，不用整批重下。$/,
+      "One-by-one download finished: $1 sent, $2 failed. The completion list is open — retry just the failed ones, no need to redo the batch."],
+    [/^已送出 (\d+) 張照片逐張下載，不用解壓縮，完成清單已跳出。如果只下載到第一張，表示瀏覽器擋住了多檔案下載：請在瀏覽器跳出的提示按「允許」，或到瀏覽器設定允許這個網站下載多個檔案後，再按一次「直接下載照片（不用解壓縮）」。$/,
+      "Sent $1 photos to download one by one, no unzipping; the completion list is open. If only the first arrived, the browser blocked multiple downloads: tap Allow, or permit multiple downloads for this site, then try again."],
+    [/^正在打包 (\d+) 張照片成 ZIP（共 (.+)，預估(.+)），打包失敗會自動重試一次，下載完會跳出完成清單，請不要關掉頁面。$/,
+      function(m, n, size, est){
+        return "Packing " + n + " photos into a ZIP (" + size + " total, estimated " + durEn(est) +
+          "). Packing retries once automatically if it fails, and a completion list pops up when done — please keep this page open.";
+      }],
+    [/^完成！(\d+) 張照片已改名並打包成 ZIP，已存到你選的位置（(.+)），解壓縮後就是新檔名。完成清單已跳出。$/,
+      "Done! $1 renamed photos packed as ZIP at your chosen location ($2); unzip for the new names. The completion list is open."],
+    [/^完成！(\d+) 張照片已改名並打包成 ZIP，原本選的位置寫入失敗（已自動重試），已改下載到瀏覽器預設的下載資料夾（(.+)），解壓縮後就是新檔名。完成清單已跳出。$/,
+      "Done! $1 renamed photos packed as ZIP; writing to the chosen location failed (retried automatically), so it downloaded to the default folder ($2) instead. The completion list is open."],
+    [/^完成！(\d+) 張照片已改名並打包成 ZIP，已下載到瀏覽器預設的下載資料夾，解壓縮後就是新檔名。完成清單已跳出。$/,
+      "Done! $1 renamed photos packed as ZIP in the default download folder; unzip for the new names. The completion list is open."],
+    [/^ZIP 已打包好，但交給瀏覽器下載時失敗（已自動重試 3 次）。完成清單已跳出，可以只重試這個 ZIP，不用重新打包。$/,
+      "The ZIP packed fine but handing it to the browser failed (retried 3 times). The completion list is open — retry just this ZIP, no repacking needed."],
+    [/^ZIP 打包重試後還是失敗，改為逐張下載改好名的照片（每一張都會自動重試），對照表會一併下載，請允許瀏覽器的多檔案下載。$/,
+      "ZIP packing still failed after retrying, so photos download one by one instead (each retries automatically) with the mapping table; please allow multiple downloads."],
+    [/^ZIP 打包失敗，已改逐張下載：成功送出 (\d+) 張，失敗 (\d+) 張，可在完成清單只重試失敗的，對照表已一併下載。$/,
+      "ZIP packing failed; downloaded one by one instead: $1 sent, $2 failed (retry just those from the completion list), mapping table included."],
+    [/^ZIP 打包失敗，已改逐張下載：成功送出 (\d+) 張，對照表已一併下載。$/,
+      "ZIP packing failed; downloaded one by one instead: $1 sent, mapping table included."],
+    [/^重試後還有 (\d+) 張沒送出，清單還開著，可以再試一次。$/,
+      "After retrying, $1 still did not send. The list is still open — try again."],
+    [/^「(.+)」下載失敗（已自動重試 3 次），請再按一次下載這張。$/,
+      "“$1” failed to download (retried 3 times automatically) — tap download for this photo again."],
     [/^★ (.+)$/, function(m, rest){ return "★ " + (EN_EXACT[rest] || rest); }],
     [/^共 (\d+) 張 · (\d+) 組$/, "Total $1 photos · $2 groups"],
     [/^第 (\d+) 組 · (\d+) 張 · $/, "Group $1 · $2 photos · "],
@@ -4892,6 +5424,10 @@
       ? "Photo Batch Rename Tool" : "照片批次改名工具";
     $("langBtn").textContent = state.lang === "en" ? "中文" : "EN";
     applyI18n();
+    render(); // estimate pill + backup reminder in the new language
+    if (lastReport && !$("dlDone").hidden && !state.busy){
+      showDownloadReport(lastReport);
+    }
     if (save){
       try { localStorage.setItem("photo-rename-lang", state.lang); } catch (e) {}
       scheduleSave();
