@@ -668,7 +668,7 @@
         </select>
       </div>
     </div>
-    <p>選好照片、填上每一組的主檔名，工具會照順序幫你改名；改好後可以直接一張一張下載照片（不用解壓縮），也可以打包成 ZIP 下載；照片太大時，下載前還可以一鍵壓縮，自己選要壓到多大。照片只在你的裝置上處理，不會上傳到任何地方。</p>
+    <p>選好照片、填上每一組的主檔名，工具會照順序幫你改名；改好後可以直接一張一張下載照片（不用解壓縮），也可以打包成 ZIP 下載；副檔名可以保持原格式，也可以全部轉成 JPG、PNG 或 WEBP；照片太大時，下載前還可以一鍵壓縮，自己選要壓到多大。照片只在你的裝置上處理，不會上傳到任何地方。</p>
     <div class="pattern mono" aria-hidden="true">
       <span class="chip">aaa.<b>A</b>.jpg</span><span class="chip">aaa.<b>B</b>.jpg</span><span class="chip">aaa.<b>C</b>.jpg</span><span class="chip">aaa.<b>D</b>.jpg</span><span class="chip">aaa.<b>E</b>.jpg</span>
       <span class="dots">→</span>
@@ -762,8 +762,19 @@
           </div>
 
           <div class="field">
-            <label>副檔名</label>
-            <div class="seg" role="group" aria-label="副檔名格式" id="extSeg">
+            <label>副檔名（輸出格式）</label>
+            <div class="chipgroup fmt" role="group" aria-label="副檔名輸出格式" id="formatSeg">
+              <button type="button" data-f="keep" aria-pressed="true">保持原格式</button>
+              <button type="button" data-f="jpeg" aria-pressed="false">全部轉 JPG</button>
+              <button type="button" data-f="png" aria-pressed="false">全部轉 PNG</button>
+              <button type="button" data-f="webp" aria-pressed="false">全部轉 WEBP</button>
+            </div>
+            <p class="hint">保持原格式：一組裡有 JPG 也有 PNG 時，各自照原本的副檔名下載（例如 aaa.A.jpg、aaa.B.png），不用特別設定。選 JPG／PNG／WEBP：下載時會真的把照片轉換成那個格式（不是只改副檔名），不用開啟下面的壓縮也會轉，ZIP、直接下載和單張下載都一樣，主檔名與後綴不變；預覽會即時顯示轉換前後的大小。未開壓縮時以原尺寸轉換（JPG／WEBP 畫質 92%）；PNG 是無損格式，照片轉 PNG 檔案可能變大。透明底轉 JPG 會變白底，GIF 動圖轉格式只保留第一張畫面。灰色的選項表示這個瀏覽器不支援轉出該格式。</p>
+          </div>
+
+          <div class="field">
+            <label>副檔名大小寫</label>
+            <div class="seg" role="group" aria-label="副檔名大小寫" id="extSeg">
               <button type="button" data-ext="lower" aria-pressed="true">小寫 .jpg</button>
               <button type="button" data-ext="keep" aria-pressed="false">保持原樣</button>
             </div>
@@ -823,14 +834,7 @@
               <p class="hint">選了目標大小，每張會自動再降畫質、縮尺寸，壓到目標以下；真的壓不到時，預覽會顯示實際大小並標示超過目標。已經比目標小的照片不重壓，保留原畫質。</p>
             </div>
 
-            <div class="field">
-              <label>輸出格式</label>
-              <div class="chipgroup fmt" role="group" aria-label="輸出格式" id="compFormatSeg">
-                <button type="button" data-f="keep" aria-pressed="true">保持原格式</button>
-                <button type="button" data-f="jpeg" aria-pressed="false">全部轉 JPG</button>
-              </div>
-              <p class="hint">保持原格式時檔名完全不變（.jpg 還是 .jpg、.png 還是 .png）；HEIC 等瀏覽器無法原格式壓縮的照片會轉成 JPG，副檔名改為 .jpg，主檔名與後綴不變。PNG 截圖想大幅變小可選全部轉 JPG，透明底會變白底。壓縮後會移除拍攝資訊（EXIF）；GIF 動圖不壓縮，直接下載原圖。</p>
-            </div>
+            <p class="hint" style="margin-top:14px">輸出格式在上方「副檔名（輸出格式）」選，壓縮會照那個格式輸出：保持原格式時 .jpg 還是 .jpg、.png 還是 .png，但 HEIC 等瀏覽器無法原格式壓縮的照片會轉成 JPG；選了全部轉 JPG／PNG／WEBP，壓縮後就是那個格式。壓縮（或轉格式）後會移除拍攝資訊（EXIF）；保持原格式時 GIF 動圖與 SVG 不壓縮，直接下載原圖。</p>
           </div>
 
           <div class="comp-status" id="compStatus" role="status"></div>
@@ -863,8 +867,8 @@
       <div class="list-foot" id="listFoot" hidden>
         <button class="btn" type="button" id="addBtn2">＋ 加入更多照片（接在最後面）</button>
         <p>還可以繼續分批加入，新的照片會照加入順序排進清單；也可以直接把照片拖到這個清單上。</p>
-        <p><b>直接下載照片（不用解壓縮）</b>：按下方按鈕，改好名字的照片會一張一張直接下載，就是原本的 .jpg、.png 等格式，不用解壓縮。第一次這樣下載，瀏覽器可能會跳出「允許下載多個檔案」的提示，請按「允許」，不然可能只下載到第一張。每張照片右邊的 ⬇ 按鈕，可以單張下載那一張改好名字的照片。</p>
-        <p>開啟「下載前一鍵壓縮」後，這裡每一張都會顯示壓縮前後的檔案大小；ZIP、直接下載和單張 ⬇ 下載用的都是壓縮後的照片，檔名不變，原照片不會被更動。</p>
+        <p><b>直接下載照片（不用解壓縮）</b>：按下方按鈕，改好名字的照片會一張一張直接下載，不用解壓縮；副檔名照上方「副檔名（輸出格式）」的選擇，保持原格式就是原本的 .jpg、.png 等格式，選了全部轉 JPG／PNG／WEBP 就會轉成那個格式再下載。第一次這樣下載，瀏覽器可能會跳出「允許下載多個檔案」的提示，請按「允許」，不然可能只下載到第一張。每張照片右邊的 ⬇ 按鈕，可以單張下載那一張改好名字的照片。</p>
+        <p>選了全部轉 JPG／PNG／WEBP，或開啟「下載前一鍵壓縮」後，這裡每一張都會顯示轉換／壓縮前後的檔案大小；ZIP、直接下載和單張 ⬇ 下載用的都是處理後的照片，主檔名與後綴不變，原照片不會被更動。</p>
         <p id="saveHint"></p>
       </div>
     </section>
@@ -892,7 +896,8 @@
     suffixes: [],         // one entry per position in a group; "" = no suffix
     sep: ".",
     extMode: "lower",
-    comp: { enabled: false, width: 1600, quality: 80, target: 0, format: "keep" },
+    outFormat: "keep",    // keep | jpeg | png | webp (副檔名輸出格式)
+    comp: { enabled: false, width: 1600, quality: 80, target: 0 },
     busy: false,
     theme: document.documentElement.getAttribute("data-theme") || "fresh"
   };
@@ -1478,13 +1483,16 @@
     return msgs;
   }
 
-  /* ---------- one-tap compression (download-time only) ----------
-     Originals are never modified. When compression is on, each photo is
-     re-encoded in the background (one at a time) so the preview can show
-     the exact before/after sizes, and the resulting blob is what every
-     download path (ZIP / direct / single) saves. The renamed filename is
-     unchanged; only a format conversion (e.g. HEIC -> JPG, or the user's
-     "全部轉 JPG" choice) changes the extension. */
+  /* ---------- format conversion + one-tap compression ----------
+     Originals are never modified. A photo is re-encoded in the
+     background (one at a time) when compression is on OR the user
+     picked an output format (全部轉 JPG / PNG / WEBP), so the preview
+     can show exact before/after sizes and extensions, and the
+     resulting blob is what every download path (ZIP / direct / single)
+     saves. Conversion without compression keeps the original size
+     (JPG/WEBP at 92% quality). "保持原格式" keeps each photo's own
+     extension, except formats a browser cannot re-encode (HEIC etc.)
+     become JPG when compressed. */
   function fmtBytes(n){
     if (!isFinite(n) || n < 0) return "—";
     if (n < 1024) return n + " B";
@@ -1492,36 +1500,60 @@
     var mb = n / (1024 * 1024);
     return (mb >= 10 ? mb.toFixed(1) : mb.toFixed(2).replace(/0$/, "")) + " MB";
   }
+  var FORMAT_MIME = { jpeg: "image/jpeg", png: "image/png", webp: "image/webp" };
+  var FORMAT_EXT = { jpeg: ".jpg", png: ".png", webp: ".webp" };
+  function processingActive(){
+    return state.comp.enabled || state.outFormat !== "keep";
+  }
   function compKey(){
     var c = state.comp;
-    return [c.width, c.quality, c.target, c.format].join("|");
+    // Only the settings that actually apply: conversion alone uses the
+    // original size at 92% quality, ignoring the compression options.
+    return [c.enabled ? c.width : 0, c.enabled ? c.quality : 92,
+            c.enabled ? c.target : 0, state.outFormat].join("|");
+  }
+  function originalMime(item){
+    var t = (item.file.type || "").toLowerCase();
+    if (t.indexOf("image/") === 0) return t;
+    var e = extOf(item.file.name).toLowerCase();
+    var byExt = { ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
+      ".webp": "image/webp", ".gif": "image/gif", ".svg": "image/svg+xml",
+      ".heic": "image/heic", ".heif": "image/heif", ".bmp": "image/bmp",
+      ".tif": "image/tiff", ".tiff": "image/tiff", ".avif": "image/avif" };
+    return byExt[e] || "";
   }
   function compMime(item){
-    var t = (item.file.type || "").toLowerCase();
-    var e = extOf(item.file.name).toLowerCase();
-    if (t === "image/gif" || e === ".gif" || t === "image/svg+xml" || e === ".svg") return null;
-    if (state.comp.format === "jpeg") return "image/jpeg";
+    // Explicit output format wins, including for GIF/SVG (first frame).
+    if (state.outFormat !== "keep") return FORMAT_MIME[state.outFormat];
+    var t = originalMime(item);
+    if (t === "image/gif" || t === "image/svg+xml") return null;
     if (t === "image/jpeg" || t === "image/png" || t === "image/webp") return t;
-    if (e === ".jpg" || e === ".jpeg") return "image/jpeg";
-    if (e === ".png") return "image/png";
-    if (e === ".webp") return "image/webp";
     // HEIC / HEIF / BMP / TIFF / AVIF etc.: browsers cannot re-encode
     // these in their own format, so they become JPG when compressed.
-    if (t.indexOf("image/") === 0 || e) return "image/jpeg";
+    if (t.indexOf("image/") === 0 || extOf(item.file.name)) return "image/jpeg";
     return null;
   }
   function plannedExt(item){
     var ext = extOf(item.file.name);
     if (state.extMode === "lower") ext = ext.toLowerCase();
-    if (!state.comp.enabled) return ext;
+    if (!processingActive()) return ext;
     var mime = compMime(item);
     if (!mime) return ext;
     var c = item.comp;
+    // Conversion/compression failed or was skipped: the original file
+    // is downloaded, so the name must keep the original extension.
     if (c && c.key === compKey() && (c.status === "failed" || c.status === "skipped")) return ext;
     var cur = ext.toLowerCase();
+    if (state.outFormat !== "keep"){
+      var want = FORMAT_EXT[state.outFormat];
+      // "保持原樣" case style: an originally-uppercase extension stays
+      // uppercase after conversion (.PNG -> .JPG).
+      if (state.extMode === "keep" && ext && ext === ext.toUpperCase()) want = want.toUpperCase();
+      return want;
+    }
     if (mime === "image/jpeg" && (cur === ".jpg" || cur === ".jpeg")) return ext;
-    var want = mime === "image/jpeg" ? ".jpg" : (mime === "image/png" ? ".png" : ".webp");
-    return cur === want ? ext : want;
+    var want2 = mime === "image/jpeg" ? ".jpg" : (mime === "image/png" ? ".png" : ".webp");
+    return cur === want2 ? ext : want2;
   }
   function compReady(item){
     return !!(item.comp && item.comp.key === compKey());
@@ -1556,10 +1588,16 @@
   function canvasBlob(canvas, mime, quality){
     return new Promise(function(resolve, reject){
       if (canvas.toBlob){
-        canvas.toBlob(function(b){ b ? resolve(b) : reject(new Error("encode")); }, mime, quality);
+        canvas.toBlob(function(b){
+          // Browsers silently fall back to PNG for formats they cannot
+          // encode; never save that under a .webp/.jpg name.
+          if (b && b.type === mime) resolve(b); else reject(new Error("encode"));
+        }, mime, quality);
       } else {
         try {
-          var data = canvas.toDataURL(mime, quality).split(",")[1];
+          var url = canvas.toDataURL(mime, quality);
+          if (url.indexOf("data:" + mime) !== 0) throw new Error("encode");
+          var data = url.split(",")[1];
           var bin = atob(data), bytes = new Uint8Array(bin.length);
           for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
           resolve(new Blob([bytes], { type: mime }));
@@ -1600,24 +1638,29 @@
     }
     return loadSource(item).then(function(source){
       if (!source.w || !source.h) throw new Error("decode");
-      var scale = c.width ? Math.min(1, c.width / source.w) : 1;
-      // Already under the target and within the width limit: keep the
-      // original untouched instead of re-encoding for nothing.
-      if (c.target && item.file.size <= c.target && scale >= 1){
+      var effWidth = c.enabled ? c.width : 0;
+      var effTarget = c.enabled ? c.target : 0;
+      var sameFormat = originalMime(item) === mime;
+      var scale = effWidth ? Math.min(1, effWidth / source.w) : 1;
+      // Already the chosen format and nothing to shrink: keep the
+      // original untouched instead of re-encoding (and losing quality)
+      // for nothing. A format change always re-encodes, even when the
+      // file is already under the size target.
+      if (sameFormat && scale >= 1 && (!c.enabled || (effTarget && item.file.size <= effTarget))){
         if (source.close) source.close();
         return { key: key, status: "done", blob: item.file, outSize: item.file.size,
                  keptOriginal: true, width: source.w, height: source.h,
                  srcW: source.w, srcH: source.h };
       }
-      var quality = c.quality / 100;
+      var quality = (c.enabled ? c.quality : 92) / 100;
       var best = null, attempts = 0;
       function attempt(){
         attempts++;
         var outW = Math.max(1, Math.round(source.w * scale));
         return encodeAt(source, outW, mime, quality).then(function(res){
           if (!best || res.blob.size < best.blob.size) best = res;
-          if (!c.target || res.blob.size <= c.target || attempts >= 6) return best;
-          var ratio = c.target / res.blob.size;
+          if (!effTarget || res.blob.size <= effTarget || attempts >= 6) return best;
+          var ratio = effTarget / res.blob.size;
           if (mime !== "image/png" && quality > 0.52){
             quality = Math.max(0.5, quality - Math.max(0.08, (1 - ratio) * 0.35));
             if (ratio < 0.55) scale *= Math.max(0.6, Math.sqrt(ratio) * 1.08);
@@ -1630,7 +1673,6 @@
       }
       return attempt().then(function(res){
         if (source.close) source.close();
-        var sameFormat = (item.file.type || "").toLowerCase() === mime;
         // Never hand back a bigger file than the original when the
         // format (and therefore the filename) stays the same.
         if (sameFormat && res.blob.size >= item.file.size){
@@ -1662,7 +1704,7 @@
   }
   var compQueueRunning = false;
   function scheduleCompression(){
-    if (!state.comp.enabled || compQueueRunning) return;
+    if (!processingActive() || compQueueRunning) return;
     var need = state.files.some(function(item){ return !compReady(item); });
     if (!need) return;
     compQueueRunning = true;
@@ -1671,21 +1713,22 @@
       for (var i = 0; i < state.files.length; i++){
         if (!compReady(state.files[i])){ next = state.files[i]; break; }
       }
-      if (!next || !state.comp.enabled){ compQueueRunning = false; return; }
+      if (!next || !processingActive()){ compQueueRunning = false; return; }
       compressItem(next).then(function(){
         render(); // refresh size preview; also re-schedules if settings changed
         loop();
       });
     })();
   }
-  // Resolve the blob each download should save, compressing first if the
-  // preview has not finished yet. Never rejects: failures use originals.
+  // Resolve the blob each download should save, converting/compressing
+  // first if the preview has not finished yet. Never rejects: failures
+  // use the original file (and plannedExt then keeps its extension).
   function ensureBlobs(items, onProgress){
     var blobs = [];
     var chain = Promise.resolve();
     items.forEach(function(item, i){
       chain = chain.then(function(){
-        if (!state.comp.enabled){ blobs[i] = item.file; }
+        if (!processingActive()){ blobs[i] = item.file; }
         else {
           return compressItem(item).then(function(result){
             blobs[i] = (result && result.blob) ? result.blob : item.file;
@@ -1710,18 +1753,20 @@
   /* ---------- render ---------- */
   function fmtExample(){
     var main = state.mode === "auto" ? autoName(0) : (manualNames()[0] || "");
+    var exExt = state.outFormat === "keep" ? ".jpg" : FORMAT_EXT[state.outFormat];
     function ex(pos){
       var letter = suffixAt(pos);
       var parts = [];
       if (main) parts.push(esc(main));
       if (letter) parts.push("<b>" + esc(letter) + "</b>");
-      return parts.length ? parts.join(esc(state.sep)) + ".jpg" : "（檔名空白）.jpg";
+      return parts.length ? parts.join(esc(state.sep)) + exExt : "（檔名空白）" + exExt;
     }
     var gs = groupSize(), anySuffix = false;
     for (var i = 0; i < gs; i++) if (suffixAt(i)) anySuffix = true;
-    $("fmtExample").innerHTML = (anySuffix && gs > 1)
+    $("fmtExample").innerHTML = ((anySuffix && gs > 1)
       ? ex(0) + "、" + ex(1) + " …"
-      : ex(0) + " …";
+      : ex(0) + " …") +
+      (state.outFormat === "keep" ? "（副檔名保持原格式）" : "");
   }
 
   function render(){
@@ -1768,16 +1813,18 @@
       var developing = state.theme === "film" && !item.developed;
       if (developing) item.developed = true;
       var sizeHtml;
-      if (!state.comp.enabled){
+      var verb = state.comp.enabled ? "壓縮" : "轉換";
+      if (!processingActive()){
         sizeHtml = fmtBytes(item.file.size);
       } else if (!compReady(item)){
-        sizeHtml = fmtBytes(item.file.size) + ' → 壓縮計算中…';
+        sizeHtml = fmtBytes(item.file.size) + ' → ' + verb + '計算中…';
       } else if (item.comp.status === "failed"){
-        sizeHtml = fmtBytes(item.file.size) + ' → <span class="over">無法壓縮，下載原圖</span>';
+        sizeHtml = fmtBytes(item.file.size) + ' → <span class="over">無法' + verb + '，下載原圖（保持原副檔名）</span>';
       } else if (item.comp.status === "skipped"){
         sizeHtml = fmtBytes(item.file.size) + ' → 不壓縮，下載原圖';
       } else if (item.comp.keptOriginal){
-        sizeHtml = fmtBytes(item.file.size) + ' → 已夠小，下載原圖' +
+        sizeHtml = fmtBytes(item.file.size) + ' → ' +
+          (state.comp.enabled ? '已夠小，下載原圖' : '已是選的格式，下載原圖') +
           (item.comp.width ? ' · ' + item.comp.width + '×' + item.comp.height : '');
       } else {
         var saved = Math.round((1 - item.comp.outSize / item.file.size) * 100);
@@ -1832,12 +1879,15 @@
     } else {
       var ct2 = compTotals();
       sum.innerHTML = total + " 張 · " + groups + " 組，可以下載了" +
-        (state.comp.enabled
+        (processingActive()
           ? (ct2.done === ct2.total
-              ? "（壓縮後 " + fmtBytes(ct2.orig) + " → " + fmtBytes(ct2.out) + "）"
-              : "（壓縮計算中 " + ct2.done + "/" + ct2.total + "）")
+              ? "（" + (state.comp.enabled ? "壓縮" : "轉換") + "後 " + fmtBytes(ct2.orig) + " → " + fmtBytes(ct2.out) + "）"
+              : "（" + (state.comp.enabled ? "壓縮" : "轉換") + "計算中 " + ct2.done + "/" + ct2.total + "）")
           : "") +
         "<span class=\"fine\">" +
+        (state.outFormat !== "keep"
+          ? "已選全部轉 " + state.outFormat.toUpperCase().replace("JPEG", "JPG") +
+            "，下載副檔名為 " + FORMAT_EXT[state.outFormat] + "；" : "") +
         (state.comp.enabled ? "已開啟一鍵壓縮，下載的是壓縮後的照片；" : "") +
         "「直接下載照片」不用解壓縮，一張一張下載，瀏覽器跳出「允許下載多個檔案」提示請按允許；" +
         (canPickSaveLocation()
@@ -1849,12 +1899,21 @@
     $("compOptions").hidden = !state.comp.enabled;
     Array.prototype.forEach.call(
       document.querySelectorAll("#compToggle button,.chipgroup button"),
-      function(b){ b.disabled = state.busy; });
+      function(b){ b.disabled = state.busy || b.getAttribute("data-unsupported") === "1"; });
     var ct = compTotals();
     var cs = $("compStatus");
-    if (!state.comp.enabled){
-      cs.innerHTML = "未開啟：下載的是原圖，檔案大小不變。" +
+    if (!state.comp.enabled && state.outFormat === "keep"){
+      cs.innerHTML = "未開啟：下載的是原圖，檔案大小與副檔名都不變。" +
         (total ? '<span class="fine">目前 ' + total + ' 張共 ' + fmtBytes(ct.orig) + '。</span>' : "");
+    } else if (!state.comp.enabled){
+      var fmtName = state.outFormat.toUpperCase().replace("JPEG", "JPG");
+      cs.innerHTML = "未開啟壓縮，但已選全部轉 " + fmtName + "：下載時會以原尺寸轉換成 " +
+        FORMAT_EXT[state.outFormat] + (state.outFormat === "png" ? "（無損，檔案可能變大）" : "（畫質 92%）") +
+        "，想再縮小檔案可開啟一鍵壓縮。" +
+        (total
+          ? '<span class="fine">目前 ' + total + ' 張共 ' + fmtBytes(ct.orig) +
+            (ct.done === ct.total ? "，轉換後共 " + fmtBytes(ct.out) + "。" : "，轉換預覽計算中 " + ct.done + "/" + ct.total + " 張。") + "</span>"
+          : "");
     } else if (!total){
       cs.innerHTML = "已開啟一鍵壓縮：加入照片後會自動算出每張壓縮後的大小，預覽顯示前後對比。" +
         '<span class="fine">目前設定：' + (state.comp.width ? "寬度 " + state.comp.width + " px" : "原尺寸") +
@@ -1867,7 +1926,7 @@
       var savedPct = ct.orig ? Math.round((1 - ct.out / ct.orig) * 100) : 0;
       cs.innerHTML = "共 " + ct.total + " 張：" + fmtBytes(ct.orig) + " → " + fmtBytes(ct.out) +
         (savedPct > 0 ? "，省下 " + savedPct + "%" : "") + "。" +
-        '<span class="fine">ZIP、直接下載與單張下載用的都是壓縮後的照片，檔名不變。' +
+        '<span class="fine">ZIP、直接下載與單張下載用的都是壓縮後的照片，主檔名與後綴不變，副檔名照上方選擇。' +
         (ct.failed ? "其中 " + ct.failed + " 張無法壓縮，將下載原圖。" : "") + "</span>";
     }
     scheduleCompression();
@@ -1959,14 +2018,14 @@
       shutterFlash(); // film style only: camera-shutter flash on download
       state.busy = true; render();
       ensureBlobs([item]).then(function(blobs){
-        // Re-plan in case compression converted the format (HEIC -> JPG).
+        // Re-plan: the extension follows the conversion result.
         var name = plan()[state.files.indexOf(item)] ? plan()[state.files.indexOf(item)].newName : r.newName;
         downloadBlob(blobs[0], name);
         state.busy = false; render();
         fxCelebrate(false);
         showOk("已下載「" + name + "」，不用解壓縮，直接就是改好名字的照片" +
-               (state.comp.enabled && compReady(item) && !item.comp.keptOriginal
-                 ? "（已壓縮：" + fmtBytes(item.file.size) + " → " + fmtBytes(item.comp.outSize) + "）" : "") + "。");
+               (processingActive() && compReady(item) && !item.comp.keptOriginal
+                 ? "（已" + (state.comp.enabled ? "壓縮" : "轉換") + "：" + fmtBytes(item.file.size) + " → " + fmtBytes(item.comp.outSize) + "）" : "") + "。");
       });
       return;
     } else if (act === "rm"){
@@ -2063,7 +2122,23 @@
   compChipWire("compWidthSeg", "data-w", function(v){ state.comp.width = parseInt(v, 10) || 0; });
   compChipWire("compQualitySeg", "data-q", function(v){ state.comp.quality = parseInt(v, 10) || 80; });
   compChipWire("compTargetSeg", "data-t", function(v){ state.comp.target = parseInt(v, 10) || 0; });
-  compChipWire("compFormatSeg", "data-f", function(v){ state.comp.format = v; });
+  compChipWire("formatSeg", "data-f", function(v){ state.outFormat = v; });
+  // Grey out formats this browser cannot encode (e.g. WEBP on older
+  // Safari) instead of offering a choice that would fail at download.
+  Array.prototype.forEach.call($("formatSeg").querySelectorAll("button[data-f]"), function(b){
+    var f = b.getAttribute("data-f");
+    if (f === "keep") return;
+    var probe = document.createElement("canvas");
+    probe.width = probe.height = 2;
+    var ok = false;
+    try { ok = probe.toDataURL(FORMAT_MIME[f]).indexOf("data:" + FORMAT_MIME[f]) === 0; }
+    catch (e) { ok = false; }
+    if (!ok){
+      b.setAttribute("data-unsupported", "1");
+      b.disabled = true;
+      b.title = "這個瀏覽器不支援轉出 " + f.toUpperCase().replace("JPEG", "JPG");
+    }
+  });
 
   $("modeManual").addEventListener("click", function(){ setMode("manual"); });
   $("modeAuto").addEventListener("click", function(){ setMode("auto"); });
@@ -2116,7 +2191,7 @@
     function q(s){ return '"' + String(s).replace(/"/g, '""') + '"'; }
     var lines = ["序號,組別,原檔名,新檔名,原始大小KB,下載大小KB"];
     state.files.forEach(function(item, i){
-      var outSize = (state.comp.enabled && compReady(item)) ? item.comp.outSize : item.file.size;
+      var outSize = (processingActive() && compReady(item)) ? item.comp.outSize : item.file.size;
       lines.push([i + 1, p[i].group + 1, q(item.file.name), q(p[i].newName),
                   Math.round(item.file.size / 1024), Math.round(outSize / 1024)].join(","));
     });
@@ -2195,16 +2270,16 @@
     var items = state.files.slice();
     shutterFlash(); // film style only: camera-shutter flash on download
     state.busy = true;
-    btn.textContent = state.comp.enabled ? "壓縮中… 0/" + total : "下載中… 0/" + total;
+    btn.textContent = processingActive() ? (state.comp.enabled ? "壓縮中… 0/" : "轉換中… 0/") + total : "下載中… 0/" + total;
     render();
     btn.disabled = true;
-    showOk((state.comp.enabled ? "正在壓縮並逐張下載 " : "正在逐張下載 ") + total +
+    showOk((state.comp.enabled ? "正在壓縮並逐張下載 " : (state.outFormat !== "keep" ? "正在轉換格式並逐張下載 " : "正在逐張下載 ")) + total +
            " 張改好名字的照片，不用解壓縮，照片會存到瀏覽器預設的下載資料夾。" +
            "如果瀏覽器跳出「允許下載多個檔案」的提示，請按「允許」，不然可能只下載到第一張。");
     ensureBlobs(items, function(doneCount){
-      if (state.comp.enabled) btn.textContent = "壓縮中… " + doneCount + "/" + total;
+      if (processingActive()) btn.textContent = (state.comp.enabled ? "壓縮中… " : "轉換中… ") + doneCount + "/" + total;
     }).then(function(blobs){
-      p = plan(); // filenames may gain .jpg if compression converted a format
+      p = plan(); // extensions follow the chosen output format / conversion result
       btn.textContent = "下載中… 0/" + total;
       downloadOneByOne(p, blobs, function(doneCount){
       btn.textContent = "下載中… " + doneCount + "/" + total;
@@ -2250,14 +2325,14 @@
       shutterFlash(); // film style only: camera-shutter flash on download
       state.busy = true;
       var items = state.files.slice();
-      btn.textContent = state.comp.enabled ? "壓縮中… 0/" + items.length : "打包中… 0%";
+      btn.textContent = processingActive() ? (state.comp.enabled ? "壓縮中… 0/" : "轉換中… 0/") + items.length : "打包中… 0%";
       render();
       btn.disabled = true;
 
       ensureBlobs(items, function(doneCount){
-        if (state.comp.enabled) btn.textContent = "壓縮中… " + doneCount + "/" + items.length;
+        if (processingActive()) btn.textContent = (state.comp.enabled ? "壓縮中… " : "轉換中… ") + doneCount + "/" + items.length;
       }).then(function(blobs){
-      p = plan(); // filenames may gain .jpg if compression converted a format
+      p = plan(); // extensions follow the chosen output format / conversion result
       btn.textContent = "打包中… 0%";
       var zip = new JSZip();
       items.forEach(function(item, i){ zip.file(p[i].newName, blobs[i]); });
