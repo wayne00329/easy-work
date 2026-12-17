@@ -269,6 +269,28 @@
   .livefmt .ex{font-size:15.5px}
   .livefmt .ex b{color:var(--amber);font-weight:900}
 
+  /* ---------- one-tap compression ---------- */
+  .chipgroup{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:6px}
+  .chipgroup.q{grid-template-columns:repeat(auto-fit,minmax(54px,1fr))}
+  .chipgroup.fmt{grid-template-columns:1fr 1fr}
+  .chipgroup button{
+    min-height:40px;border:1px solid var(--line);background:var(--panel2);
+    border-radius:9px;padding:6px 10px;font-weight:700;font-size:13.5px;color:var(--muted);
+    white-space:nowrap;
+  }
+  .chipgroup button[aria-pressed="true"]{
+    background:var(--accent);border-color:var(--accent);color:var(--accent-ink);
+  }
+  .chipgroup button:disabled,.seg button:disabled{opacity:.45;cursor:not-allowed}
+  .comp-status{
+    margin-top:14px;background:var(--accent-soft);border-radius:10px;padding:10px 12px;
+    font-size:13.5px;line-height:1.65;font-weight:700;
+  }
+  .comp-status .fine{display:block;font-weight:500;color:var(--muted);font-size:12.5px}
+  .names .size{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;line-height:1.5}
+  .names .size b{color:var(--ok);font-weight:900}
+  .names .size .over{color:var(--danger);font-weight:900}
+
   /* ---------- file list ---------- */
   .list-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid var(--line)}
   .list-head h2{margin:0;font-size:16px;font-weight:900}
@@ -646,7 +668,7 @@
         </select>
       </div>
     </div>
-    <p>選好照片、填上每一組的主檔名，工具會照順序幫你改名；改好後可以直接一張一張下載照片（不用解壓縮），也可以打包成 ZIP 下載。照片只在你的裝置上處理，不會上傳到任何地方。</p>
+    <p>選好照片、填上每一組的主檔名，工具會照順序幫你改名；改好後可以直接一張一張下載照片（不用解壓縮），也可以打包成 ZIP 下載；照片太大時，下載前還可以一鍵壓縮，自己選要壓到多大。照片只在你的裝置上處理，不會上傳到任何地方。</p>
     <div class="pattern mono" aria-hidden="true">
       <span class="chip">aaa.<b>A</b>.jpg</span><span class="chip">aaa.<b>B</b>.jpg</span><span class="chip">aaa.<b>C</b>.jpg</span><span class="chip">aaa.<b>D</b>.jpg</span><span class="chip">aaa.<b>E</b>.jpg</span>
       <span class="dots">→</span>
@@ -753,6 +775,67 @@
           </div>
         </div>
       </section>
+
+      <section class="card">
+        <div class="card-body">
+          <h2>下載前一鍵壓縮</h2>
+          <p class="sub">照片太大、傳不出去時，開啟壓縮再下載。原照片不會被更動，壓縮只在下載時套用；ZIP、直接下載和每張旁邊的單張下載，用的都是壓縮後的照片，主檔名與後綴不變。預覽會即時顯示每張壓縮前後的檔案大小。</p>
+
+          <div class="seg" role="group" aria-label="是否壓縮" id="compToggle">
+            <button type="button" data-on="0" aria-pressed="true">不壓縮（原圖下載）</button>
+            <button type="button" data-on="1" aria-pressed="false">一鍵壓縮</button>
+          </div>
+
+          <div id="compOptions" hidden>
+            <div class="field">
+              <label>輸出寬度</label>
+              <div class="chipgroup" role="group" aria-label="輸出寬度" id="compWidthSeg">
+                <button type="button" data-w="0" aria-pressed="false">原尺寸</button>
+                <button type="button" data-w="2048" aria-pressed="false">2048 px</button>
+                <button type="button" data-w="1600" aria-pressed="true">1600 px</button>
+                <button type="button" data-w="1200" aria-pressed="false">1200 px</button>
+                <button type="button" data-w="800" aria-pressed="false">800 px</button>
+              </div>
+              <p class="hint">高度等比例縮小；原圖比設定還小時不會放大。</p>
+            </div>
+
+            <div class="field">
+              <label>畫質</label>
+              <div class="chipgroup q" role="group" aria-label="畫質" id="compQualitySeg">
+                <button type="button" data-q="95" aria-pressed="false">95%</button>
+                <button type="button" data-q="90" aria-pressed="false">90%</button>
+                <button type="button" data-q="80" aria-pressed="true">80%</button>
+                <button type="button" data-q="70" aria-pressed="false">70%</button>
+                <button type="button" data-q="60" aria-pressed="false">60%</button>
+              </div>
+              <p class="hint">80% 通常看不出差別、檔案小很多；60% 適合只傳訊息看。</p>
+            </div>
+
+            <div class="field">
+              <label>目標檔案大小（每張）</label>
+              <div class="chipgroup" role="group" aria-label="目標檔案大小" id="compTargetSeg">
+                <button type="button" data-t="0" aria-pressed="true">不限</button>
+                <button type="button" data-t="2097152" aria-pressed="false">2 MB 以下</button>
+                <button type="button" data-t="1048576" aria-pressed="false">1 MB 以下</button>
+                <button type="button" data-t="512000" aria-pressed="false">500 KB 以下</button>
+                <button type="button" data-t="204800" aria-pressed="false">200 KB 以下</button>
+              </div>
+              <p class="hint">選了目標大小，每張會自動再降畫質、縮尺寸，壓到目標以下；真的壓不到時，預覽會顯示實際大小並標示超過目標。已經比目標小的照片不重壓，保留原畫質。</p>
+            </div>
+
+            <div class="field">
+              <label>輸出格式</label>
+              <div class="chipgroup fmt" role="group" aria-label="輸出格式" id="compFormatSeg">
+                <button type="button" data-f="keep" aria-pressed="true">保持原格式</button>
+                <button type="button" data-f="jpeg" aria-pressed="false">全部轉 JPG</button>
+              </div>
+              <p class="hint">保持原格式時檔名完全不變（.jpg 還是 .jpg、.png 還是 .png）；HEIC 等瀏覽器無法原格式壓縮的照片會轉成 JPG，副檔名改為 .jpg，主檔名與後綴不變。PNG 截圖想大幅變小可選全部轉 JPG，透明底會變白底。壓縮後會移除拍攝資訊（EXIF）；GIF 動圖不壓縮，直接下載原圖。</p>
+            </div>
+          </div>
+
+          <div class="comp-status" id="compStatus" role="status"></div>
+        </div>
+      </section>
     </div>
 
     <!-- ===== right: preview ===== -->
@@ -781,6 +864,7 @@
         <button class="btn" type="button" id="addBtn2">＋ 加入更多照片（接在最後面）</button>
         <p>還可以繼續分批加入，新的照片會照加入順序排進清單；也可以直接把照片拖到這個清單上。</p>
         <p><b>直接下載照片（不用解壓縮）</b>：按下方按鈕，改好名字的照片會一張一張直接下載，就是原本的 .jpg、.png 等格式，不用解壓縮。第一次這樣下載，瀏覽器可能會跳出「允許下載多個檔案」的提示，請按「允許」，不然可能只下載到第一張。每張照片右邊的 ⬇ 按鈕，可以單張下載那一張改好名字的照片。</p>
+        <p>開啟「下載前一鍵壓縮」後，這裡每一張都會顯示壓縮前後的檔案大小；ZIP、直接下載和單張 ⬇ 下載用的都是壓縮後的照片，檔名不變，原照片不會被更動。</p>
         <p id="saveHint"></p>
       </div>
     </section>
@@ -808,6 +892,7 @@
     suffixes: [],         // one entry per position in a group; "" = no suffix
     sep: ".",
     extMode: "lower",
+    comp: { enabled: false, width: 1600, quality: 80, target: 0, format: "keep" },
     busy: false,
     theme: document.documentElement.getAttribute("data-theme") || "fresh"
   };
@@ -1358,8 +1443,7 @@
       var group = Math.floor(i / gs), pos = i % gs;
       var main = mainNameFor(group);
       var letter = suffixAt(pos);
-      var ext = extOf(item.file.name);
-      if (state.extMode === "lower") ext = ext.toLowerCase();
+      var ext = plannedExt(item);
       // Blank parts are omitted with their separator: blank main name
       // gives A.jpg (not .A.jpg), blank suffix gives aaa.jpg.
       var parts = [];
@@ -1392,6 +1476,235 @@
       msgs.push("有重複的檔名：" + dup.join("、") + "。請檢查主檔名或後綴空格是否有重複；後綴空格留白時同組照片會同名，可以把留白的格子填上後綴，或改成每組 1 張。");
     }
     return msgs;
+  }
+
+  /* ---------- one-tap compression (download-time only) ----------
+     Originals are never modified. When compression is on, each photo is
+     re-encoded in the background (one at a time) so the preview can show
+     the exact before/after sizes, and the resulting blob is what every
+     download path (ZIP / direct / single) saves. The renamed filename is
+     unchanged; only a format conversion (e.g. HEIC -> JPG, or the user's
+     "全部轉 JPG" choice) changes the extension. */
+  function fmtBytes(n){
+    if (!isFinite(n) || n < 0) return "—";
+    if (n < 1024) return n + " B";
+    if (n < 1024 * 1024) return Math.round(n / 1024) + " KB";
+    var mb = n / (1024 * 1024);
+    return (mb >= 10 ? mb.toFixed(1) : mb.toFixed(2).replace(/0$/, "")) + " MB";
+  }
+  function compKey(){
+    var c = state.comp;
+    return [c.width, c.quality, c.target, c.format].join("|");
+  }
+  function compMime(item){
+    var t = (item.file.type || "").toLowerCase();
+    var e = extOf(item.file.name).toLowerCase();
+    if (t === "image/gif" || e === ".gif" || t === "image/svg+xml" || e === ".svg") return null;
+    if (state.comp.format === "jpeg") return "image/jpeg";
+    if (t === "image/jpeg" || t === "image/png" || t === "image/webp") return t;
+    if (e === ".jpg" || e === ".jpeg") return "image/jpeg";
+    if (e === ".png") return "image/png";
+    if (e === ".webp") return "image/webp";
+    // HEIC / HEIF / BMP / TIFF / AVIF etc.: browsers cannot re-encode
+    // these in their own format, so they become JPG when compressed.
+    if (t.indexOf("image/") === 0 || e) return "image/jpeg";
+    return null;
+  }
+  function plannedExt(item){
+    var ext = extOf(item.file.name);
+    if (state.extMode === "lower") ext = ext.toLowerCase();
+    if (!state.comp.enabled) return ext;
+    var mime = compMime(item);
+    if (!mime) return ext;
+    var c = item.comp;
+    if (c && c.key === compKey() && (c.status === "failed" || c.status === "skipped")) return ext;
+    var cur = ext.toLowerCase();
+    if (mime === "image/jpeg" && (cur === ".jpg" || cur === ".jpeg")) return ext;
+    var want = mime === "image/jpeg" ? ".jpg" : (mime === "image/png" ? ".png" : ".webp");
+    return cur === want ? ext : want;
+  }
+  function compReady(item){
+    return !!(item.comp && item.comp.key === compKey());
+  }
+  function loadSource(item){
+    // Prefer createImageBitmap with EXIF orientation applied; fall back
+    // to an <img> (modern browsers auto-orient those too).
+    function viaImg(){
+      return new Promise(function(resolve, reject){
+        var img = new Image();
+        img.onload = function(){ resolve({ src: img, w: img.naturalWidth, h: img.naturalHeight, close: null }); };
+        img.onerror = reject;
+        img.src = item.url;
+      });
+    }
+    if (typeof createImageBitmap === "function"){
+      var attempt;
+      try { attempt = createImageBitmap(item.file, { imageOrientation: "from-image" }); }
+      catch (e) { attempt = Promise.reject(e); }
+      return attempt.then(function(bmp){
+        return { src: bmp, w: bmp.width, h: bmp.height,
+                 close: function(){ if (bmp.close) bmp.close(); } };
+      }, function(){
+        return createImageBitmap(item.file).then(function(bmp){
+          return { src: bmp, w: bmp.width, h: bmp.height,
+                   close: function(){ if (bmp.close) bmp.close(); } };
+        }, viaImg);
+      });
+    }
+    return viaImg();
+  }
+  function canvasBlob(canvas, mime, quality){
+    return new Promise(function(resolve, reject){
+      if (canvas.toBlob){
+        canvas.toBlob(function(b){ b ? resolve(b) : reject(new Error("encode")); }, mime, quality);
+      } else {
+        try {
+          var data = canvas.toDataURL(mime, quality).split(",")[1];
+          var bin = atob(data), bytes = new Uint8Array(bin.length);
+          for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          resolve(new Blob([bytes], { type: mime }));
+        } catch (e) { reject(e); }
+      }
+    });
+  }
+  function encodeAt(source, outW, mime, quality){
+    var outH = Math.max(1, Math.round(source.h * outW / source.w));
+    // Step down in halves for large reductions to avoid aliasing.
+    var cur = source.src, curW = source.w, curH = source.h;
+    while (curW > outW * 2){
+      var step = document.createElement("canvas");
+      step.width = Math.max(outW, Math.round(curW / 2));
+      step.height = Math.max(1, Math.round(curH * step.width / curW));
+      var sctx = step.getContext("2d");
+      sctx.imageSmoothingEnabled = true; sctx.imageSmoothingQuality = "high";
+      sctx.drawImage(cur, 0, 0, step.width, step.height);
+      cur = step; curW = step.width; curH = step.height;
+    }
+    var canvas = document.createElement("canvas");
+    canvas.width = outW; canvas.height = outH;
+    var ctx = canvas.getContext("2d");
+    if (mime === "image/jpeg"){ ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, outW, outH); }
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(cur, 0, 0, outW, outH);
+    return canvasBlob(canvas, mime, quality).then(function(blob){
+      canvas.width = 0; canvas.height = 0;
+      return { blob: blob, width: outW, height: outH };
+    });
+  }
+  function doCompress(item, key){
+    var c = state.comp;
+    var mime = compMime(item);
+    if (!mime){
+      return Promise.resolve({ key: key, status: "skipped", blob: item.file,
+        outSize: item.file.size, keptOriginal: true });
+    }
+    return loadSource(item).then(function(source){
+      if (!source.w || !source.h) throw new Error("decode");
+      var scale = c.width ? Math.min(1, c.width / source.w) : 1;
+      // Already under the target and within the width limit: keep the
+      // original untouched instead of re-encoding for nothing.
+      if (c.target && item.file.size <= c.target && scale >= 1){
+        if (source.close) source.close();
+        return { key: key, status: "done", blob: item.file, outSize: item.file.size,
+                 keptOriginal: true, width: source.w, height: source.h,
+                 srcW: source.w, srcH: source.h };
+      }
+      var quality = c.quality / 100;
+      var best = null, attempts = 0;
+      function attempt(){
+        attempts++;
+        var outW = Math.max(1, Math.round(source.w * scale));
+        return encodeAt(source, outW, mime, quality).then(function(res){
+          if (!best || res.blob.size < best.blob.size) best = res;
+          if (!c.target || res.blob.size <= c.target || attempts >= 6) return best;
+          var ratio = c.target / res.blob.size;
+          if (mime !== "image/png" && quality > 0.52){
+            quality = Math.max(0.5, quality - Math.max(0.08, (1 - ratio) * 0.35));
+            if (ratio < 0.55) scale *= Math.max(0.6, Math.sqrt(ratio) * 1.08);
+          } else {
+            scale *= Math.min(0.92, Math.max(0.45, Math.sqrt(ratio) * 0.96));
+          }
+          if (Math.round(source.w * scale) < 240 && quality <= 0.52) return best;
+          return attempt();
+        });
+      }
+      return attempt().then(function(res){
+        if (source.close) source.close();
+        var sameFormat = (item.file.type || "").toLowerCase() === mime;
+        // Never hand back a bigger file than the original when the
+        // format (and therefore the filename) stays the same.
+        if (sameFormat && res.blob.size >= item.file.size){
+          return { key: key, status: "done", blob: item.file, outSize: item.file.size,
+                   keptOriginal: true, width: source.w, height: source.h,
+                   srcW: source.w, srcH: source.h };
+        }
+        return { key: key, status: "done", blob: res.blob, outSize: res.blob.size,
+                 keptOriginal: false, width: res.width, height: res.height,
+                 srcW: source.w, srcH: source.h };
+      });
+    }).catch(function(){
+      return { key: key, status: "failed", blob: item.file,
+               outSize: item.file.size, keptOriginal: true };
+    });
+  }
+  function compressItem(item){
+    var key = compKey();
+    if (item.comp && item.comp.key === key) return Promise.resolve(item.comp);
+    if (item._compPromise && item._compKey === key) return item._compPromise;
+    item._compKey = key;
+    item._compPromise = doCompress(item, key).then(function(result){
+      if (item._compKey === key) item._compPromise = null;
+      // Settings may have changed mid-encode; only cache current results.
+      if (key === compKey()) item.comp = result;
+      return result;
+    });
+    return item._compPromise;
+  }
+  var compQueueRunning = false;
+  function scheduleCompression(){
+    if (!state.comp.enabled || compQueueRunning) return;
+    var need = state.files.some(function(item){ return !compReady(item); });
+    if (!need) return;
+    compQueueRunning = true;
+    (function loop(){
+      var next = null;
+      for (var i = 0; i < state.files.length; i++){
+        if (!compReady(state.files[i])){ next = state.files[i]; break; }
+      }
+      if (!next || !state.comp.enabled){ compQueueRunning = false; return; }
+      compressItem(next).then(function(){
+        render(); // refresh size preview; also re-schedules if settings changed
+        loop();
+      });
+    })();
+  }
+  // Resolve the blob each download should save, compressing first if the
+  // preview has not finished yet. Never rejects: failures use originals.
+  function ensureBlobs(items, onProgress){
+    var blobs = [];
+    var chain = Promise.resolve();
+    items.forEach(function(item, i){
+      chain = chain.then(function(){
+        if (!state.comp.enabled){ blobs[i] = item.file; }
+        else {
+          return compressItem(item).then(function(result){
+            blobs[i] = (result && result.blob) ? result.blob : item.file;
+          }, function(){ blobs[i] = item.file; });
+        }
+      }).then(function(){ if (onProgress) onProgress(i + 1, items.length); });
+    });
+    return chain.then(function(){ return blobs; });
+  }
+  function compTotals(){
+    var orig = 0, out = 0, done = 0, failed = 0;
+    state.files.forEach(function(item){
+      orig += item.file.size;
+      if (compReady(item)){
+        done++; out += item.comp.outSize;
+        if (item.comp.status === "failed" || item.comp.status === "skipped") failed++;
+      } else out += item.file.size;
+    });
+    return { orig: orig, out: out, done: done, total: state.files.length, failed: failed };
   }
 
   /* ---------- render ---------- */
@@ -1454,6 +1767,26 @@
       // re-renders (typing names, reordering) do not replay it.
       var developing = state.theme === "film" && !item.developed;
       if (developing) item.developed = true;
+      var sizeHtml;
+      if (!state.comp.enabled){
+        sizeHtml = fmtBytes(item.file.size);
+      } else if (!compReady(item)){
+        sizeHtml = fmtBytes(item.file.size) + ' → 壓縮計算中…';
+      } else if (item.comp.status === "failed"){
+        sizeHtml = fmtBytes(item.file.size) + ' → <span class="over">無法壓縮，下載原圖</span>';
+      } else if (item.comp.status === "skipped"){
+        sizeHtml = fmtBytes(item.file.size) + ' → 不壓縮，下載原圖';
+      } else if (item.comp.keptOriginal){
+        sizeHtml = fmtBytes(item.file.size) + ' → 已夠小，下載原圖' +
+          (item.comp.width ? ' · ' + item.comp.width + '×' + item.comp.height : '');
+      } else {
+        var saved = Math.round((1 - item.comp.outSize / item.file.size) * 100);
+        sizeHtml = fmtBytes(item.file.size) + ' → <b>' + fmtBytes(item.comp.outSize) + '</b>' +
+          (saved > 0 ? '（省 ' + saved + '%）' : '') +
+          (item.comp.width ? ' · ' + item.comp.width + '×' + item.comp.height : '') +
+          (state.comp.target && item.comp.outSize > state.comp.target
+            ? ' <span class="over">超過目標</span>' : '');
+      }
       html += '<li class="row' + (isDup ? ' dup' : '') + '" draggable="true" data-i="' + i + '">' +
         '<span class="idx">' + (i + 1) + '</span>' +
         '<span class="thumb"><img' + (developing ? ' class="developing"' : '') +
@@ -1462,6 +1795,7 @@
         '<span class="names">' +
           '<span class="orig mono" title="' + esc(item.file.name) + '">' + esc(item.file.name) + '</span>' +
           '<span class="new mono" style="display:block">' + newHtml + (isDup ? ' <span class="duptag">撞名</span>' : '') + '</span>' +
+          '<span class="size">' + sizeHtml + '</span>' +
         '</span>' +
         '<span class="groupchip">第 ' + (r.group + 1) + ' 組' +
           (r.letter ? ' · ' + esc(r.letter) : '') + '</span>' +
@@ -1496,13 +1830,48 @@
     } else if (msgs.length){
       sum.innerHTML = total + " 張 · " + groups + " 組<span class=\"warn\">" + esc(msgs[0]) + "</span>";
     } else {
+      var ct2 = compTotals();
       sum.innerHTML = total + " 張 · " + groups + " 組，可以下載了" +
-        "<span class=\"fine\">「直接下載照片」不用解壓縮，一張一張下載，瀏覽器跳出「允許下載多個檔案」提示請按允許；" +
+        (state.comp.enabled
+          ? (ct2.done === ct2.total
+              ? "（壓縮後 " + fmtBytes(ct2.orig) + " → " + fmtBytes(ct2.out) + "）"
+              : "（壓縮計算中 " + ct2.done + "/" + ct2.total + "）")
+          : "") +
+        "<span class=\"fine\">" +
+        (state.comp.enabled ? "已開啟一鍵壓縮，下載的是壓縮後的照片；" : "") +
+        "「直接下載照片」不用解壓縮，一張一張下載，瀏覽器跳出「允許下載多個檔案」提示請按允許；" +
         (canPickSaveLocation()
           ? "「ZIP」會先跳出視窗讓你選儲存位置與檔名，裡面附對照表"
           : "「ZIP」一次打包下載到預設下載資料夾，裡面附對照表") +
         "</span>";
     }
+    // Compression panel state + totals (preview of before/after sizes).
+    $("compOptions").hidden = !state.comp.enabled;
+    Array.prototype.forEach.call(
+      document.querySelectorAll("#compToggle button,.chipgroup button"),
+      function(b){ b.disabled = state.busy; });
+    var ct = compTotals();
+    var cs = $("compStatus");
+    if (!state.comp.enabled){
+      cs.innerHTML = "未開啟：下載的是原圖，檔案大小不變。" +
+        (total ? '<span class="fine">目前 ' + total + ' 張共 ' + fmtBytes(ct.orig) + '。</span>' : "");
+    } else if (!total){
+      cs.innerHTML = "已開啟一鍵壓縮：加入照片後會自動算出每張壓縮後的大小，預覽顯示前後對比。" +
+        '<span class="fine">目前設定：' + (state.comp.width ? "寬度 " + state.comp.width + " px" : "原尺寸") +
+        " · 畫質 " + state.comp.quality + "%" +
+        (state.comp.target ? " · 每張 " + fmtBytes(state.comp.target) + " 以下" : " · 不限檔案大小") + "。</span>";
+    } else if (ct.done < ct.total){
+      cs.innerHTML = "壓縮預覽計算中… " + ct.done + "/" + ct.total + " 張" +
+        '<span class="fine">原照片不會被更動，壓縮只在下載時套用；算好後這裡會顯示總大小對比。</span>';
+    } else {
+      var savedPct = ct.orig ? Math.round((1 - ct.out / ct.orig) * 100) : 0;
+      cs.innerHTML = "共 " + ct.total + " 張：" + fmtBytes(ct.orig) + " → " + fmtBytes(ct.out) +
+        (savedPct > 0 ? "，省下 " + savedPct + "%" : "") + "。" +
+        '<span class="fine">ZIP、直接下載與單張下載用的都是壓縮後的照片，檔名不變。' +
+        (ct.failed ? "其中 " + ct.failed + " 張無法壓縮，將下載原圖。" : "") + "</span>";
+    }
+    scheduleCompression();
+
     $("saveHint").textContent = canPickSaveLocation()
       ? "下載 ZIP 時會先跳出視窗，讓你選要存到哪個資料夾、存什麼檔名，選好才開始打包下載。"
       : "這個瀏覽器不支援下載前選儲存位置，ZIP 會直接存到預設下載資料夾；想每次自己選位置，可在瀏覽器設定開啟「下載前先詢問儲存位置」（Chrome／Edge：設定 → 下載）。";
@@ -1515,7 +1884,7 @@
     Array.prototype.forEach.call(list, function(f){
       if (f.type && f.type.indexOf("image/") !== 0){ skipped++; return; }
       // Append: batches added later keep their order after earlier ones.
-      state.files.push({ file: f, url: URL.createObjectURL(f), developed: false });
+      state.files.push({ file: f, url: URL.createObjectURL(f), developed: false, comp: null });
       added++;
     });
     render();
@@ -1585,11 +1954,20 @@
     var act = btn.getAttribute("data-act");
     if (act === "dl"){
       var r = plan()[i];
-      if (!r.main && !r.letter) return;
+      if ((!r.main && !r.letter) || state.busy) return;
+      var item = state.files[i];
       shutterFlash(); // film style only: camera-shutter flash on download
-      downloadBlob(state.files[i].file, r.newName);
-      fxCelebrate(false);
-      showOk("已下載「" + r.newName + "」，不用解壓縮，直接就是改好名字的照片。");
+      state.busy = true; render();
+      ensureBlobs([item]).then(function(blobs){
+        // Re-plan in case compression converted the format (HEIC -> JPG).
+        var name = plan()[state.files.indexOf(item)] ? plan()[state.files.indexOf(item)].newName : r.newName;
+        downloadBlob(blobs[0], name);
+        state.busy = false; render();
+        fxCelebrate(false);
+        showOk("已下載「" + name + "」，不用解壓縮，直接就是改好名字的照片" +
+               (state.comp.enabled && compReady(item) && !item.comp.keptOriginal
+                 ? "（已壓縮：" + fmtBytes(item.file.size) + " → " + fmtBytes(item.comp.outSize) + "）" : "") + "。");
+      });
       return;
     } else if (act === "rm"){
       URL.revokeObjectURL(state.files[i].url);
@@ -1670,6 +2048,22 @@
   }
   segWire("sepSeg", "data-sep", function(v){ state.sep = v; });
   segWire("extSeg", "data-ext", function(v){ state.extMode = v; });
+  segWire("compToggle", "data-on", function(v){ state.comp.enabled = v === "1"; });
+  function compChipWire(id, attr, apply){
+    $(id).addEventListener("click", function(e){
+      var btn = e.target.closest ? e.target.closest("button") : null;
+      if (!btn || state.busy) return;
+      Array.prototype.forEach.call($(id).querySelectorAll("button"), function(b){
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      });
+      apply(btn.getAttribute(attr));
+      render(); // recomputes the size preview with the new setting
+    });
+  }
+  compChipWire("compWidthSeg", "data-w", function(v){ state.comp.width = parseInt(v, 10) || 0; });
+  compChipWire("compQualitySeg", "data-q", function(v){ state.comp.quality = parseInt(v, 10) || 80; });
+  compChipWire("compTargetSeg", "data-t", function(v){ state.comp.target = parseInt(v, 10) || 0; });
+  compChipWire("compFormatSeg", "data-f", function(v){ state.comp.format = v; });
 
   $("modeManual").addEventListener("click", function(){ setMode("manual"); });
   $("modeAuto").addEventListener("click", function(){ setMode("auto"); });
@@ -1720,9 +2114,11 @@
   }
   function csvText(p){
     function q(s){ return '"' + String(s).replace(/"/g, '""') + '"'; }
-    var lines = ["序號,組別,原檔名,新檔名"];
+    var lines = ["序號,組別,原檔名,新檔名,原始大小KB,下載大小KB"];
     state.files.forEach(function(item, i){
-      lines.push([i + 1, p[i].group + 1, q(item.file.name), q(p[i].newName)].join(","));
+      var outSize = (state.comp.enabled && compReady(item)) ? item.comp.outSize : item.file.size;
+      lines.push([i + 1, p[i].group + 1, q(item.file.name), q(p[i].newName),
+                  Math.round(item.file.size / 1024), Math.round(outSize / 1024)].join(","));
     });
     return "\ufeff" + lines.join("\r\n");
   }
@@ -1747,12 +2143,12 @@
     });
   }
   var SAVE_SETTING_HINT = "想每次自己選儲存位置，可在瀏覽器設定開啟「下載前先詢問儲存位置」（Chrome／Edge：設定 → 下載）。";
-  function downloadOneByOne(p, onEach, onDone){
-    var total = state.files.length;
+  function downloadOneByOne(p, blobs, onEach, onDone){
+    var total = p.length;
     if (!total){ if (onDone) onDone(); return; }
-    state.files.forEach(function(item, i){
+    p.forEach(function(r, i){
       setTimeout(function(){
-        downloadBlob(item.file, p[i].newName);
+        downloadBlob(blobs[i], r.newName);
         if (onEach) onEach(i + 1, total);
         if (i === total - 1 && onDone) onDone();
       }, i * 350);
@@ -1780,10 +2176,15 @@
   });
 
   $("csvBtn").addEventListener("click", function(){
-    downloadBlob(new Blob([csvText(plan())], { type: "text/csv;charset=utf-8" }),
-                 "檔名對照表-" + stamp() + ".csv");
-    fxCelebrate(false);
-    showOk("對照表已下載（CSV，可用 Excel 開啟）。");
+    if (state.busy) return;
+    state.busy = true; render();
+    ensureBlobs(state.files.slice()).then(function(){
+      downloadBlob(new Blob([csvText(plan())], { type: "text/csv;charset=utf-8" }),
+                   "檔名對照表-" + stamp() + ".csv");
+      state.busy = false; render();
+      fxCelebrate(false);
+      showOk("對照表已下載（CSV，可用 Excel 開啟，含壓縮前後大小）。");
+    });
   });
 
   $("directBtn").addEventListener("click", function(){
@@ -1791,14 +2192,21 @@
     if (!state.files.length || problems(p).length || state.busy) return;
     var btn = $("directBtn");
     var total = state.files.length;
+    var items = state.files.slice();
     shutterFlash(); // film style only: camera-shutter flash on download
     state.busy = true;
-    btn.textContent = "下載中… 0/" + total;
+    btn.textContent = state.comp.enabled ? "壓縮中… 0/" + total : "下載中… 0/" + total;
     render();
     btn.disabled = true;
-    showOk("正在逐張下載 " + total + " 張改好名字的照片，不用解壓縮，照片會存到瀏覽器預設的下載資料夾。" +
+    showOk((state.comp.enabled ? "正在壓縮並逐張下載 " : "正在逐張下載 ") + total +
+           " 張改好名字的照片，不用解壓縮，照片會存到瀏覽器預設的下載資料夾。" +
            "如果瀏覽器跳出「允許下載多個檔案」的提示，請按「允許」，不然可能只下載到第一張。");
-    downloadOneByOne(p, function(doneCount){
+    ensureBlobs(items, function(doneCount){
+      if (state.comp.enabled) btn.textContent = "壓縮中… " + doneCount + "/" + total;
+    }).then(function(blobs){
+      p = plan(); // filenames may gain .jpg if compression converted a format
+      btn.textContent = "下載中… 0/" + total;
+      downloadOneByOne(p, blobs, function(doneCount){
       btn.textContent = "下載中… " + doneCount + "/" + total;
     }, function(){
       state.busy = false;
@@ -1808,6 +2216,7 @@
       showOk("已送出 " + total + " 張照片逐張下載，不用解壓縮。" +
              "如果只下載到第一張，表示瀏覽器擋住了多檔案下載：請在瀏覽器跳出的提示按「允許」，" +
              "或到瀏覽器設定允許這個網站下載多個檔案後，再按一次「直接下載照片（不用解壓縮）」。");
+      });
     });
   });
 
@@ -1820,11 +2229,16 @@
     if (typeof JSZip === "undefined"){
       // Fallback: download each renamed file one by one, plus the table.
       shutterFlash(); // film style only: camera-shutter flash on download
-      downloadOneByOne(p);
-      downloadBlob(new Blob([csvText(p)], { type: "text/csv;charset=utf-8" }),
-                   "檔名對照表-" + stamp() + ".csv");
-      showOk("打包元件載入失敗，改為逐張下載改好名的照片，對照表已一併下載，請允許瀏覽器的多檔案下載。" +
-             (canPickSaveLocation() ? "" : SAVE_SETTING_HINT));
+      state.busy = true; render();
+      ensureBlobs(state.files.slice()).then(function(blobs){
+        p = plan();
+        state.busy = false; render();
+        downloadOneByOne(p, blobs);
+        downloadBlob(new Blob([csvText(p)], { type: "text/csv;charset=utf-8" }),
+                     "檔名對照表-" + stamp() + ".csv");
+        showOk("打包元件載入失敗，改為逐張下載改好名的照片，對照表已一併下載，請允許瀏覽器的多檔案下載。" +
+               (canPickSaveLocation() ? "" : SAVE_SETTING_HINT));
+      });
       return;
     }
 
@@ -1835,15 +2249,21 @@
     function startPacking(handle, pickerBlocked){
       shutterFlash(); // film style only: camera-shutter flash on download
       state.busy = true;
-      btn.textContent = "打包中… 0%";
+      var items = state.files.slice();
+      btn.textContent = state.comp.enabled ? "壓縮中… 0/" + items.length : "打包中… 0%";
       render();
       btn.disabled = true;
 
+      ensureBlobs(items, function(doneCount){
+        if (state.comp.enabled) btn.textContent = "壓縮中… " + doneCount + "/" + items.length;
+      }).then(function(blobs){
+      p = plan(); // filenames may gain .jpg if compression converted a format
+      btn.textContent = "打包中… 0%";
       var zip = new JSZip();
-      state.files.forEach(function(item, i){ zip.file(p[i].newName, item.file); });
+      items.forEach(function(item, i){ zip.file(p[i].newName, blobs[i]); });
       zip.file("檔名對照表.csv", csvText(p));
 
-      zip.generateAsync({ type: "blob", compression: "STORE" }, function(meta){
+      return zip.generateAsync({ type: "blob", compression: "STORE" }, function(meta){
         btn.textContent = "打包中… " + Math.round(meta.percent) + "%";
       }).then(function(blob){
         if (handle){
@@ -1867,7 +2287,7 @@
       }).catch(function(){
         // Packing failed (e.g. too many / too large files): fall back to
         // downloading the renamed files one by one instead of failing.
-        downloadOneByOne(p);
+        downloadOneByOne(p, blobs);
         downloadBlob(new Blob([csvText(p)], { type: "text/csv;charset=utf-8" }),
                      "檔名對照表-" + stamp() + ".csv");
         showOk("打包失敗，改為逐張下載改好名的照片，對照表已一併下載，請允許瀏覽器的多檔案下載；也可以分批處理再試一次。");
@@ -1875,6 +2295,7 @@
         state.busy = false;
         btn.textContent = "一鍵下載全部照片（ZIP）";
         render();
+      });
       });
     }
 
