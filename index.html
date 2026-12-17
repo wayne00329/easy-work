@@ -171,7 +171,7 @@
   body{
     margin:0; background:var(--bg); color:var(--ink);
     font-family:"Noto Sans TC",-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
-    padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 140px);
+    padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 118px);
   }
   button,input,select,textarea{font:inherit;color:inherit}
   button{min-height:40px;cursor:pointer}
@@ -377,26 +377,112 @@
   .alert.err{background:var(--danger-soft);color:var(--danger)}
   .alert.ok{background:var(--accent-soft);color:var(--accent)}
 
-  /* ---------- sticky action bar ---------- */
+  /* ---------- download: slim collapsible bar (desktop),
+     round floating button + pop-up menu (mobile) ---------- */
   .actionbar{
     position:fixed;left:0;right:0;bottom:0;z-index:20;
     background:var(--panel-solid);border-top:1px solid var(--line);box-shadow:0 -6px 24px rgba(22,32,43,.10);
-    padding:10px 16px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    padding:8px 16px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transition:transform .28s ease,opacity .2s ease,background-color .35s ease,color .35s ease,border-color .35s ease;
   }
-  .actionbar .inner{max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-  .actionbar .summary{font-size:14px;font-weight:700;line-height:1.45;flex:1;min-width:150px}
-  .actionbar .summary .warn{color:var(--danger)}
-  .actionbar .summary .fine{color:var(--muted);font-weight:500;font-size:12.5px;display:block}
-  .actionbar .btn.primary{padding:10px 22px;font-size:15.5px;border-radius:11px}
+  .actionbar .inner{max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .actionbar .summary{
+    font-size:13.5px;font-weight:700;line-height:1.45;flex:1 1 230px;min-width:0;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .actionbar .summary .warn{color:var(--danger);margin-left:8px}
+  /* The long explanation lives in the preview footer; the bar stays slim. */
+  .actionbar .summary .fine{display:none}
+  .download-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .actionbar .btn{min-height:40px;padding:7px 13px;font-size:13.5px;white-space:nowrap}
+  .actionbar .btn.primary{padding:8px 16px;font-size:14px;border-radius:11px}
+  /* Parentheticals show in the roomy mobile menu, not in the slim bar. */
+  .actionbar .btn-sub{display:none}
+  .bar-toggle{
+    flex:none;display:inline-flex;align-items:center;gap:5px;min-height:40px;
+    padding:6px 11px;border:1px solid var(--line);background:var(--panel2);
+    border-radius:999px;font-weight:900;font-size:13.5px;color:var(--muted);
+  }
+  .bar-toggle:hover{color:var(--ink);border-color:var(--accent)}
+  .bar-toggle .bar-toggle-text{display:none}
+  .bar-toggle-icon{font-size:17px;line-height:1;transition:transform .25s ease}
+  .download-fab{display:none}
+  .download-scrim{display:none}
+  @media (min-width:761px){
+    /* Scrolling down to look at photos tucks the bar away; scrolling
+       back up (or reaching the bottom) brings it back. */
+    .actionbar.auto-hidden{transform:translateY(105%)}
+    .actionbar.collapsed{padding-top:4px;padding-bottom:calc(4px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .actionbar.collapsed .download-actions{display:none}
+    .actionbar.collapsed .summary{font-size:13px}
+    .actionbar.collapsed .bar-toggle{min-height:34px}
+    .actionbar.collapsed .bar-toggle-text{display:inline}
+    .actionbar.collapsed .bar-toggle-icon{transform:rotate(180deg)}
+  }
+  @media (max-width:760px){
+    /* Only the round button floats over the page; the menu itself
+       appears on tap, so the photo list keeps the full screen. */
+    body{padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 108px)}
+    body.download-menu-open{overflow:hidden}
+    .download-scrim{
+      display:block;position:fixed;inset:0;z-index:18;background:rgba(5,15,20,.45);
+      opacity:0;visibility:hidden;pointer-events:none;
+      transition:opacity .2s ease,visibility 0s linear .2s;
+    }
+    body.download-menu-open .download-scrim{
+      opacity:1;visibility:visible;pointer-events:auto;
+      transition:opacity .2s ease,visibility 0s;
+    }
+    .download-fab{
+      display:flex;position:fixed;z-index:21;
+      right:16px;bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+      width:64px;height:64px;border-radius:50%;padding:0;
+      border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);
+      box-shadow:0 10px 28px rgba(0,0,0,.30);
+      flex-direction:column;align-items:center;justify-content:center;gap:1px;font-weight:900;
+    }
+    .download-fab svg{width:23px;height:23px;flex:none}
+    .download-fab .fab-label{font-size:12.5px;line-height:1.15}
+    .fab-badge{
+      position:absolute;top:-3px;right:-3px;min-width:23px;height:23px;padding:0 6px;
+      border-radius:999px;background:var(--panel-solid);color:var(--accent);
+      border:2px solid var(--accent);font-size:12px;font-weight:900;
+      display:flex;align-items:center;justify-content:center;
+    }
+    .fab-badge[hidden]{display:none}
+    .download-fab.busy{animation:fab-pulse 1.1s ease-in-out infinite}
+    body.download-menu-open .download-fab{background:var(--panel-solid);color:var(--accent)}
+    .actionbar{
+      left:12px;right:12px;
+      bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+      border:1px solid var(--line);border-radius:18px;
+      box-shadow:0 18px 50px rgba(0,0,0,.30);padding:14px;
+      max-height:calc(100dvh - 116px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+      overflow-y:auto;overscroll-behavior:contain;
+      opacity:0;visibility:hidden;pointer-events:none;
+      transform:translateY(14px) scale(.985);
+      transition:opacity .2s ease,transform .24s ease,visibility 0s linear .24s,background-color .35s ease,color .35s ease,border-color .35s ease;
+    }
+    body.download-menu-open .actionbar{
+      opacity:1;visibility:visible;pointer-events:auto;transform:none;
+      transition:opacity .2s ease,transform .24s ease,visibility 0s,background-color .35s ease,color .35s ease,border-color .35s ease;
+    }
+    .actionbar .inner{flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:10px}
+    .actionbar .summary{flex:none;white-space:normal;font-size:14.5px;line-height:1.55}
+    .download-actions{flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:8px}
+    .actionbar .btn,.actionbar .btn.primary{
+      width:100%;min-height:52px;padding:10px 14px;font-size:15.5px;
+      border-radius:12px;white-space:normal;line-height:1.35;
+    }
+    .actionbar .btn-sub{display:inline}
+    .bar-toggle{display:none}
+  }
+  @keyframes fab-pulse{50%{transform:scale(1.07)}}
   @media (max-width:560px){
-    body{padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 200px)}
     .thumb{width:48px;height:48px}
     .row{gap:9px;padding:7px 4px}
     .row .idx{display:none}
     .groupchip{display:none}
-    .actionbar .btn.primary{flex:1 1 40%;line-height:1.35}
-    .actionbar .summary .fine{display:none}
-    .actionbar .btn{padding:8px 12px;font-size:13.5px}
     .names .new{font-size:15px}
     .iconbtn{width:36px;height:36px;min-height:36px}
     .row{flex-wrap:wrap}
@@ -517,11 +603,8 @@
     100%{opacity:0;transform:translate(-340px,205px) rotate(-31deg)}
   }
 
-  /* 海浪: waves pushing along the bottom, crests above the action bar */
-  .fx-waves{position:absolute;left:0;right:0;bottom:48px;height:130px;overflow:hidden}
-  @media (max-width:700px){
-    .fx-waves{bottom:118px;height:122px}
-  }
+  /* 海浪: waves pushing along the very bottom of the screen */
+  .fx-waves{position:absolute;left:0;right:0;bottom:0;height:130px;overflow:hidden}
   .wave{position:absolute;left:0;width:200%;height:100%}
   .wave svg{display:block;width:100%;height:100%}
   .wave.back{bottom:28px;opacity:.22}
@@ -629,11 +712,11 @@
       radial-gradient(ellipse at 92% -10%,rgba(8,15,26,.7),transparent 52%);
   }
   .fx-rain .ground{
-    position:absolute;left:0;right:0;bottom:64px;height:52px;
+    position:absolute;left:0;right:0;bottom:0;height:64px;
     background:linear-gradient(180deg,transparent,rgba(125,211,252,.16));
     border-top:1px solid rgba(186,230,253,.16);
   }
-  @media (max-width:560px){.fx-rain .ground{bottom:116px}}
+
 
 
   /* ---------- large lists: small lazy thumbnails ---------- */
@@ -735,8 +818,10 @@
     .tour-highlight{transition:none}
   }
   @media (prefers-reduced-motion:reduce){
-    body,.card,.btn,.pattern .chip,.theme-picker,.actionbar,textarea,
+    body,.card,.btn,.pattern .chip,.theme-picker,.actionbar,.download-scrim,
+    .bar-toggle-icon,textarea,
     input[type="text"],input[type="number"],.seg,.drop,.livefmt,.thumb{transition:none}
+    .download-fab.busy{animation:none}
     .fx-film .strip,.petal,.star,.meteor,.wave,
     html[data-theme="film"] .thumb img.developing,.shutter-flash.flashing{animation:none !important}
     .fx-petals,.meteor,#fxCanvas{display:none !important}
@@ -1019,24 +1104,36 @@
       <div class="list-foot" id="listFoot" hidden>
         <button class="btn" type="button" id="addBtn2">＋ 加入更多照片（接在最後面）</button>
         <p>還可以繼續分批加入，新的照片會照加入順序排進清單；也可以直接把照片拖到這個清單上。</p>
-        <p><b>直接下載照片（不用解壓縮）</b>：按下方按鈕，改好名字的照片會一張一張直接下載，不用解壓縮；副檔名照每一張照片旁邊「副檔名」選單的選擇，保持原格式就是原本的 .jpg、.png 等格式，選了 JPG／PNG／WEBP 就會轉成那個格式再下載，所以一組裡混著 JPG 和 PNG 也能一次下載完。第一次這樣下載，瀏覽器可能會跳出「允許下載多個檔案」的提示，請按「允許」，不然可能只下載到第一張。每張照片右邊的 ⬇ 按鈕，可以單張下載那一張改好名字的照片。</p>
+        <p><b>直接下載照片（不用解壓縮）</b>：手機按右下角圓形「下載」按鈕開啟選單（電腦版在下方細下載列），改好名字的照片會一張一張直接下載，不用解壓縮；副檔名照每一張照片旁邊「副檔名」選單的選擇，保持原格式就是原本的 .jpg、.png 等格式，選了 JPG／PNG／WEBP 就會轉成那個格式再下載，所以一組裡混著 JPG 和 PNG 也能一次下載完。第一次這樣下載，瀏覽器可能會跳出「允許下載多個檔案」的提示，請按「允許」，不然可能只下載到第一張。每張照片右邊的 ⬇ 按鈕，可以單張下載那一張改好名字的照片。</p>
         <p>每張照片右邊的「副檔名」選單可以自己選保持原格式、JPG、PNG 或 WEBP，預覽的新檔名會即時跟著變；選了轉格式，或開啟「下載前一鍵壓縮」後，這裡每一張都會顯示轉換／壓縮前後的檔案大小；ZIP、直接下載和單張 ⬇ 下載用的都是處理後的照片，主檔名與後綴不變，原照片不會被更動。</p>
         <p><b>點縮圖可以放大看</b>，確認沒選錯張再下載；放大時可以按左右箭頭（或滑動）換上一張／下一張，點照片本身可以再放大，右上角也能直接下載那一張。一次加很多張（例如 100 張以上）時，縮圖會先顯示小圖、慢慢載入，捲到哪裡載到哪裡，不會卡住。</p>
-        <p><b>對照表下載 Excel</b>：下方「下載 Excel 對照表」會直接下載 .xlsx，內容有原始檔名、新檔名、大小與格式（原始與下載後都有），還有合計，方便對帳；ZIP 裡也會附同一份 Excel 對照表（另外還有 CSV 版）。</p>
+        <p><b>對照表下載 Excel</b>：下載選單裡的「下載 Excel 對照表」會直接下載 .xlsx，內容有原始檔名、新檔名、大小與格式（原始與下載後都有），還有合計，方便對帳；ZIP 裡也會附同一份 Excel 對照表（另外還有 CSV 版）。</p>
         <p id="saveHint"></p>
       </div>
     </section>
   </div>
 </div>
 
+<div class="download-scrim" id="downloadScrim" aria-hidden="true"></div>
+<button class="download-fab" type="button" id="downloadFab" aria-expanded="false" aria-controls="actionbar" aria-label="開啟下載選單">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>
+  <span class="fab-label" id="fabLabel">下載</span>
+  <span class="fab-badge" id="fabBadge" hidden></span>
+</button>
 <div class="actionbar" id="actionbar">
   <div class="inner">
     <div class="summary" id="summary">尚未選照片</div>
-    <button class="btn" type="button" id="copyBtn" disabled>複製檔名清單</button>
-    <button class="btn" type="button" id="csvBtn" disabled>下載對照表</button>
-    <button class="btn" type="button" id="xlsxBtn" disabled>下載 Excel 對照表</button>
-    <button class="btn primary" type="button" id="directBtn" disabled>直接下載照片（不用解壓縮）</button>
-    <button class="btn primary" type="button" id="zipBtn" disabled>一鍵下載全部照片（ZIP）</button>
+    <div class="download-actions" id="downloadPanel" role="group" aria-label="下載選項">
+      <button class="btn" type="button" id="copyBtn" disabled>複製檔名清單</button>
+      <button class="btn" type="button" id="csvBtn" disabled>下載對照表</button>
+      <button class="btn" type="button" id="xlsxBtn" disabled><span class="btn-sub">下載 </span>Excel 對照表</button>
+      <button class="btn primary" type="button" id="directBtn" disabled>直接下載照片<span class="btn-sub">（不用解壓縮）</span></button>
+      <button class="btn primary" type="button" id="zipBtn" disabled>一鍵下載全部照片<span class="btn-sub">（ZIP）</span></button>
+    </div>
+    <button class="bar-toggle" type="button" id="barToggleBtn" aria-expanded="true" aria-controls="downloadPanel" aria-label="收起下載列" title="收起下載列">
+      <span class="bar-toggle-text">下載</span>
+      <span class="bar-toggle-icon" aria-hidden="true">⌄</span>
+    </button>
   </div>
 </div>
 
@@ -1134,7 +1231,7 @@
     fx.canvas.height = Math.round(fx.h * dpr);
     fx.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     // Rain lands on the wet-ground strip just above the action bar.
-    fx.groundY = fx.h - (fx.w <= 560 ? 152 : 98);
+    fx.groundY = fx.h - (fx.w <= 760 ? 88 : 56);
   }
   function fxInitFlies(){
     var count = Math.max(36, Math.min(80, Math.round(fx.w * fx.h / 17000)));
@@ -2143,6 +2240,7 @@
     $("copyBtn").disabled = !ready;
     $("csvBtn").disabled = !ready;
     $("xlsxBtn").disabled = !ready;
+    updateDownloadFab(total);
 
     var sum = $("summary");
     if (!total){
@@ -2561,7 +2659,7 @@
     }, function(){
       state.busy = false;
       fxCelebrate(true);
-      btn.textContent = "直接下載照片（不用解壓縮）";
+      btn.innerHTML = "直接下載照片<span class=\"btn-sub\">（不用解壓縮）</span>";
       render();
       showOk("已送出 " + total + " 張照片逐張下載，不用解壓縮。" +
              "如果只下載到第一張，表示瀏覽器擋住了多檔案下載：請在瀏覽器跳出的提示按「允許」，" +
@@ -2645,7 +2743,7 @@
         showOk("打包失敗，改為逐張下載改好名的照片，對照表已一併下載，請允許瀏覽器的多檔案下載；也可以分批處理再試一次。");
       }).then(function(){
         state.busy = false;
-        btn.textContent = "一鍵下載全部照片（ZIP）";
+        btn.innerHTML = "一鍵下載全部照片<span class=\"btn-sub\">（ZIP）</span>";
         render();
       });
       });
@@ -2683,7 +2781,7 @@
       if (err && err.name === "AbortError"){
         // The user closed the picker: respect that, do not download.
         state.busy = false;
-        btn.textContent = "一鍵下載全部照片（ZIP）";
+        btn.innerHTML = "一鍵下載全部照片<span class=\"btn-sub\">（ZIP）</span>";
         render();
         showOk("已取消下載，沒有存檔。想下載時再按一次「一鍵下載全部照片（ZIP）」，就可以重新選儲存位置。");
         return;
@@ -3413,6 +3511,132 @@
     });
   });
 
+  /* ---------- download bar (desktop) / floating button + menu (mobile) ----------
+     Same five buttons either way. On a phone they live in a pop-up menu
+     behind the round button at the bottom right, so nothing covers the
+     photo list. On a computer they sit in a slim bar that can be folded
+     down to a thin strip with the arrow, and that tucks itself away
+     while scrolling down through photos and returns on scrolling up. */
+  var downloadMenuOpen = false;
+  var downloadBarCollapsed = false;
+  var downloadBarAutoHidden = false;
+  var lastScrollY = window.scrollY || 0;
+  var scrollTicking = false;
+  function isMobileDownload(){
+    return !!(window.matchMedia && window.matchMedia("(max-width: 760px)").matches);
+  }
+  function applyDownloadBar(){
+    var mobile = isMobileDownload();
+    if (!mobile) downloadMenuOpen = false;
+    var bar = $("actionbar"), fab = $("downloadFab"), toggle = $("barToggleBtn");
+    bar.classList.toggle("collapsed", downloadBarCollapsed);
+    bar.classList.toggle("auto-hidden", downloadBarAutoHidden && !mobile);
+    document.body.classList.toggle("download-menu-open", mobile && downloadMenuOpen);
+    fab.setAttribute("aria-expanded", mobile && downloadMenuOpen ? "true" : "false");
+    fab.setAttribute("aria-label", downloadMenuOpen ? "關閉下載選單"
+      : (state.busy ? "下載中，開啟下載選單" : "開啟下載選單"));
+    $("fabLabel").textContent = downloadMenuOpen ? "關閉" : (state.busy ? "下載中" : "下載");
+    fab.classList.toggle("busy", !!state.busy);
+    toggle.setAttribute("aria-expanded", downloadBarCollapsed ? "false" : "true");
+    toggle.setAttribute("aria-label", downloadBarCollapsed ? "展開下載列" : "收起下載列");
+    toggle.title = downloadBarCollapsed ? "展開下載列" : "收起下載列";
+  }
+  function setDownloadMenu(open){
+    downloadMenuOpen = !!open;
+    applyDownloadBar();
+  }
+  function updateDownloadFab(total){
+    var badge = $("fabBadge");
+    badge.hidden = !total;
+    badge.textContent = total > 99 ? "99+" : String(total);
+    applyDownloadBar();
+  }
+  $("downloadFab").addEventListener("click", function(){
+    setDownloadMenu(!downloadMenuOpen);
+  });
+  $("downloadScrim").addEventListener("click", function(){
+    setDownloadMenu(false);
+  });
+  $("barToggleBtn").addEventListener("click", function(e){
+    downloadBarCollapsed = !downloadBarCollapsed;
+    if (!downloadBarCollapsed) downloadBarAutoHidden = false;
+    applyDownloadBar();
+    if (e.detail > 0) this.blur(); // mouse: let scroll auto-hide work after
+  });
+  // Picking a download from the phone menu closes it again; progress
+  // then shows on the round button ("下載中") until it finishes.
+  $("downloadPanel").addEventListener("click", function(e){
+    var node = e.target;
+    while (node && node !== this && node.tagName !== "BUTTON") node = node.parentNode;
+    if (!node || node.tagName !== "BUTTON" || node.disabled) return;
+    if (e.detail > 0) node.blur(); // mouse: let scroll auto-hide work after
+    if (isMobileDownload()) setDownloadMenu(false);
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && downloadMenuOpen){
+      setDownloadMenu(false);
+      $("downloadFab").focus();
+    }
+  });
+  // Keyboard users tabbing into a tucked-away bar get it back.
+  $("actionbar").addEventListener("focusin", function(){
+    if (downloadBarAutoHidden){
+      downloadBarAutoHidden = false;
+      applyDownloadBar();
+    }
+  });
+  function onDownloadScroll(){
+    scrollTicking = false;
+    var y = window.scrollY || 0;
+    if (isMobileDownload() || tourOpen || lbIndex >= 0 || state.busy){
+      lastScrollY = y;
+      if (downloadBarAutoHidden){
+        downloadBarAutoHidden = false;
+        applyDownloadBar();
+      }
+      return;
+    }
+    // Never tuck the bar away while keyboard focus is inside it.
+    if ($("actionbar").contains(document.activeElement)){
+      lastScrollY = y;
+      return;
+    }
+    var maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    if (y < 90 || y >= maxY - 48){
+      if (downloadBarAutoHidden){
+        downloadBarAutoHidden = false;
+        applyDownloadBar();
+      }
+      lastScrollY = y;
+      return;
+    }
+    var delta = y - lastScrollY;
+    if (delta > 10 && y > 260){
+      if (!downloadBarAutoHidden){
+        downloadBarAutoHidden = true;
+        applyDownloadBar();
+      }
+      lastScrollY = y;
+    } else if (delta < -10){
+      if (downloadBarAutoHidden){
+        downloadBarAutoHidden = false;
+        applyDownloadBar();
+      }
+      lastScrollY = y;
+    }
+  }
+  window.addEventListener("scroll", function(){
+    if (!scrollTicking){
+      scrollTicking = true;
+      requestAnimationFrame(onDownloadScroll);
+    }
+  }, { passive: true });
+  window.addEventListener("resize", function(){
+    lastScrollY = window.scrollY || 0;
+    applyDownloadBar();
+  });
+  applyDownloadBar();
+
   /* ---------- first-visit guided tour (30 seconds, skippable) ---------- */
   var TOUR_STEPS = [
     { target: "drop", title: "1. 先加入照片",
@@ -3422,9 +3646,13 @@
     { target: "previewCard", title: "3. 預覽確認",
       text: "這裡即時顯示每一張改名後的檔名。<b>點縮圖可以放大看</b>，確認沒選錯張；每張照片旁邊還能自己選副檔名（例如第 1、2、3 張 JPG、第 4、5 張 PNG）。" },
     { target: "actionbar", title: "4. 最後下載",
-      text: "「<b>直接下載照片</b>」不用解壓縮，一張一張下載；「<b>ZIP</b>」一次打包全部，裡面附對照表；「<b>下載 Excel 對照表</b>」方便對帳。手機還可以把工具<b>加到主畫面</b>，像 App 一樣點開就用。" }
+      text: "手機按右下角圓形「<b>下載</b>」按鈕開啟選單，電腦版在下方細下載列（旁邊箭頭可以收起，往下滑看照片時也會自動躲起來）。「<b>直接下載照片</b>」不用解壓縮，一張一張下載；「<b>ZIP</b>」一次打包全部，裡面附對照表；「<b>下載 Excel 對照表</b>」方便對帳。手機還可以把工具<b>加到主畫面</b>，像 App 一樣點開就用。" }
   ];
   var tourIndex = -1, tourOpen = false;
+  function tourTargetEl(step){
+    if (step.target === "actionbar" && isMobileDownload()) return $("downloadFab");
+    return $(step.target);
+  }
   function markTourDone(){
     try { localStorage.setItem("photo-rename-tour-done", "1"); } catch (e) {}
   }
@@ -3463,8 +3691,18 @@
     }).join("");
     $("tourPrevBtn").disabled = tourIndex === 0;
     $("tourNextBtn").textContent = tourIndex === TOUR_STEPS.length - 1 ? "完成，開始使用" : "下一步";
-    var target = $(step.target);
-    if (target && target.scrollIntoView){
+    if (step.target === "actionbar"){
+      // Point at the round button on a phone, the slim bar on a computer;
+      // make sure whichever it is, it is actually on screen.
+      if (isMobileDownload()) setDownloadMenu(false);
+      else {
+        downloadBarCollapsed = false;
+        downloadBarAutoHidden = false;
+        applyDownloadBar();
+      }
+    }
+    var target = tourTargetEl(step);
+    if (target && step.target !== "actionbar" && target.scrollIntoView){
       target.style.scrollMarginTop = "12px";
       target.scrollIntoView({ behavior: fxReduced ? "auto" : "smooth",
         block: window.innerWidth <= 560 ? "start" : "center" });
@@ -3475,7 +3713,7 @@
   }
   function positionTour(){
     if (!tourOpen || tourIndex < 0) return;
-    var target = $(TOUR_STEPS[tourIndex].target);
+    var target = tourTargetEl(TOUR_STEPS[tourIndex]);
     var card = $("tourCard"), hl = $("tourHighlight");
     if (!target) return;
     var rect = target.getBoundingClientRect();
