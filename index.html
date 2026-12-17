@@ -323,6 +323,20 @@
   .names .orig{display:block;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .names .new{font-size:15.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
   .names .new b{color:var(--amber);font-weight:900}
+  .fmt-wrap{flex:none;display:flex;align-items:center;gap:6px}
+  .fmt-wrap .fmt-lab{font-size:12px;font-weight:900;color:var(--muted);white-space:nowrap}
+  .fmt-select{
+    min-height:38px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    border-radius:8px;padding:5px 6px;font-size:13.5px;font-weight:700;cursor:pointer;max-width:128px;
+  }
+  .fmt-select:focus{border-color:var(--accent);outline:none}
+  .fmt-select.changed{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+  .save-status{
+    background:var(--accent-soft);border-radius:10px;padding:10px 12px;
+    font-size:13.5px;line-height:1.65;font-weight:700;margin-bottom:12px;
+  }
+  .save-card p{color:var(--muted);font-size:13px;line-height:1.7;margin:0 0 10px}
+  .save-card p b{color:var(--ink)}
   .groupchip{
     flex:none;background:var(--accent-soft);color:var(--accent);border-radius:999px;
     font-size:12px;font-weight:900;padding:4px 10px;white-space:nowrap;
@@ -378,6 +392,8 @@
     .actionbar .btn{padding:8px 12px;font-size:13.5px}
     .names .new{font-size:15px}
     .iconbtn{width:36px;height:36px;min-height:36px}
+    .row{flex-wrap:wrap}
+    .fmt-wrap{order:5;flex-basis:100%;justify-content:flex-end;padding-right:2px}
   }
   .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   ::placeholder{color:var(--muted);opacity:.75}
@@ -668,7 +684,7 @@
         </select>
       </div>
     </div>
-    <p>選好照片、填上每一組的主檔名，工具會照順序幫你改名；改好後可以直接一張一張下載照片（不用解壓縮），也可以打包成 ZIP 下載；副檔名可以保持原格式，也可以全部轉成 JPG、PNG 或 WEBP；照片太大時，下載前還可以一鍵壓縮，自己選要壓到多大。照片只在你的裝置上處理，不會上傳到任何地方。</p>
+    <p>選好照片、填上每一組的主檔名，工具會照順序幫你改名；改好後可以直接一張一張下載照片（不用解壓縮），也可以打包成 ZIP 下載；副檔名可以保持原格式、全部轉成 JPG、PNG 或 WEBP，也可以每張照片自己選（例如第 1、2、3 張 JPG、第 4、5 張 PNG，一次改完、一次下載完）；照片與設定會自動保存在這台裝置的瀏覽器裡，關掉頁面再開還在；照片太大時，下載前還可以一鍵壓縮，自己選要壓到多大。照片只在你的裝置上處理，不會上傳到任何地方。</p>
     <div class="pattern mono" aria-hidden="true">
       <span class="chip">aaa.<b>A</b>.jpg</span><span class="chip">aaa.<b>B</b>.jpg</span><span class="chip">aaa.<b>C</b>.jpg</span><span class="chip">aaa.<b>D</b>.jpg</span><span class="chip">aaa.<b>E</b>.jpg</span>
       <span class="dots">→</span>
@@ -762,14 +778,14 @@
           </div>
 
           <div class="field">
-            <label>副檔名（輸出格式）</label>
+            <label>副檔名（輸出格式，先全部套用）</label>
             <div class="chipgroup fmt" role="group" aria-label="副檔名輸出格式" id="formatSeg">
               <button type="button" data-f="keep" aria-pressed="true">保持原格式</button>
               <button type="button" data-f="jpeg" aria-pressed="false">全部轉 JPG</button>
               <button type="button" data-f="png" aria-pressed="false">全部轉 PNG</button>
               <button type="button" data-f="webp" aria-pressed="false">全部轉 WEBP</button>
             </div>
-            <p class="hint">保持原格式：一組裡有 JPG 也有 PNG 時，各自照原本的副檔名下載（例如 aaa.A.jpg、aaa.B.png），不用特別設定。選 JPG／PNG／WEBP：下載時會真的把照片轉換成那個格式（不是只改副檔名），不用開啟下面的壓縮也會轉，ZIP、直接下載和單張下載都一樣，主檔名與後綴不變；預覽會即時顯示轉換前後的大小。未開壓縮時以原尺寸轉換（JPG／WEBP 畫質 92%）；PNG 是無損格式，照片轉 PNG 檔案可能變大。透明底轉 JPG 會變白底，GIF 動圖轉格式只保留第一張畫面。灰色的選項表示這個瀏覽器不支援轉出該格式。</p>
+            <p class="hint">這裡選的會先套用到全部照片；之後想混著用（例如第 1、2、3 張 JPG、第 4、5 張 PNG），直接在右邊預覽每一張照片旁邊的「副檔名」選單個別改就好，一次改完、一次下載完，不用分兩次。保持原格式：一組裡有 JPG 也有 PNG 時，各自照原本的副檔名下載（例如 aaa.A.jpg、aaa.B.png）。選 JPG／PNG／WEBP：下載時會真的把照片轉換成那個格式（不是只改副檔名），不用開啟下面的壓縮也會轉，ZIP、直接下載和單張下載都套用每張自己的選擇，主檔名與後綴不變；預覽會即時顯示新副檔名與轉換前後的大小。未開壓縮時以原尺寸轉換（JPG／WEBP 畫質 92%）；PNG 是無損格式，照片轉 PNG 檔案可能變大。透明底轉 JPG 會變白底，GIF 動圖轉格式只保留第一張畫面。灰色的選項表示這個瀏覽器不支援轉出該格式。</p>
           </div>
 
           <div class="field">
@@ -834,10 +850,23 @@
               <p class="hint">選了目標大小，每張會自動再降畫質、縮尺寸，壓到目標以下；真的壓不到時，預覽會顯示實際大小並標示超過目標。已經比目標小的照片不重壓，保留原畫質。</p>
             </div>
 
-            <p class="hint" style="margin-top:14px">輸出格式在上方「副檔名（輸出格式）」選，壓縮會照那個格式輸出：保持原格式時 .jpg 還是 .jpg、.png 還是 .png，但 HEIC 等瀏覽器無法原格式壓縮的照片會轉成 JPG；選了全部轉 JPG／PNG／WEBP，壓縮後就是那個格式。壓縮（或轉格式）後會移除拍攝資訊（EXIF）；保持原格式時 GIF 動圖與 SVG 不壓縮，直接下載原圖。</p>
+            <p class="hint" style="margin-top:14px">輸出格式照每張照片自己的副檔名選擇（上方「副檔名」先全部套用，預覽裡可逐張改），壓縮會照那張選的格式輸出：保持原格式時 .jpg 還是 .jpg、.png 還是 .png，但 HEIC 等瀏覽器無法原格式壓縮的照片會轉成 JPG；選了 JPG／PNG／WEBP，壓縮後就是那個格式。壓縮（或轉格式）後會移除拍攝資訊（EXIF）；保持原格式時 GIF 動圖與 SVG 不壓縮，直接下載原圖。</p>
           </div>
 
           <div class="comp-status" id="compStatus" role="status"></div>
+        </div>
+      </section>
+
+      <section class="card save-card">
+        <div class="card-body">
+          <h2>自動保存（這台裝置）</h2>
+          <p class="sub">不小心關掉頁面或重新整理，再開同一個網址，資料會自己回來，不用重新加入。</p>
+          <div class="save-status" id="saveStatus" role="status">自動保存準備中…</div>
+          <p>照片、主檔名、後綴、每張照片的副檔名選擇、風格和壓縮設定，都會自動存在<b>同一台裝置、同一瀏覽器</b>裡。照片只存在你自己的裝置裡處理與保存，<b>不會上傳到伺服器</b>。</p>
+          <p>請注意：<b>換一台裝置或換一個瀏覽器就看不到</b>保存的資料；<b>清除瀏覽器資料（網站資料）時，保存的照片與設定也會一起被清掉</b>。想主動清掉，按下面的按鈕即可。</p>
+          <div class="btnrow">
+            <button class="btn small danger" type="button" id="clearSavedBtn">清除已保存資料</button>
+          </div>
         </div>
       </section>
     </div>
@@ -867,8 +896,8 @@
       <div class="list-foot" id="listFoot" hidden>
         <button class="btn" type="button" id="addBtn2">＋ 加入更多照片（接在最後面）</button>
         <p>還可以繼續分批加入，新的照片會照加入順序排進清單；也可以直接把照片拖到這個清單上。</p>
-        <p><b>直接下載照片（不用解壓縮）</b>：按下方按鈕，改好名字的照片會一張一張直接下載，不用解壓縮；副檔名照上方「副檔名（輸出格式）」的選擇，保持原格式就是原本的 .jpg、.png 等格式，選了全部轉 JPG／PNG／WEBP 就會轉成那個格式再下載。第一次這樣下載，瀏覽器可能會跳出「允許下載多個檔案」的提示，請按「允許」，不然可能只下載到第一張。每張照片右邊的 ⬇ 按鈕，可以單張下載那一張改好名字的照片。</p>
-        <p>選了全部轉 JPG／PNG／WEBP，或開啟「下載前一鍵壓縮」後，這裡每一張都會顯示轉換／壓縮前後的檔案大小；ZIP、直接下載和單張 ⬇ 下載用的都是處理後的照片，主檔名與後綴不變，原照片不會被更動。</p>
+        <p><b>直接下載照片（不用解壓縮）</b>：按下方按鈕，改好名字的照片會一張一張直接下載，不用解壓縮；副檔名照每一張照片旁邊「副檔名」選單的選擇，保持原格式就是原本的 .jpg、.png 等格式，選了 JPG／PNG／WEBP 就會轉成那個格式再下載，所以一組裡混著 JPG 和 PNG 也能一次下載完。第一次這樣下載，瀏覽器可能會跳出「允許下載多個檔案」的提示，請按「允許」，不然可能只下載到第一張。每張照片右邊的 ⬇ 按鈕，可以單張下載那一張改好名字的照片。</p>
+        <p>每張照片右邊的「副檔名」選單可以自己選保持原格式、JPG、PNG 或 WEBP，預覽的新檔名會即時跟著變；選了轉格式，或開啟「下載前一鍵壓縮」後，這裡每一張都會顯示轉換／壓縮前後的檔案大小；ZIP、直接下載和單張 ⬇ 下載用的都是處理後的照片，主檔名與後綴不變，原照片不會被更動。</p>
         <p id="saveHint"></p>
       </div>
     </section>
@@ -1502,15 +1531,48 @@
   }
   var FORMAT_MIME = { jpeg: "image/jpeg", png: "image/png", webp: "image/webp" };
   var FORMAT_EXT = { jpeg: ".jpg", png: ".png", webp: ".webp" };
-  function processingActive(){
-    return state.comp.enabled || state.outFormat !== "keep";
+  var FORMAT_LABEL = { keep: "保持原格式", jpeg: "JPG", png: "PNG", webp: "WEBP" };
+  // Formats this browser can actually encode (older Safari cannot do
+  // WEBP); unsupported choices are greyed out instead of failing later.
+  var supportedFormats = { keep: true, jpeg: true, png: true, webp: true };
+  ["jpeg", "png", "webp"].forEach(function(f){
+    var probe = document.createElement("canvas");
+    probe.width = probe.height = 2;
+    try { supportedFormats[f] = probe.toDataURL(FORMAT_MIME[f]).indexOf("data:" + FORMAT_MIME[f]) === 0; }
+    catch (e) { supportedFormats[f] = false; }
+  });
+  // Each photo carries its own output format. The 副檔名 card above is a
+  // bulk setter: picking there applies to every photo at once, then any
+  // single photo can be changed in its preview row (1-3 JPG, 4-5 PNG).
+  function effectiveFormat(item){
+    var f = item && item.format;
+    return (f === "jpeg" || f === "png" || f === "webp") ? f : "keep";
   }
-  function compKey(){
+  function itemProcessingActive(item){
+    return state.comp.enabled || effectiveFormat(item) !== "keep";
+  }
+  function processingActive(){
+    return state.comp.enabled || state.files.some(function(item){
+      return effectiveFormat(item) !== "keep";
+    });
+  }
+  function formatSummaryText(){
+    var counts = { keep: 0, jpeg: 0, png: 0, webp: 0 };
+    state.files.forEach(function(item){ counts[effectiveFormat(item)]++; });
+    var parts = [];
+    ["jpeg", "png", "webp", "keep"].forEach(function(f){
+      if (counts[f]) parts.push(FORMAT_LABEL[f] + " " + counts[f] + " 張");
+    });
+    return parts.join("、");
+  }
+  function compKey(item){
     var c = state.comp;
     // Only the settings that actually apply: conversion alone uses the
     // original size at 92% quality, ignoring the compression options.
+    // The photo's own format is part of the key, so changing one
+    // photo's format only re-encodes that photo.
     return [c.enabled ? c.width : 0, c.enabled ? c.quality : 92,
-            c.enabled ? c.target : 0, state.outFormat].join("|");
+            c.enabled ? c.target : 0, effectiveFormat(item)].join("|");
   }
   function originalMime(item){
     var t = (item.file.type || "").toLowerCase();
@@ -1523,8 +1585,10 @@
     return byExt[e] || "";
   }
   function compMime(item){
-    // Explicit output format wins, including for GIF/SVG (first frame).
-    if (state.outFormat !== "keep") return FORMAT_MIME[state.outFormat];
+    // The photo's own chosen format wins, including for GIF/SVG
+    // (first frame).
+    var eff = effectiveFormat(item);
+    if (eff !== "keep") return FORMAT_MIME[eff];
     var t = originalMime(item);
     if (t === "image/gif" || t === "image/svg+xml") return null;
     if (t === "image/jpeg" || t === "image/png" || t === "image/webp") return t;
@@ -1536,27 +1600,24 @@
   function plannedExt(item){
     var ext = extOf(item.file.name);
     if (state.extMode === "lower") ext = ext.toLowerCase();
-    if (!processingActive()) return ext;
+    if (!itemProcessingActive(item)) return ext;
     var mime = compMime(item);
     if (!mime) return ext;
     var c = item.comp;
     // Conversion/compression failed or was skipped: the original file
     // is downloaded, so the name must keep the original extension.
-    if (c && c.key === compKey() && (c.status === "failed" || c.status === "skipped")) return ext;
+    if (c && c.key === compKey(item) && (c.status === "failed" || c.status === "skipped")) return ext;
     var cur = ext.toLowerCase();
-    if (state.outFormat !== "keep"){
-      var want = FORMAT_EXT[state.outFormat];
-      // "保持原樣" case style: an originally-uppercase extension stays
-      // uppercase after conversion (.PNG -> .JPG).
-      if (state.extMode === "keep" && ext && ext === ext.toUpperCase()) want = want.toUpperCase();
-      return want;
-    }
-    if (mime === "image/jpeg" && (cur === ".jpg" || cur === ".jpeg")) return ext;
-    var want2 = mime === "image/jpeg" ? ".jpg" : (mime === "image/png" ? ".png" : ".webp");
-    return cur === want2 ? ext : want2;
+    var want = mime === "image/jpeg" ? (cur === ".jpeg" ? ".jpeg" : ".jpg")
+             : (mime === "image/png" ? ".png" : ".webp");
+    if (cur === want) return ext;
+    // "保持原樣" case style: an originally-uppercase extension stays
+    // uppercase after conversion (.PNG -> .JPG).
+    if (state.extMode === "keep" && ext && ext === ext.toUpperCase()) want = want.toUpperCase();
+    return want;
   }
   function compReady(item){
-    return !!(item.comp && item.comp.key === compKey());
+    return !!(item.comp && item.comp.key === compKey(item));
   }
   function loadSource(item){
     // Prefer createImageBitmap with EXIF orientation applied; fall back
@@ -1690,14 +1751,14 @@
     });
   }
   function compressItem(item){
-    var key = compKey();
+    var key = compKey(item);
     if (item.comp && item.comp.key === key) return Promise.resolve(item.comp);
     if (item._compPromise && item._compKey === key) return item._compPromise;
     item._compKey = key;
     item._compPromise = doCompress(item, key).then(function(result){
       if (item._compKey === key) item._compPromise = null;
       // Settings may have changed mid-encode; only cache current results.
-      if (key === compKey()) item.comp = result;
+      if (key === compKey(item)) item.comp = result;
       return result;
     });
     return item._compPromise;
@@ -1705,13 +1766,17 @@
   var compQueueRunning = false;
   function scheduleCompression(){
     if (!processingActive() || compQueueRunning) return;
-    var need = state.files.some(function(item){ return !compReady(item); });
+    var need = state.files.some(function(item){
+      return itemProcessingActive(item) && !compReady(item);
+    });
     if (!need) return;
     compQueueRunning = true;
     (function loop(){
       var next = null;
       for (var i = 0; i < state.files.length; i++){
-        if (!compReady(state.files[i])){ next = state.files[i]; break; }
+        if (itemProcessingActive(state.files[i]) && !compReady(state.files[i])){
+          next = state.files[i]; break;
+        }
       }
       if (!next || !processingActive()){ compQueueRunning = false; return; }
       compressItem(next).then(function(){
@@ -1728,7 +1793,7 @@
     var chain = Promise.resolve();
     items.forEach(function(item, i){
       chain = chain.then(function(){
-        if (!processingActive()){ blobs[i] = item.file; }
+        if (!itemProcessingActive(item)){ blobs[i] = item.file; }
         else {
           return compressItem(item).then(function(result){
             blobs[i] = (result && result.blob) ? result.blob : item.file;
@@ -1742,7 +1807,9 @@
     var orig = 0, out = 0, done = 0, failed = 0;
     state.files.forEach(function(item){
       orig += item.file.size;
-      if (compReady(item)){
+      if (!itemProcessingActive(item)){
+        done++; out += item.file.size;
+      } else if (compReady(item)){
         done++; out += item.comp.outSize;
         if (item.comp.status === "failed" || item.comp.status === "skipped") failed++;
       } else out += item.file.size;
@@ -1753,7 +1820,8 @@
   /* ---------- render ---------- */
   function fmtExample(){
     var main = state.mode === "auto" ? autoName(0) : (manualNames()[0] || "");
-    var exExt = state.outFormat === "keep" ? ".jpg" : FORMAT_EXT[state.outFormat];
+    var firstFmt = state.files.length ? effectiveFormat(state.files[0]) : state.outFormat;
+    var exExt = firstFmt === "keep" ? ".jpg" : FORMAT_EXT[firstFmt];
     function ex(pos){
       var letter = suffixAt(pos);
       var parts = [];
@@ -1766,7 +1834,7 @@
     $("fmtExample").innerHTML = ((anySuffix && gs > 1)
       ? ex(0) + "、" + ex(1) + " …"
       : ex(0) + " …") +
-      (state.outFormat === "keep" ? "（副檔名保持原格式）" : "");
+      "（副檔名照每張照片旁邊的選擇）";
   }
 
   function render(){
@@ -1814,7 +1882,7 @@
       if (developing) item.developed = true;
       var sizeHtml;
       var verb = state.comp.enabled ? "壓縮" : "轉換";
-      if (!processingActive()){
+      if (!itemProcessingActive(item)){
         sizeHtml = fmtBytes(item.file.size);
       } else if (!compReady(item)){
         sizeHtml = fmtBytes(item.file.size) + ' → ' + verb + '計算中…';
@@ -1846,6 +1914,17 @@
         '</span>' +
         '<span class="groupchip">第 ' + (r.group + 1) + ' 組' +
           (r.letter ? ' · ' + esc(r.letter) : '') + '</span>' +
+        '<span class="fmt-wrap"><span class="fmt-lab" aria-hidden="true">副檔名</span>' +
+          '<select class="fmt-select' + (effectiveFormat(item) !== "keep" ? ' changed' : '') +
+          '" data-i="' + i + '"' + (state.busy ? ' disabled' : '') + ' aria-label="第 ' + (i + 1) + ' 張照片的副檔名（目前新檔名 ' +
+          esc(r.newName) + '）" title="這一張要存成什麼副檔名">' +
+          ["keep", "jpeg", "png", "webp"].map(function(f){
+            return '<option value="' + f + '"' +
+              (effectiveFormat(item) === f ? ' selected' : '') +
+              (!supportedFormats[f] ? ' disabled title="這個瀏覽器不支援轉出 ' + FORMAT_LABEL[f] + '"' : '') +
+              '>' + FORMAT_LABEL[f] + '</option>';
+          }).join("") +
+          '</select></span>' +
         '<span class="ops">' +
           '<button type="button" class="iconbtn dl" data-act="dl" data-i="' + i + '" ' + ((!r.main && !r.letter) ? "disabled" : "") + ' aria-label="下載這張照片（' + esc(r.newName) + '）" title="下載這張（改好名字，不用解壓縮）">⬇</button>' +
           '<button type="button" class="iconbtn" data-act="up" data-i="' + i + '" ' + (i === 0 ? "disabled" : "") + ' aria-label="往上移">↑</button>' +
@@ -1885,9 +1964,8 @@
               : "（" + (state.comp.enabled ? "壓縮" : "轉換") + "計算中 " + ct2.done + "/" + ct2.total + "）")
           : "") +
         "<span class=\"fine\">" +
-        (state.outFormat !== "keep"
-          ? "已選全部轉 " + state.outFormat.toUpperCase().replace("JPEG", "JPG") +
-            "，下載副檔名為 " + FORMAT_EXT[state.outFormat] + "；" : "") +
+        (processingActive() && !state.comp.enabled
+          ? "副檔名：" + formatSummaryText() + "，選了轉格式的會真的轉換檔案內容；" : "") +
         (state.comp.enabled ? "已開啟一鍵壓縮，下載的是壓縮後的照片；" : "") +
         "「直接下載照片」不用解壓縮，一張一張下載，瀏覽器跳出「允許下載多個檔案」提示請按允許；" +
         (canPickSaveLocation()
@@ -1902,14 +1980,12 @@
       function(b){ b.disabled = state.busy || b.getAttribute("data-unsupported") === "1"; });
     var ct = compTotals();
     var cs = $("compStatus");
-    if (!state.comp.enabled && state.outFormat === "keep"){
+    if (!state.comp.enabled && !processingActive()){
       cs.innerHTML = "未開啟：下載的是原圖，檔案大小與副檔名都不變。" +
         (total ? '<span class="fine">目前 ' + total + ' 張共 ' + fmtBytes(ct.orig) + '。</span>' : "");
     } else if (!state.comp.enabled){
-      var fmtName = state.outFormat.toUpperCase().replace("JPEG", "JPG");
-      cs.innerHTML = "未開啟壓縮，但已選全部轉 " + fmtName + "：下載時會以原尺寸轉換成 " +
-        FORMAT_EXT[state.outFormat] + (state.outFormat === "png" ? "（無損，檔案可能變大）" : "（畫質 92%）") +
-        "，想再縮小檔案可開啟一鍵壓縮。" +
+      cs.innerHTML = "未開啟壓縮，但有照片選了轉格式（" + formatSummaryText() +
+        "）：下載時會以原尺寸真的轉換成各自選的格式（JPG／WEBP 畫質 92%，PNG 無損、檔案可能變大），想再縮小檔案可開啟一鍵壓縮。" +
         (total
           ? '<span class="fine">目前 ' + total + ' 張共 ' + fmtBytes(ct.orig) +
             (ct.done === ct.total ? "，轉換後共 " + fmtBytes(ct.out) + "。" : "，轉換預覽計算中 " + ct.done + "/" + ct.total + " 張。") + "</span>"
@@ -1926,11 +2002,12 @@
       var savedPct = ct.orig ? Math.round((1 - ct.out / ct.orig) * 100) : 0;
       cs.innerHTML = "共 " + ct.total + " 張：" + fmtBytes(ct.orig) + " → " + fmtBytes(ct.out) +
         (savedPct > 0 ? "，省下 " + savedPct + "%" : "") + "。" +
-        '<span class="fine">ZIP、直接下載與單張下載用的都是壓縮後的照片，主檔名與後綴不變，副檔名照上方選擇。' +
+        '<span class="fine">ZIP、直接下載與單張下載用的都是壓縮後的照片，主檔名與後綴不變，副檔名照每張自己的選擇（' + formatSummaryText() + '）。' +
         (ct.failed ? "其中 " + ct.failed + " 張無法壓縮，將下載原圖。" : "") + "</span>";
     }
     scheduleCompression();
 
+    scheduleSave();
     $("saveHint").textContent = canPickSaveLocation()
       ? "下載 ZIP 時會先跳出視窗，讓你選要存到哪個資料夾、存什麼檔名，選好才開始打包下載。"
       : "這個瀏覽器不支援下載前選儲存位置，ZIP 會直接存到預設下載資料夾；想每次自己選位置，可在瀏覽器設定開啟「下載前先詢問儲存位置」（Chrome／Edge：設定 → 下載）。";
@@ -1943,7 +2020,9 @@
     Array.prototype.forEach.call(list, function(f){
       if (f.type && f.type.indexOf("image/") !== 0){ skipped++; return; }
       // Append: batches added later keep their order after earlier ones.
-      state.files.push({ file: f, url: URL.createObjectURL(f), developed: false, comp: null });
+      state.files.push({ file: f, url: URL.createObjectURL(f), developed: false, comp: null,
+                         format: state.outFormat });
+      markUserInteracted();
       added++;
     });
     render();
@@ -2024,7 +2103,7 @@
         state.busy = false; render();
         fxCelebrate(false);
         showOk("已下載「" + name + "」，不用解壓縮，直接就是改好名字的照片" +
-               (processingActive() && compReady(item) && !item.comp.keptOriginal
+               (itemProcessingActive(item) && compReady(item) && !item.comp.keptOriginal
                  ? "（已" + (state.comp.enabled ? "壓縮" : "轉換") + "：" + fmtBytes(item.file.size) + " → " + fmtBytes(item.comp.outSize) + "）" : "") + "。");
       });
       return;
@@ -2039,8 +2118,19 @@
     render();
   });
 
+  $("rows").addEventListener("change", function(e){
+    var sel = e.target.closest ? e.target.closest(".fmt-select") : null;
+    if (!sel) return;
+    var item = state.files[parseInt(sel.getAttribute("data-i"), 10)];
+    if (!item) return;
+    item.format = sel.value;
+    markUserInteracted();
+    render(); // preview name/ext updates at once; only this photo re-encodes
+  });
+
   var dragIdx = null;
   $("rows").addEventListener("dragstart", function(e){
+    if (e.target.closest && e.target.closest("select,button,input")){ e.preventDefault(); return; }
     var row = e.target.closest ? e.target.closest(".row") : null;
     if (!row) return;
     dragIdx = parseInt(row.getAttribute("data-i"), 10);
@@ -2122,18 +2212,18 @@
   compChipWire("compWidthSeg", "data-w", function(v){ state.comp.width = parseInt(v, 10) || 0; });
   compChipWire("compQualitySeg", "data-q", function(v){ state.comp.quality = parseInt(v, 10) || 80; });
   compChipWire("compTargetSeg", "data-t", function(v){ state.comp.target = parseInt(v, 10) || 0; });
-  compChipWire("formatSeg", "data-f", function(v){ state.outFormat = v; });
+  compChipWire("formatSeg", "data-f", function(v){
+    // Bulk setter: applies to every photo now; afterwards each photo
+    // can still be changed individually in its preview row.
+    state.outFormat = v;
+    state.files.forEach(function(item){ item.format = v; });
+  });
   // Grey out formats this browser cannot encode (e.g. WEBP on older
   // Safari) instead of offering a choice that would fail at download.
   Array.prototype.forEach.call($("formatSeg").querySelectorAll("button[data-f]"), function(b){
     var f = b.getAttribute("data-f");
     if (f === "keep") return;
-    var probe = document.createElement("canvas");
-    probe.width = probe.height = 2;
-    var ok = false;
-    try { ok = probe.toDataURL(FORMAT_MIME[f]).indexOf("data:" + FORMAT_MIME[f]) === 0; }
-    catch (e) { ok = false; }
-    if (!ok){
+    if (!supportedFormats[f]){
       b.setAttribute("data-unsupported", "1");
       b.disabled = true;
       b.title = "這個瀏覽器不支援轉出 " + f.toUpperCase().replace("JPEG", "JPG");
@@ -2191,7 +2281,7 @@
     function q(s){ return '"' + String(s).replace(/"/g, '""') + '"'; }
     var lines = ["序號,組別,原檔名,新檔名,原始大小KB,下載大小KB"];
     state.files.forEach(function(item, i){
-      var outSize = (processingActive() && compReady(item)) ? item.comp.outSize : item.file.size;
+      var outSize = (itemProcessingActive(item) && compReady(item)) ? item.comp.outSize : item.file.size;
       lines.push([i + 1, p[i].group + 1, q(item.file.name), q(p[i].newName),
                   Math.round(item.file.size / 1024), Math.round(outSize / 1024)].join(","));
     });
@@ -2273,7 +2363,7 @@
     btn.textContent = processingActive() ? (state.comp.enabled ? "壓縮中… 0/" : "轉換中… 0/") + total : "下載中… 0/" + total;
     render();
     btn.disabled = true;
-    showOk((state.comp.enabled ? "正在壓縮並逐張下載 " : (state.outFormat !== "keep" ? "正在轉換格式並逐張下載 " : "正在逐張下載 ")) + total +
+    showOk((state.comp.enabled ? "正在壓縮並逐張下載 " : (processingActive() ? "正在轉換格式並逐張下載 " : "正在逐張下載 ")) + total +
            " 張改好名字的照片，不用解壓縮，照片會存到瀏覽器預設的下載資料夾。" +
            "如果瀏覽器跳出「允許下載多個檔案」的提示，請按「允許」，不然可能只下載到第一張。");
     ensureBlobs(items, function(doneCount){
@@ -2417,6 +2507,231 @@
     });
   });
 
+
+  /* ---------- autosave (this device, this browser only) ----------
+     Photos (as blobs), main names, suffixes, each photo's format
+     choice, style and compression settings are kept in IndexedDB on
+     this device, so closing or refreshing the page and reopening the
+     same address restores everything. Nothing is uploaded. A
+     different device/browser cannot see it, and clearing browser
+     site data deletes it too; the 清除已保存資料 button wipes it. */
+  var autosaveReady = false;   // no saving until the restore attempt ends
+  var userInteracted = false;  // user started before restore finished
+  var suppressSave = false;    // while clearing, do not re-save the reset
+  var saveTimer = null;
+  var saveChain = Promise.resolve();
+  var dbPromise = null;
+  var clearArmed = false, clearArmTimer = null;
+
+  function markUserInteracted(){ if (!autosaveReady) userInteracted = true; }
+  document.addEventListener("input", markUserInteracted, true);
+  document.addEventListener("change", markUserInteracted, true);
+
+  function setSaveStatus(text){
+    var el = $("saveStatus");
+    if (el) el.textContent = text;
+  }
+  function idbOpen(){
+    if (dbPromise) return dbPromise;
+    dbPromise = new Promise(function(resolve, reject){
+      if (!window.indexedDB){ reject(new Error("no-idb")); return; }
+      var req = indexedDB.open("photo-rename-autosave", 1);
+      req.onupgradeneeded = function(){
+        req.result.createObjectStore("state");
+      };
+      req.onsuccess = function(){ resolve(req.result); };
+      req.onerror = function(){ reject(req.error || new Error("idb")); };
+      req.onblocked = function(){ reject(new Error("idb-blocked")); };
+    });
+    return dbPromise;
+  }
+  function idbOp(mode, run){
+    return idbOpen().then(function(db){
+      return new Promise(function(resolve, reject){
+        var tx = db.transaction("state", mode);
+        var req = run(tx.objectStore("state"));
+        tx.oncomplete = function(){ resolve(req ? req.result : undefined); };
+        tx.onerror = function(){ reject(tx.error || new Error("idb-tx")); };
+        tx.onabort = function(){ reject(tx.error || new Error("idb-abort")); };
+      });
+    });
+  }
+  function idbGet(){ return idbOp("readonly", function(st){ return st.get("current"); }); }
+  function idbPut(value){ return idbOp("readwrite", function(st){ return st.put(value, "current"); }); }
+  function idbDelete(){ return idbOp("readwrite", function(st){ return st.delete("current"); }); }
+
+  function collectSnapshot(){
+    return {
+      version: 1,
+      savedAt: Date.now(),
+      settings: {
+        mode: state.mode,
+        names: $("namesInput").value,
+        autoPrefix: $("autoPrefix").value,
+        autoStart: $("autoStart").value,
+        autoDigits: $("autoDigits").value,
+        groupSize: $("groupSize").value,
+        sep: state.sep,
+        extMode: state.extMode,
+        outFormat: state.outFormat,
+        suffixes: state.suffixes.slice(),
+        comp: { enabled: state.comp.enabled, width: state.comp.width,
+                quality: state.comp.quality, target: state.comp.target },
+        theme: state.theme
+      },
+      files: state.files.map(function(item){
+        return { name: item.file.name, type: item.file.type || "",
+                 lastModified: item.file.lastModified || 0,
+                 format: effectiveFormat(item), blob: item.file };
+      })
+    };
+  }
+  function syncPressed(id, attr, value){
+    Array.prototype.forEach.call($(id).querySelectorAll("button"), function(b){
+      b.setAttribute("aria-pressed", b.getAttribute(attr) === String(value) ? "true" : "false");
+    });
+  }
+  function syncAllControls(){
+    syncPressed("sepSeg", "data-sep", state.sep);
+    syncPressed("extSeg", "data-ext", state.extMode);
+    syncPressed("formatSeg", "data-f", state.outFormat);
+    syncPressed("compToggle", "data-on", state.comp.enabled ? "1" : "0");
+    syncPressed("compWidthSeg", "data-w", state.comp.width);
+    syncPressed("compQualitySeg", "data-q", state.comp.quality);
+    syncPressed("compTargetSeg", "data-t", state.comp.target);
+    $("suffixBoxes").innerHTML = ""; // force rebuild with restored values
+  }
+  function applySnapshot(data){
+    var st = (data && data.settings) || {};
+    if (typeof st.names === "string") $("namesInput").value = st.names;
+    if (typeof st.autoPrefix === "string") $("autoPrefix").value = st.autoPrefix;
+    if (st.autoStart !== undefined) $("autoStart").value = st.autoStart;
+    if (st.autoDigits !== undefined) $("autoDigits").value = st.autoDigits;
+    if (st.groupSize !== undefined) $("groupSize").value = st.groupSize;
+    if ([".", "_", "-", ""].indexOf(st.sep) >= 0) state.sep = st.sep;
+    if (st.extMode === "lower" || st.extMode === "keep") state.extMode = st.extMode;
+    if (["keep", "jpeg", "png", "webp"].indexOf(st.outFormat) >= 0) state.outFormat = st.outFormat;
+    if (Array.isArray(st.suffixes)){
+      for (var i = 0; i < 52; i++){
+        state.suffixes[i] = typeof st.suffixes[i] === "string" ? st.suffixes[i] : excelLetter(i);
+      }
+    }
+    if (st.comp){
+      state.comp.enabled = !!st.comp.enabled;
+      if (isFinite(st.comp.width)) state.comp.width = st.comp.width;
+      if (isFinite(st.comp.quality)) state.comp.quality = st.comp.quality;
+      if (isFinite(st.comp.target)) state.comp.target = st.comp.target;
+    }
+    state.files.forEach(function(item){ URL.revokeObjectURL(item.url); });
+    state.files = (Array.isArray(data.files) ? data.files : []).filter(function(f){
+      return f && f.blob;
+    }).map(function(f){
+      var file;
+      try {
+        file = new File([f.blob], f.name || "photo.jpg",
+          { type: f.type || f.blob.type || "", lastModified: f.lastModified || Date.now() });
+      } catch (e) { file = f.blob; }
+      return { file: file, url: URL.createObjectURL(file), developed: true, comp: null,
+               format: ["jpeg", "png", "webp"].indexOf(f.format) >= 0 ? f.format : "keep" };
+    });
+    syncAllControls();
+    setMode(st.mode === "auto" ? "auto" : "manual");
+    if (st.theme && st.theme !== state.theme) applyTheme(st.theme, false);
+  }
+
+  function saveNow(){
+    if (!autosaveReady || suppressSave) return saveChain;
+    if (saveTimer){ clearTimeout(saveTimer); saveTimer = null; }
+    saveChain = saveChain.then(function(){
+      var snap = collectSnapshot();
+      return idbPut(snap).then(function(){
+        var d = new Date(snap.savedAt), pad = function(n){ return (n < 10 ? "0" : "") + n; };
+        setSaveStatus("已自動保存 " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" +
+          pad(d.getSeconds()) + " · " + snap.files.length +
+          " 張照片與全部設定都在這台裝置的瀏覽器裡，關掉頁面再開同一個網址會自己回來。");
+      });
+    }).catch(function(){
+      setSaveStatus("自動保存失敗：這台裝置的瀏覽器儲存空間可能不足，或瀏覽器封鎖了保存。" +
+        "照片目前還在這個頁面裡，請先下載，不要關掉頁面。");
+    });
+    return saveChain;
+  }
+  function scheduleSave(){
+    if (!autosaveReady || suppressSave) return;
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveNow, 700);
+  }
+  // Flush a pending save when the page is hidden or closed.
+  document.addEventListener("visibilitychange", function(){
+    if (document.visibilityState === "hidden" && saveTimer) saveNow();
+  });
+  window.addEventListener("pagehide", function(){ if (saveTimer) saveNow(); });
+
+  function restoreAutosave(){
+    idbGet().then(function(data){
+      var restored = 0;
+      if (data && !userInteracted && (data.settings || (data.files && data.files.length))){
+        applySnapshot(data);
+        restored = state.files.length;
+      }
+      autosaveReady = true;
+      suppressSave = true; render(); suppressSave = false;
+      if (data && !userInteracted){
+        setSaveStatus("已還原上次自動保存的資料：" + restored +
+          " 張照片與全部設定。之後的變更也會繼續自動保存在這台裝置的瀏覽器裡。");
+        if (restored){
+          showOk("已還原上次自動保存的 " + restored +
+            " 張照片與設定（主檔名、後綴、每張副檔名、風格、壓縮設定都在），可以直接繼續改名下載。");
+        }
+      } else if (!state.files.length){
+        setSaveStatus("尚未保存：加入照片或更改設定後，會自動保存在這台裝置的瀏覽器裡，關掉頁面再開同一個網址會自己回來。");
+      } else {
+        scheduleSave();
+      }
+    }).catch(function(){
+      autosaveReady = true;
+      setSaveStatus("這個瀏覽器無法使用自動保存（不支援或被封鎖）：關掉或重新整理頁面後，照片與設定會清空，請下載完再關。");
+      suppressSave = true; render(); suppressSave = false;
+    });
+  }
+
+  $("clearSavedBtn").addEventListener("click", function(){
+    var btn = this;
+    if (!clearArmed){
+      clearArmed = true;
+      btn.textContent = "確定清除？已保存資料、目前照片與設定都會清空";
+      clearArmTimer = setTimeout(function(){
+        clearArmed = false;
+        btn.textContent = "清除已保存資料";
+      }, 6000);
+      return;
+    }
+    clearArmed = false;
+    if (clearArmTimer) clearTimeout(clearArmTimer);
+    btn.textContent = "清除已保存資料";
+    suppressSave = true;
+    if (saveTimer){ clearTimeout(saveTimer); saveTimer = null; }
+    // Queue the delete after any in-flight save so nothing writes back.
+    saveChain = saveChain.then(function(){ return idbDelete(); }).catch(function(){});
+    try { localStorage.removeItem("photo-rename-theme"); } catch (e) {}
+    state.files.forEach(function(item){ URL.revokeObjectURL(item.url); });
+    state.files = [];
+    state.sep = "."; state.extMode = "lower"; state.outFormat = "keep";
+    state.comp = { enabled: false, width: 1600, quality: 80, target: 0 };
+    for (var i = 0; i < 52; i++) state.suffixes[i] = excelLetter(i);
+    $("namesInput").value = "";
+    $("autoPrefix").value = "IMG"; $("autoStart").value = "1"; $("autoDigits").value = "3";
+    $("groupSize").value = "5";
+    syncAllControls();
+    setMode("manual");
+    applyTheme("fresh", false);
+    hideOk();
+    render();
+    suppressSave = false;
+    setSaveStatus("已清除已保存資料，這台裝置的瀏覽器裡不再留有照片與設定。之後再加入照片，會重新開始自動保存。");
+    showOk("已清除已保存資料，目前照片與設定也已清空。");
+  });
+
   /* ---------- page styles ---------- */
   var THEMES = ["fresh","night","blueprint","warm","mono","film","sakura","stars","waves",
                 "auroraflies","aurora","fireflies","fireworks","bubbles","rain"];
@@ -2489,10 +2804,12 @@
   }
   $("themeSelect").addEventListener("change", function(){
     applyTheme(this.value, true);
+    scheduleSave();
   });
 
   applyTheme(state.theme, false);
   render();
+  restoreAutosave();
 })();
 </script>
 </body>
