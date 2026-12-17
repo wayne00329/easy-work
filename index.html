@@ -201,6 +201,11 @@
   .seg button[aria-pressed="true"]{background:var(--panel);color:var(--ink);box-shadow:var(--shadow)}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  /* suffix blanks: one box per photo in a group, count follows 每組幾張 */
+  .suffix-boxes{display:flex;flex-wrap:wrap;gap:8px}
+  .suffix-box{flex:1 1 52px;max-width:76px;display:flex;flex-direction:column;gap:4px}
+  .suffix-box > span{font-size:11.5px;font-weight:700;color:var(--muted);text-align:center;white-space:nowrap}
+  .suffix-box input{width:100%;text-align:center;padding:9px 4px;font-weight:700}
   .livefmt{
     margin-top:14px;background:var(--amber-soft);border-radius:10px;padding:10px 12px;
     font-size:14px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;
@@ -543,7 +548,7 @@
             <div class="field">
               <label for="groupSize">每組幾張</label>
               <input type="number" id="groupSize" value="5" min="1" max="52" step="1">
-              <p class="hint">預設 5 張，後綴就是 A～E。</p>
+              <p class="hint">預設 5 張；下面的後綴空格數量會跟著這個數字變。</p>
             </div>
             <div class="field">
               <label>主檔名與後綴之間</label>
@@ -556,18 +561,17 @@
             </div>
           </div>
 
-          <div class="grid2">
-            <div class="field">
-              <label for="suffixLetters">後綴（可自訂）</label>
-              <input type="text" id="suffixLetters" class="mono" value="ABCDE" placeholder="留白＝不顯示後綴" autocomplete="off" spellcheck="false" maxlength="200">
-              <p class="hint">預設 A、B、C、D、E，可改成 12345、甲乙丙丁戊，或自己打一組字，依序用在每組照片上；多字後綴可用空白或逗號隔開，例如「前 中 後」。後綴不夠用時，字母、數字、甲乙丙丁會自動往後接。留白就不顯示後綴，也不留分隔符號，例如 aaa.jpg；同組因此同名時會提醒撞名。</p>
-            </div>
-            <div class="field">
-              <label>副檔名</label>
-              <div class="seg" role="group" aria-label="副檔名格式" id="extSeg">
-                <button type="button" data-ext="lower" aria-pressed="true">小寫 .jpg</button>
-                <button type="button" data-ext="keep" aria-pressed="false">保持原樣</button>
-              </div>
+          <div class="field">
+            <label>後綴（一個空格填一個）</label>
+            <div class="suffix-boxes" id="suffixBoxes"></div>
+            <p class="hint">空格數量跟著「每組幾張」變：每組 5 張就有 5 格、3 張就 3 格、7 張就 7 格，依序對應每組的第 1、2、3…張照片。可以填 A、B、C，或 1、2、3、甲、乙、丙，也可以一格填多個字。某一格留白，那一張就不顯示後綴，也不留分隔符號，例如 aaa.jpg；同組因此同名時會提醒撞名。</p>
+          </div>
+
+          <div class="field">
+            <label>副檔名</label>
+            <div class="seg" role="group" aria-label="副檔名格式" id="extSeg">
+              <button type="button" data-ext="lower" aria-pressed="true">小寫 .jpg</button>
+              <button type="button" data-ext="keep" aria-pressed="false">保持原樣</button>
             </div>
           </div>
 
@@ -626,6 +630,7 @@
   var state = {
     files: [],            // {file, url, developed}
     mode: "manual",       // manual | auto
+    suffixes: [],         // one entry per position in a group; "" = no suffix
     sep: ".",
     extMode: "lower",
     busy: false,
@@ -654,50 +659,30 @@
   function cleanSuffixToken(s){
     return String(s).replace(/[\\/:*?"<>|]/g, "").replace(/^\.+|\.+$/g, "").trim();
   }
-  function suffixList(){
-    // Custom suffixes, in order: "ABCDE", "12345", "甲乙丙丁戊", or any
-    // set of characters the user types. Whitespace/commas separate
-    // multi-character suffixes ("前 中 後"). Blank means no suffix at
-    // all: it is omitted from the filename, separator included.
-    var raw = String($("suffixLetters").value).trim();
-    if (!raw) return [];
-    var tokens = /[\s,，、;；]/.test(raw)
-      ? raw.split(/[\s,，、;；]+/)
-      : Array.from(raw);
-    return tokens.map(cleanSuffixToken).filter(function(t){ return t !== ""; });
-  }
+  // Defaults A, B, C, ... for every position (up to the 52-photo group
+  // cap); the user edits one blank per position, and a blank left empty
+  // means that photo gets no suffix at all, separator included.
+  for (var si = 0; si < 52; si++) state.suffixes.push(excelLetter(si));
   function suffixAt(pos){
-    var list = suffixList();
-    if (!list.length) return "";
-    if (pos < list.length) return list[pos];
-    // Suffixes exhausted: sequences the user would expect keep going
-    // (ABCDE -> F, 12345 -> 6, 甲乙丙丁戊 -> 己, 一二三四五 -> 六).
-    var last = list[list.length - 1];
-    var extra = pos - list.length + 1;
-    if (/^\d+$/.test(last)){
-      var num = String(parseInt(last, 10) + extra);
-      while (num.length < last.length) num = "0" + num;
-      return num;
+    return cleanSuffixToken(state.suffixes[pos] || "");
+  }
+  function syncSuffixBoxes(){
+    // One blank per photo in a group: the blank count follows 每組幾張
+    // (5 photos -> 5 blanks, 3 -> 3, 7 -> 7). Values live in
+    // state.suffixes, so shrinking then growing the group restores what
+    // was typed. Rebuild only when the count changes, so typing in a
+    // blank never loses focus or cursor position.
+    var gs = groupSize();
+    var box = $("suffixBoxes");
+    if (box.children.length === gs) return;
+    var html = "";
+    for (var i = 0; i < gs; i++){
+      html += '<label class="suffix-box"><span>第 ' + (i + 1) + ' 張</span>' +
+        '<input type="text" class="mono suffix-input" data-pos="' + i + '" value="' +
+        esc(state.suffixes[i] || "") + '" placeholder="留白" autocomplete="off" ' +
+        'spellcheck="false" maxlength="20" aria-label="第 ' + (i + 1) + ' 張照片的後綴"></label>';
     }
-    if (Array.from(last).length === 1){
-      var code = last.charCodeAt(0);
-      var lower = code >= 97 && code <= 122;
-      var upper = code >= 65 && code <= 90;
-      if (upper || lower){
-        var s = excelLetter((lower ? code - 97 : code - 65) + extra);
-        return lower ? s.toLowerCase() : s;
-      }
-      var seq = "甲乙丙丁戊己庚辛壬癸".indexOf(last) >= 0 ? "甲乙丙丁戊己庚辛壬癸"
-              : "一二三四五六七八九十".indexOf(last) >= 0 ? "一二三四五六七八九十" : "";
-      if (seq){
-        var idx = seq.indexOf(last) + extra;
-        return idx < seq.length ? seq[idx]
-             : seq[idx % seq.length] + Math.floor(idx / seq.length);
-      }
-    }
-    // Any other custom words repeat as a set; if that makes files in a
-    // group collide, the duplicate-name warning says so.
-    return list[pos % list.length];
+    box.innerHTML = html;
   }
   function groupSize(){
     var n = parseInt($("groupSize").value, 10);
@@ -771,7 +756,7 @@
       seen[k] = true;
     });
     if (dup.length){
-      msgs.push("有重複的檔名：" + dup.join("、") + "。請檢查主檔名或後綴是否有重複；後綴留白時同組照片會同名，可以改成每組 1 張，或填上後綴。");
+      msgs.push("有重複的檔名：" + dup.join("、") + "。請檢查主檔名或後綴空格是否有重複；後綴空格留白時同組照片會同名，可以把留白的格子填上後綴，或改成每組 1 張。");
     }
     return msgs;
   }
@@ -786,12 +771,15 @@
       if (letter) parts.push("<b>" + esc(letter) + "</b>");
       return parts.length ? parts.join(esc(state.sep)) + ".jpg" : "（檔名空白）.jpg";
     }
-    $("fmtExample").innerHTML = suffixList().length
+    var gs = groupSize(), anySuffix = false;
+    for (var i = 0; i < gs; i++) if (suffixAt(i)) anySuffix = true;
+    $("fmtExample").innerHTML = (anySuffix && gs > 1)
       ? ex(0) + "、" + ex(1) + " …"
       : ex(0) + " …";
   }
 
   function render(){
+    syncSuffixBoxes();
     fmtExample();
     var p = plan();
     var total = state.files.length;
@@ -1042,8 +1030,24 @@
     $("autoBox").hidden = m !== "auto";
     render();
   }
-  ["namesInput","autoPrefix","autoStart","autoDigits","groupSize","suffixLetters"].forEach(function(id){
+  ["namesInput","autoPrefix","autoStart","autoDigits","groupSize"].forEach(function(id){
     $(id).addEventListener("input", render);
+  });
+  // Each suffix blank feeds its own position in the group; render()
+  // updates the preview and download names but does not rebuild the
+  // blanks while the count is unchanged, so typing keeps focus.
+  $("suffixBoxes").addEventListener("input", function(e){
+    var input = e.target.closest ? e.target.closest(".suffix-input") : null;
+    if (!input) return;
+    state.suffixes[parseInt(input.getAttribute("data-pos"), 10)] = input.value;
+    render();
+  });
+  $("suffixBoxes").addEventListener("change", function(e){
+    var input = e.target.closest ? e.target.closest(".suffix-input") : null;
+    if (!input) return;
+    input.value = cleanSuffixToken(input.value);
+    state.suffixes[parseInt(input.getAttribute("data-pos"), 10)] = input.value;
+    render();
   });
   $("exampleBtn").addEventListener("click", function(){
     var groups = state.files.length ? Math.ceil(state.files.length / groupSize()) : 3;
