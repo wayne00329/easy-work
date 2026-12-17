@@ -925,44 +925,7 @@
   .badge-toast .medal{font-size:46px;line-height:1.1;display:block}
   .badge-toast b{font-size:19px;display:block;margin:4px 0}
   .badge-toast span{color:var(--muted);font-size:13.5px}
-  /* opening animation: prints developing one by one */
-  .intro-anim{
-    position:fixed;inset:0;z-index:85;display:flex;align-items:center;justify-content:center;
-    background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(2px);
-    opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .45s;
-  }
-  .intro-anim.play{opacity:1;visibility:visible;transition:opacity .25s ease}
-  .intro-anim .prints{display:flex;gap:12px;padding:16px;max-width:100vw}
-  .print{
-    width:104px;flex:none;background:#ffffff;border-radius:6px;padding:8px 8px 10px;
-    box-shadow:0 16px 42px rgba(0,0,0,.30);opacity:0;
-  }
-  .print .ph{height:86px;border-radius:3px}
-  .print .cap{color:#3a3a3a;font-size:12px;font-weight:700;text-align:center;margin-top:8px}
-  .print:nth-child(1){--rot:-7deg}.print:nth-child(1) .ph{background:linear-gradient(160deg,#f6a5c2,#b02a4f)}
-  .print:nth-child(2){--rot:4deg}.print:nth-child(2) .ph{background:linear-gradient(160deg,#7dd3fc,#0369a1)}
-  .print:nth-child(3){--rot:-3deg}.print:nth-child(3) .ph{background:linear-gradient(160deg,#fcd34d,#c2410c)}
-  .print:nth-child(4){--rot:7deg}.print:nth-child(4) .ph{background:linear-gradient(160deg,#6ee7b7,#0f766e)}
-  .print:nth-child(5){--rot:-5deg}.print:nth-child(5) .ph{background:linear-gradient(160deg,#c4b5fd,#6d28d9)}
-  .intro-anim.play .print{animation:print-develop 1.15s ease-out both}
-  .intro-anim.play .print:nth-child(2){animation-delay:.14s}
-  .intro-anim.play .print:nth-child(3){animation-delay:.28s}
-  .intro-anim.play .print:nth-child(4){animation-delay:.42s}
-  .intro-anim.play .print:nth-child(5){animation-delay:.56s}
-  @keyframes print-develop{
-    0%{opacity:0;transform:translateY(26px) rotate(var(--rot,0deg)) scale(.92);filter:sepia(1) blur(7px) brightness(1.8) contrast(.5)}
-    45%{opacity:.75;filter:sepia(.8) blur(3px) brightness(1.35) contrast(.72)}
-    75%{opacity:1;filter:sepia(.3) blur(1px) brightness(1.08)}
-    100%{opacity:1;transform:translateY(0) rotate(var(--rot,0deg)) scale(1);filter:none}
-  }
-  @media (max-width:620px){
-    .print{width:62px;padding:5px 5px 7px}
-    .print .ph{height:54px}
-    .print .cap{font-size:10px;margin-top:5px}
-    .intro-anim .prints{gap:7px}
-  }
   @media (prefers-reduced-motion:reduce){
-    .intro-anim{display:none !important}
     .badge-toast,.ach-progress i{transition:none}
   }
   @media (prefers-reduced-motion:reduce){
@@ -975,6 +938,66 @@
     .fx-petals,.meteor,#fxCanvas{display:none !important}
     .fx-aurora .band,.fx-aurora .rays,.fx-sea .ray,
     html[data-theme="bubbles"] .thumb{animation:none !important}
+  }
+
+  /* ---------- drag between groups / paste names / message board ---------- */
+  .usage-pill{
+    display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:900;
+    border:1px solid var(--line);background:var(--amber-soft);color:var(--amber);
+    border-radius:999px;padding:7px 11px;box-shadow:var(--shadow);white-space:nowrap;
+  }
+  .paste-status{color:var(--muted);font-size:12.5px;font-weight:700;line-height:1.5;align-self:center}
+  .drag-hint{
+    margin:0;padding:9px 16px;border-bottom:1px dashed var(--line);
+    color:var(--muted);font-size:12.5px;line-height:1.6;background:var(--panel2);
+  }
+  .drag-hint[hidden]{display:none}
+  .drag-hint b{color:var(--ink)}
+  .drag-handle{
+    flex:none;width:30px;height:44px;display:inline-flex;align-items:center;justify-content:center;
+    color:var(--muted);font-size:18px;line-height:1;cursor:grab;border-radius:8px;
+    touch-action:none;-webkit-user-select:none;user-select:none;
+  }
+  .drag-handle:hover{background:var(--panel2);color:var(--accent)}
+  .drag-handle:active{cursor:grabbing}
+  .row{cursor:grab}
+  .row.drop-after{box-shadow:inset 0 -3px 0 var(--accent)}
+  .row.drop-before{box-shadow:inset 0 3px 0 var(--accent)}
+  .row.group-drop-target{background:var(--accent-soft)}
+  .group-sep{padding:6px 8px;border-radius:8px}
+  .group-sep .drop-hint{display:none;color:var(--accent);letter-spacing:0}
+  body.dragging-photo{cursor:grabbing}
+  body.dragging-photo .group-sep{outline:1.5px dashed var(--accent);outline-offset:-1px}
+  body.dragging-photo .group-sep .drop-hint{display:inline}
+  .group-sep.drop-target{background:var(--accent-soft);color:var(--accent);outline:2px solid var(--accent)}
+  .drag-ghost{
+    position:fixed;z-index:96;pointer-events:none;max-width:min(320px,80vw);
+    background:var(--panel-solid);color:var(--ink);border:2px solid var(--accent);
+    border-radius:12px;box-shadow:0 18px 44px rgba(0,0,0,.32);padding:10px 14px;
+    font-size:14px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    transform:translate(-50%,-130%) rotate(-1.5deg);
+  }
+  .community-card{margin-top:16px}
+  .usage-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px}
+  .usage-stat{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 6px;text-align:center}
+  .usage-stat b{display:block;font-size:24px;line-height:1.2;color:var(--accent)}
+  .usage-stat span{font-size:12px;color:var(--muted);font-weight:700;line-height:1.45;display:block;margin-top:2px}
+  .comment-form{display:grid;grid-template-columns:220px 1fr;gap:12px;align-items:start}
+  .comment-form .field{margin-top:10px}
+  .comment-status{color:var(--muted);font-size:12.5px;line-height:1.6;margin:10px 0 0;font-weight:700}
+  .comment-list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+  .comment-item{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel2)}
+  .comment-meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:12.5px;color:var(--muted);font-weight:700}
+  .comment-cat{background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:2px 9px;font-weight:900}
+  .comment-name{color:var(--ink);font-weight:900;font-size:13.5px}
+  .comment-text{margin:7px 0 0;line-height:1.65;font-size:14.5px;white-space:pre-wrap;word-break:break-word}
+  .comment-ops{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+  .comment-empty{color:var(--muted);font-size:13.5px;line-height:1.65;border:1.5px dashed var(--line);border-radius:12px;padding:16px;text-align:center;margin-top:14px}
+  @media (max-width:640px){
+    .comment-form{grid-template-columns:1fr}
+    .usage-stat b{font-size:20px}
+    .drag-handle{width:26px}
+    .sel-wrap{width:26px}
   }
 </style>
 </head>
@@ -1004,6 +1027,7 @@
       <h1>每 5 張換一個主檔名，後綴依序 A、B、C、D、E</h1>
       <div class="top-tools">
       <span class="offline-pill" id="offlinePill" role="status"><i aria-hidden="true"></i><span id="offlinePillText">線上</span></span>
+      <span class="usage-pill" id="usagePill" role="status" title="靜態工具沒有後台伺服器，這是這台裝置今天開啟工具的次數，不是所有使用者的即時人數">今天這台裝置開啟 1 次</span>
       <button class="btn small" type="button" id="langBtn" title="Switch to English / 切換中文">EN</button>
       <div class="theme-picker">
         <label for="themeSelect">風格</label>
@@ -1029,7 +1053,7 @@
       <button class="btn small" type="button" id="tourBtn" title="再看一次 30 秒新手教學">新手教學</button>
       </div>
     </div>
-    <p>選好照片、填上每一組的主檔名，工具會照順序幫你改名；改好後可以直接一張一張下載照片（不用解壓縮），也可以打包成 ZIP 下載；副檔名可以保持原格式、全部轉成 JPG、PNG 或 WEBP，也可以每張照片自己選（例如第 1、2、3 張 JPG、第 4、5 張 PNG，一次改完、一次下載完）；照片與設定會自動保存在這台裝置的瀏覽器裡，關掉頁面再開還在；照片太大時，下載前還可以一鍵壓縮，自己選要壓到多大。照片只在你的裝置上處理，不會上傳到任何地方。一次加很多張也沒關係，縮圖會先顯示小圖、慢慢載入，不會卡住；點縮圖可以放大看，確認沒選錯張再下載；對照表可以直接下載 Excel 方便對帳；手機還可以把這個工具加到主畫面，點圖示就打開；加到主畫面後離線也能開工具改名下載。右上角可以切換英文版、釘選常用風格，每張照片還可以打勾只下載選中的幾張。下載列會先顯示預估時間（例如 100 張直接下載約 36 秒、ZIP 約幾秒），有一張沒下到會自動重試，不用整批重下；下載完會跳出完成清單，顯示下了幾張、總共多大、有沒有哪張失敗；改了 50 張還沒下載時，會提醒你先下載備份再關掉頁面。</p>
+    <p>選好照片、填上每一組的主檔名，工具會照順序幫你改名；改好後可以直接一張一張下載照片（不用解壓縮），也可以打包成 ZIP 下載；副檔名可以保持原格式、全部轉成 JPG、PNG 或 WEBP，也可以每張照片自己選（例如第 1、2、3 張 JPG、第 4、5 張 PNG，一次改完、一次下載完）；照片與設定會自動保存在這台裝置的瀏覽器裡，關掉頁面再開還在；照片太大時，下載前還可以一鍵壓縮，自己選要壓到多大。照片只在你的裝置上處理，不會上傳到任何地方。一次加很多張也沒關係，縮圖會先顯示小圖、慢慢載入，不會卡住；點縮圖可以放大看，確認沒選錯張再下載；對照表可以直接下載 Excel 方便對帳；手機還可以把這個工具加到主畫面，點圖示就打開；加到主畫面後離線也能開工具改名下載。右上角可以切換英文版、釘選常用風格，每張照片還可以打勾只下載選中的幾張。下載列會先顯示預估時間（例如 100 張直接下載約 36 秒、ZIP 約幾秒），有一張沒下到會自動重試，不用整批重下；下載完會跳出完成清單，顯示下了幾張、總共多大、有沒有哪張失敗；改了 50 張還沒下載時，會提醒你先下載備份再關掉頁面。照片可以用拖的換組，主檔名可以一次貼上很多個自動分組；頁面下方有留言板與這台裝置的開啟次數。</p>
     <div class="pattern mono" aria-hidden="true">
       <span class="chip">aaa.<b>A</b>.jpg</span><span class="chip">aaa.<b>B</b>.jpg</span><span class="chip">aaa.<b>C</b>.jpg</span><span class="chip">aaa.<b>D</b>.jpg</span><span class="chip">aaa.<b>E</b>.jpg</span>
       <span class="dots">→</span>
@@ -1074,10 +1098,12 @@
             <div class="field">
               <label for="namesInput">主檔名清單（一行一個）</label>
               <textarea id="namesInput" rows="6" class="mono" placeholder="aaa&#10;bbb&#10;ccc" autocomplete="off" spellcheck="false"></textarea>
-              <p class="hint" id="namesHint">第 1 行給第 1 組、第 2 行給第 2 組，依此類推。某一行留白（或沒填到那一組），該組就不加主檔名，檔名只會有 A、B、C…，例如 A.jpg、B.jpg。</p>
+              <p class="hint" id="namesHint">第 1 行給第 1 組、第 2 行給第 2 組，依此類推。也可以一次複製貼上很多個：換行、逗號、Tab 或空白分隔都可以，例如一次貼 10 個主檔名，就會自動分到第 1～10 組。某一行留白（或沒填到那一組），該組就不加主檔名，檔名只會有 A、B、C…，例如 A.jpg、B.jpg。</p>
             </div>
             <div class="btnrow" style="margin-top:10px">
+              <button class="btn small primary" type="button" id="pasteNamesBtn">從剪貼簿一次貼上主檔名</button>
               <button class="btn small" type="button" id="exampleBtn">填入範例 aaa / bbb / ccc</button>
+              <span class="paste-status" id="pasteStatus" role="status"></span>
             </div>
           </div>
 
@@ -1283,6 +1309,7 @@
         <button class="btn small" type="button" id="selNoneBtn">清除勾選</button>
         <span class="sel-hint">打勾選幾張，下載就只下那幾張；一張都沒勾時下載全部。</span>
       </div>
+      <p class="drag-hint" id="dragHint" hidden><b>拖曳換組：</b>按住每張照片左邊的 ⠿ 拖（電腦也可以直接拖整列），拖到另一組的組別標題或照片上放開，主檔名就跟著換成那一組的；被擠到的照片會依序往後排。</p>
       <div class="alert err" id="alertBox" role="alert"></div>
       <div class="alert ok" id="okBox" role="status"></div>
       <div class="alert warn backup-box" id="backupBox" role="alert">
@@ -1310,6 +1337,45 @@
       </div>
     </section>
   </div>
+
+  <section class="card community-card" id="communityCard" aria-label="留言板與使用人數">
+    <div class="card-body">
+      <h2>留言板 · 使用人數</h2>
+      <p class="sub">哪裡好用、哪裡要改，都可以在這裡留言。先說清楚：這是靜態工具、沒有後台伺服器，所以留言與開啟次數只存在這台裝置的瀏覽器裡，其他人看不到，也不會自動傳給作者；想讓作者收到，留言後按「複製留言」貼到 LINE 或 Email 就好。若要所有人共用留言與真實的今日使用人數，需要另外接後台或表單服務。</p>
+      <div class="usage-stats" aria-label="這台裝置的使用次數">
+        <div class="usage-stat"><b id="usageToday">1</b><span>今天這台裝置開啟（次）</span></div>
+        <div class="usage-stat"><b id="usageTotal">1</b><span>累計開啟（次）</span></div>
+        <div class="usage-stat"><b id="commentCount">0</b><span>這台裝置留言（則）</span></div>
+      </div>
+      <div class="comment-form">
+        <div>
+          <div class="field">
+            <label for="commentName">你的名字（可留白）</label>
+            <input type="text" id="commentName" maxlength="24" placeholder="例如：小明" autocomplete="off">
+          </div>
+          <div class="field">
+            <label>留言種類</label>
+            <div class="seg" role="group" aria-label="留言種類" id="commentCatSeg">
+              <button type="button" data-cat="好用" aria-pressed="true">好用</button>
+              <button type="button" data-cat="要改" aria-pressed="false">要改</button>
+              <button type="button" data-cat="其他" aria-pressed="false">其他</button>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="commentText">留言內容</label>
+          <textarea id="commentText" rows="4" maxlength="500" placeholder="例如：拖曳換組很好用；希望下載按鈕再大一點"></textarea>
+        </div>
+      </div>
+      <div class="btnrow" style="margin-top:12px">
+        <button class="btn primary" type="button" id="commentSubmitBtn">送出留言</button>
+        <button class="btn" type="button" id="commentCopyAllBtn">複製全部留言</button>
+      </div>
+      <p class="comment-status" id="commentStatus" role="status"></p>
+      <div class="comment-empty" id="commentEmpty">還沒有留言。第一則就由你來寫：哪裡好用、哪裡要改都可以。</div>
+      <ul class="comment-list" id="commentList"></ul>
+    </div>
+  </section>
 </div>
 
 <div class="download-scrim" id="downloadScrim" aria-hidden="true"></div>
@@ -1353,15 +1419,6 @@
   </div>
 </div>
 
-<div class="intro-anim" id="introAnim" aria-hidden="true">
-  <div class="prints">
-    <div class="print"><div class="ph"></div><div class="cap mono">aaa.A.jpg</div></div>
-    <div class="print"><div class="ph"></div><div class="cap mono">aaa.B.jpg</div></div>
-    <div class="print"><div class="ph"></div><div class="cap mono">aaa.C.jpg</div></div>
-    <div class="print"><div class="ph"></div><div class="cap mono">aaa.D.jpg</div></div>
-    <div class="print"><div class="ph"></div><div class="cap mono">aaa.E.jpg</div></div>
-  </div>
-</div>
 <div class="badge-toast" id="badgeToast" role="status" aria-live="polite">
   <span class="medal" id="badgeToastMedal" aria-hidden="true">🥉</span>
   <b id="badgeToastTitle">解鎖成就徽章！</b>
@@ -2374,6 +2431,7 @@
     var groups = total ? Math.ceil(total / gs) : 0;
 
     $("listCount").textContent = total ? ("共 " + total + " 張 · " + groups + " 組") : "";
+    $("dragHint").hidden = total < 2;
     $("emptyBox").style.display = total ? "none" : "block";
     $("listFoot").hidden = !total;
     $("clearBtn").disabled = !total;
@@ -2395,9 +2453,10 @@
       if (r.group !== lastGroup){
         lastGroup = r.group;
         var inGroup = Math.min(gs, total - r.group * gs);
-        rowParts.push('<li class="group-sep" aria-hidden="true">第 ' + (r.group + 1) + ' 組 · ' + inGroup + ' 張' +
+        rowParts.push('<li class="group-sep" data-group="' + r.group + '">第 ' + (r.group + 1) + ' 組 · ' + inGroup + ' 張' +
                 (r.main ? ' · <span class="gname mono">' + esc(r.main) + '</span>'
-                        : ' · <span class="gname">（無主檔名）</span>') + '</li>');
+                        : ' · <span class="gname">（無主檔名）</span>') +
+                ' <span class="drop-hint">拖到這裡換到這一組</span></li>');
       }
       var extLabel = (extOf(item.file.name) || "IMG").replace(".", "");
       var newHtml = (r.main || r.letter)
@@ -2433,7 +2492,8 @@
       // Small lazy thumbnail (never the full-size photo), click to enlarge.
       var thumbSrc = item.thumbUrl || (item.thumbDirect ? item.url : "");
       var needThumb = !thumbSrc && !item.thumbFailed;
-      rowParts.push('<li class="row' + (isDup ? ' dup' : '') + (item.selected ? ' selected' : '') + '" draggable="true" data-i="' + i + '">' +
+      rowParts.push('<li class="row' + (isDup ? ' dup' : '') + (item.selected ? ' selected' : '') + '" draggable="true" data-i="' + i + '" data-group="' + r.group + '">' +
+        '<span class="drag-handle" data-i="' + i + '" title="按住拖曳換組" aria-hidden="true">⠿</span>' +
         '<label class="sel-wrap" title="打勾只下載選中的照片"><input type="checkbox" class="sel-check" data-i="' + i + '"' +
           (item.selected ? ' checked' : '') + (state.busy ? ' disabled' : '') +
           ' aria-label="選取第 ' + (i + 1) + ' 張照片（' + esc(r.newName) + '），只下載選中的"></label>' +
@@ -2712,43 +2772,164 @@
     render(); // preview name/ext updates at once; only this photo re-encodes
   });
 
-  var dragIdx = null;
+  /* Drag a photo to another group: drop it on a group heading or on
+     any photo in that group and its main name follows the new group
+     (group = position / group size, so photos pushed past the group
+     boundary shift into the next group in order). Desktop can drag
+     the whole row (HTML5 drag); touch uses the handle with pointer
+     events, since HTML5 drag does not fire on phones. */
+  var dragIdx = null, dropInsertAt = null;
+  function clearDropMarks(){
+    Array.prototype.forEach.call(
+      document.querySelectorAll(".row,.group-sep"), function(r){
+        r.classList.remove("dragging","drop-before","drop-after",
+                           "drop-target","group-drop-target");
+      });
+  }
+  function endPhotoDrag(){
+    dragIdx = null; dropInsertAt = null;
+    document.body.classList.remove("dragging-photo");
+    clearDropMarks();
+  }
+  function markDropTarget(insertAt, targetGroup){
+    dropInsertAt = insertAt;
+    var gs = groupSize();
+    if (targetGroup === undefined || targetGroup === null){
+      var dest = (dragIdx !== null && insertAt > dragIdx) ? insertAt - 1 : insertAt;
+      targetGroup = Math.min(Math.floor(dest / gs),
+        Math.max(0, Math.ceil(state.files.length / gs) - 1));
+    }
+    Array.prototype.forEach.call(
+      document.querySelectorAll(".row,.group-sep"), function(el){
+        var g = parseInt(el.getAttribute("data-group"), 10);
+        el.classList.toggle("group-drop-target",
+          el.classList.contains("row") && g === targetGroup);
+        el.classList.toggle("drop-target",
+          el.classList.contains("group-sep") && g === targetGroup);
+        if (el.classList.contains("row")){
+          var i = parseInt(el.getAttribute("data-i"), 10);
+          el.classList.toggle("drop-before", i === insertAt);
+          el.classList.toggle("drop-after",
+            insertAt === state.files.length && i === state.files.length - 1);
+        }
+      });
+  }
+  function movePhotoTo(from, insertAt){
+    if (from === null || insertAt === null) return false;
+    if (insertAt === from || insertAt === from + 1) return false;
+    var oldGroup = Math.floor(from / groupSize());
+    var moved = state.files.splice(from, 1)[0];
+    var dest = insertAt > from ? insertAt - 1 : insertAt;
+    state.files.splice(dest, 0, moved);
+    markUserInteracted();
+    var r = plan()[dest];
+    render();
+    showOk("已把照片從第 " + (oldGroup + 1) + " 組移到第 " + (r.group + 1) +
+      " 組，主檔名跟著換成" + (r.main ? "「" + r.main + "」" : "（無主檔名）") +
+      "，新檔名是 " + r.newName + "。");
+    return true;
+  }
+  // Returns {insertAt, group}. insertAt is a position in the list
+  // before removal. Dropping on a later group's heading (or the top
+  // of its first photo) must land inside that group, not as the last
+  // photo of the previous group, so the insert point moves one past
+  // the boundary when dragging forward.
+  function dropInsertAtFromEvent(e){
+    var gs = groupSize();
+    var sep = e.target.closest ? e.target.closest(".group-sep") : null;
+    if (sep){
+      var g = parseInt(sep.getAttribute("data-group"), 10);
+      var start = g * gs;
+      return { insertAt: start + (dragIdx !== null && dragIdx < start ? 1 : 0),
+               group: g };
+    }
+    var row = e.target.closest ? e.target.closest(".row") : null;
+    if (!row) return null;
+    var i = parseInt(row.getAttribute("data-i"), 10);
+    var rect = row.getBoundingClientRect();
+    var base = (e.clientY - rect.top) > rect.height / 2 ? i + 1 : i;
+    var group = Math.floor(i / gs);
+    if (dragIdx !== null && dragIdx < base && base === group * gs) base += 1;
+    return { insertAt: base, group: group };
+  }
   $("rows").addEventListener("dragstart", function(e){
     if (e.target.closest && e.target.closest("select,button,input")){ e.preventDefault(); return; }
     var row = e.target.closest ? e.target.closest(".row") : null;
     if (!row) return;
     dragIdx = parseInt(row.getAttribute("data-i"), 10);
     row.classList.add("dragging");
-    if (e.dataTransfer) e.dataTransfer.effectAllowed = "move";
+    document.body.classList.add("dragging-photo");
+    if (e.dataTransfer){
+      e.dataTransfer.effectAllowed = "move";
+      try { e.dataTransfer.setData("text/plain", String(dragIdx)); } catch (err) {}
+    }
   });
-  $("rows").addEventListener("dragend", function(){
-    dragIdx = null;
-    Array.prototype.forEach.call(document.querySelectorAll(".row"), function(r){
-      r.classList.remove("dragging","drop-before");
-    });
-  });
+  $("rows").addEventListener("dragend", endPhotoDrag);
   $("rows").addEventListener("dragover", function(e){
     if (dragIdx === null) return;
-    var row = e.target.closest ? e.target.closest(".row") : null;
-    Array.prototype.forEach.call(document.querySelectorAll(".row"), function(r){
-      r.classList.toggle("drop-before", r === row);
-    });
+    var target = dropInsertAtFromEvent(e);
+    if (!target) return;
+    e.preventDefault();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+    markDropTarget(target.insertAt, target.group);
   });
   $("rows").addEventListener("drop", function(e){
     if (dragIdx === null) return;
-    var row = e.target.closest ? e.target.closest(".row") : null;
-    if (!row) return;
-    var to = parseInt(row.getAttribute("data-i"), 10);
-    if (to !== dragIdx){
-      var moved = state.files.splice(dragIdx, 1)[0];
-      // Insert before the target row (the drop-before line): removing the
-      // dragged item first shifts rows below it up by one, so adjust.
-      var dest = to > dragIdx ? to - 1 : to;
-      state.files.splice(dest, 0, moved);
-    }
-    dragIdx = null;
-    render();
+    e.preventDefault();
+    var target = dropInsertAtFromEvent(e);
+    var insertAt = target ? target.insertAt : dropInsertAt;
+    var from = dragIdx;
+    endPhotoDrag();
+    movePhotoTo(from, insertAt);
   });
+  var pointerDrag = null;
+  function moveGhost(e){
+    if (!pointerDrag || !pointerDrag.ghost) return;
+    pointerDrag.ghost.style.left = e.clientX + "px";
+    pointerDrag.ghost.style.top = e.clientY + "px";
+  }
+  $("rows").addEventListener("pointerdown", function(e){
+    var handle = e.target.closest ? e.target.closest(".drag-handle") : null;
+    if (!handle || state.busy) return;
+    var from = parseInt(handle.getAttribute("data-i"), 10);
+    if (!state.files[from]) return;
+    e.preventDefault();
+    dragIdx = from;
+    pointerDrag = { id: e.pointerId, from: from, ghost: null, moved: false };
+    var row = handle.closest(".row");
+    if (row) row.classList.add("dragging");
+    document.body.classList.add("dragging-photo");
+    var ghost = document.createElement("div");
+    ghost.className = "drag-ghost";
+    ghost.textContent = plan()[from].newName;
+    document.body.appendChild(ghost);
+    pointerDrag.ghost = ghost;
+    moveGhost(e);
+    try { handle.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  $("rows").addEventListener("pointermove", function(e){
+    if (!pointerDrag || e.pointerId !== pointerDrag.id) return;
+    e.preventDefault();
+    pointerDrag.moved = true;
+    moveGhost(e);
+    var under = document.elementFromPoint(e.clientX, e.clientY);
+    if (under && under.closest){
+      var target = dropInsertAtFromEvent({ target: under, clientY: e.clientY });
+      if (target) markDropTarget(target.insertAt, target.group);
+    }
+    if (e.clientY < 90) window.scrollBy(0, -14);
+    else if (e.clientY > window.innerHeight - 110) window.scrollBy(0, 14);
+  });
+  function finishPointerDrag(e, commit){
+    if (!pointerDrag || e.pointerId !== pointerDrag.id) return;
+    var from = pointerDrag.from, insertAt = dropInsertAt;
+    if (pointerDrag.ghost) pointerDrag.ghost.remove();
+    pointerDrag = null;
+    endPhotoDrag();
+    if (commit) movePhotoTo(from, insertAt);
+  }
+  $("rows").addEventListener("pointerup", function(e){ finishPointerDrag(e, true); });
+  $("rows").addEventListener("pointercancel", function(e){ finishPointerDrag(e, false); });
 
   $("sortNameBtn").addEventListener("click", function(){
     state.files.sort(function(a, b){
@@ -2861,6 +3042,81 @@
     $("namesInput").value = names.join("\n");
     render();
     $("namesInput").focus();
+  });
+
+
+  /* Paste many main names at once: newline / comma / tab / semicolon /
+     、/ | / space separated text (e.g. copied from Excel or LINE)
+     becomes one name per line, so name 1 goes to group 1, name 2 to
+     group 2, ... Pasting 10 names fills 10 groups in one go. */
+  function parsePastedNames(text){
+    var raw = String(text || "").replace(/\u00a0/g, " ");
+    if (!raw.trim()) return [];
+    function tidy(token){
+      return cleanName(String(token)
+        .replace(/^\s*(?:[-*•·]\s+|\d+\s*[.、)]\s+)/, ""));
+    }
+    if (/[\t,，;；、|]/.test(raw)){
+      return raw.split(/[\r\n\t,，;；、|]+/).map(tidy)
+        .filter(function(n){ return n !== ""; });
+    }
+    var lines = raw.split(/\r?\n/);
+    if (lines.length === 1){
+      return lines[0].trim().split(/\s+/).map(tidy)
+        .filter(function(n){ return n !== ""; });
+    }
+    var names = lines.map(tidy);
+    while (names.length && names[names.length - 1] === "") names.pop();
+    while (names.length && names[0] === "") names.shift();
+    return names;
+  }
+  function pasteStatus(msg){ $("pasteStatus").textContent = msg; }
+  function applyPastedNames(names, startGroup){
+    if (!names.length){
+      pasteStatus("剪貼簿裡沒有可用的主檔名，先複製幾個主檔名再貼上。");
+      return false;
+    }
+    if (state.mode !== "manual") setMode("manual");
+    $("namesInput").value = names.join("\n");
+    markUserInteracted();
+    render();
+    var endGroup = (startGroup || 1) + names.length - 1;
+    pasteStatus("已一次貼上 " + names.length + " 個主檔名，自動分到第 " +
+      (startGroup || 1) + "～" + endGroup + " 組。");
+    showOk("已一次貼上 " + names.length + " 個主檔名，自動分到第 " +
+      (startGroup || 1) + "～" + endGroup + " 組，預覽已更新。");
+    return true;
+  }
+  $("pasteNamesBtn").addEventListener("click", function(){
+    function fallback(){
+      $("namesInput").focus();
+      pasteStatus("瀏覽器不允許直接讀剪貼簿：請在主檔名清單裡按 Ctrl+V（手機長按貼上），一樣會自動分組。");
+    }
+    if (navigator.clipboard && navigator.clipboard.readText){
+      navigator.clipboard.readText().then(function(text){
+        if (!applyPastedNames(parsePastedNames(text), 1)) fallback();
+      }, fallback);
+    } else fallback();
+  });
+  $("namesInput").addEventListener("paste", function(e){
+    var text = e.clipboardData ? e.clipboardData.getData("text") : "";
+    var names = parsePastedNames(text);
+    if (names.length < 2) return;
+    e.preventDefault();
+    var ta = $("namesInput");
+    var start = ta.selectionStart || 0, end = ta.selectionEnd || 0;
+    var before = ta.value.slice(0, start), after = ta.value.slice(end);
+    var startGroup = before.split(/\r?\n/).length;
+    var insert = names.join("\n");
+    if (before && !/\n$/.test(before)){ insert = "\n" + insert; startGroup++; }
+    if (after && !/^\n/.test(after)) insert += "\n";
+    ta.value = before + insert + after;
+    markUserInteracted();
+    render();
+    pasteStatus("已一次貼上 " + names.length + " 個主檔名，自動分到第 " +
+      startGroup + "～" + (startGroup + names.length - 1) + " 組。");
+    showOk("已一次貼上 " + names.length + " 個主檔名，自動分到第 " +
+      startGroup + "～" + (startGroup + names.length - 1) + " 組，預覽已更新。");
   });
 
   /* ---------- outputs ---------- */
@@ -3687,7 +3943,10 @@
       localStorage.removeItem("photo-rename-fav-themes");
       localStorage.removeItem("photo-rename-btn-color");
       localStorage.removeItem("photo-rename-total");
+      localStorage.removeItem("photo-rename-comments-v1");
+      localStorage.removeItem("photo-rename-usage-v1");
     } catch (e) {}
+    if (typeof resetCommunity === "function") resetCommunity();
     state.lang = "zh"; state.favThemes = []; state.btnColor = "";
     renamedTotal = 0; updateAchievements();
     state.files.forEach(function(item){ revokeItemUrls(item); });
@@ -4862,15 +5121,156 @@
     }
   })();
 
-  /* ---------- opening animation: prints developing ---------- */
-  (function openingAnimation(){
-    if (fxReduced) return;
-    var anim = $("introAnim");
-    if (!anim) return;
-    requestAnimationFrame(function(){ anim.classList.add("play"); });
-    var hide = function(){ anim.classList.remove("play"); };
-    anim.addEventListener("click", hide);
-    setTimeout(hide, 2050);
+
+  /* ---------- message board + usage count (this device only) ----------
+     This is a static page with no server, so comments and the open
+     count live in this browser only: other visitors cannot see them
+     and nothing is sent to the author. The copy buttons let a
+     comment be pasted into LINE / email so the author can receive
+     it. A shared board / real daily visitor count would need a
+     backend or form service. */
+  var COMMENT_KEY = "photo-rename-comments-v1";
+  var USAGE_KEY = "photo-rename-usage-v1";
+  var comments = [], usageData = { days: {}, total: 0 }, commentCat = "好用";
+  function loadJson(key, fallback){
+    try {
+      var v = JSON.parse(localStorage.getItem(key) || "null");
+      return v === null ? fallback : v;
+    } catch (e) { return fallback; }
+  }
+  function saveJson(key, value){
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+  }
+  function todayKey(){
+    var d = new Date(), pad = function(n){ return (n < 10 ? "0" : "") + n; };
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  }
+  function recordUsageOnce(){
+    var saved = loadJson(USAGE_KEY, null);
+    if (saved && saved.days && typeof saved.total === "number") usageData = saved;
+    var today = todayKey();
+    usageData.days[today] = (usageData.days[today] || 0) + 1;
+    usageData.total += 1;
+    var keys = Object.keys(usageData.days).sort();
+    while (keys.length > 60) delete usageData.days[keys.shift()];
+    saveJson(USAGE_KEY, usageData);
+  }
+  function renderUsage(){
+    var todayCount = usageData.days[todayKey()] || 0;
+    $("usageToday").textContent = todayCount;
+    $("usageTotal").textContent = usageData.total;
+    $("commentCount").textContent = comments.length;
+    $("usagePill").textContent = "今天這台裝置開啟 " + todayCount + " 次";
+  }
+  function commentTime(ts){
+    var d = new Date(ts), pad = function(n){ return (n < 10 ? "0" : "") + n; };
+    return (d.getMonth() + 1) + "/" + d.getDate() + " " +
+      pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
+  function renderComments(){
+    $("commentEmpty").style.display = comments.length ? "none" : "block";
+    $("commentList").innerHTML = comments.map(function(c, i){
+      return '<li class="comment-item">' +
+        '<div class="comment-meta"><span class="comment-cat">' + esc(c.cat) + '</span>' +
+        '<span class="comment-name">' + esc(c.name || "匿名") + '</span>' +
+        '<span>' + esc(commentTime(c.at)) + '</span></div>' +
+        '<p class="comment-text">' + esc(c.text) + '</p>' +
+        '<div class="comment-ops">' +
+        '<button class="btn small" type="button" data-comment-copy="' + i + '">複製這則留言</button>' +
+        '<button class="btn small danger" type="button" data-comment-del="' + i + '">刪除</button>' +
+        '</div></li>';
+    }).join("");
+    renderUsage();
+  }
+  function renderCommunity(){ renderComments(); }
+  function copyPlainText(text, done, failed){
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); }
+      catch (e) { failed(); }
+      ta.remove();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else fallback();
+  }
+  function commentAsText(c){
+    return "【" + c.cat + "】" + (c.name || "匿名") + "（" +
+      commentTime(c.at) + "）：" + c.text;
+  }
+  $("commentCatSeg").addEventListener("click", function(e){
+    var btn = e.target.closest ? e.target.closest("button[data-cat]") : null;
+    if (!btn) return;
+    commentCat = btn.getAttribute("data-cat");
+    Array.prototype.forEach.call($("commentCatSeg").querySelectorAll("button"),
+      function(b){ b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+  });
+  $("commentSubmitBtn").addEventListener("click", function(){
+    var text = $("commentText").value.trim();
+    if (!text){
+      $("commentStatus").textContent = "先寫一句留言再送出，例如哪裡好用、哪裡要改。";
+      $("commentText").focus();
+      return;
+    }
+    comments.unshift({
+      name: $("commentName").value.trim().slice(0, 24),
+      cat: commentCat, text: text.slice(0, 500), at: Date.now()
+    });
+    if (comments.length > 200) comments.length = 200;
+    saveJson(COMMENT_KEY, comments);
+    $("commentText").value = "";
+    renderComments();
+    $("commentStatus").textContent =
+      "留言已留在這台裝置的留言板。其他人看不到、也不會自動傳給作者；想讓作者收到，按「複製這則留言」貼到 LINE 或 Email。";
+  });
+  $("commentCopyAllBtn").addEventListener("click", function(){
+    if (!comments.length){
+      $("commentStatus").textContent = "還沒有留言可以複製，先寫一則吧。";
+      return;
+    }
+    copyPlainText(comments.map(commentAsText).join("\n"), function(){
+      $("commentStatus").textContent = "全部留言已複製，可以貼到 LINE 或 Email 傳給作者。";
+    }, function(){
+      $("commentStatus").textContent = "複製失敗，請手動選取留言文字複製。";
+    });
+  });
+  $("commentList").addEventListener("click", function(e){
+    var copyBtn = e.target.closest ? e.target.closest("[data-comment-copy]") : null;
+    var delBtn = e.target.closest ? e.target.closest("[data-comment-del]") : null;
+    if (copyBtn){
+      var c = comments[parseInt(copyBtn.getAttribute("data-comment-copy"), 10)];
+      if (!c) return;
+      copyPlainText(commentAsText(c), function(){
+        $("commentStatus").textContent = "這則留言已複製，可以貼到 LINE 或 Email 傳給作者。";
+      }, function(){
+        $("commentStatus").textContent = "複製失敗，請手動選取留言文字複製。";
+      });
+    } else if (delBtn){
+      comments.splice(parseInt(delBtn.getAttribute("data-comment-del"), 10), 1);
+      saveJson(COMMENT_KEY, comments);
+      renderComments();
+      $("commentStatus").textContent = "已刪除這則留言。";
+    }
+  });
+  function resetCommunity(){
+    comments = []; usageData = { days: {}, total: 0 };
+    try {
+      localStorage.removeItem(COMMENT_KEY);
+      localStorage.removeItem(USAGE_KEY);
+    } catch (e) {}
+    recordUsageOnce();
+    renderComments();
+    $("commentStatus").textContent = "";
+  }
+  (function initCommunity(){
+    var saved = loadJson(COMMENT_KEY, []);
+    if (Array.isArray(saved)) comments = saved.filter(function(c){
+      return c && typeof c.text === "string";
+    });
+    recordUsageOnce();
+    renderComments();
   })();
 
   /* ---------- English / Chinese toggle ----------
@@ -5012,7 +5412,7 @@
     "已加到主畫面": "On home screen",
     "看加入主畫面步驟": "See home-screen steps",
     "解鎖成就徽章！": "Achievement unlocked!",
-    "選好照片、填上每一組的主檔名，工具會照順序幫你改名；改好後可以直接一張一張下載照片（不用解壓縮），也可以打包成 ZIP 下載；副檔名可以保持原格式、全部轉成 JPG、PNG 或 WEBP，也可以每張照片自己選（例如第 1、2、3 張 JPG、第 4、5 張 PNG，一次改完、一次下載完）；照片與設定會自動保存在這台裝置的瀏覽器裡，關掉頁面再開還在；照片太大時，下載前還可以一鍵壓縮，自己選要壓到多大。照片只在你的裝置上處理，不會上傳到任何地方。一次加很多張也沒關係，縮圖會先顯示小圖、慢慢載入，不會卡住；點縮圖可以放大看，確認沒選錯張再下載；對照表可以直接下載 Excel 方便對帳；手機還可以把這個工具加到主畫面，點圖示就打開；加到主畫面後離線也能開工具改名下載。右上角可以切換英文版、釘選常用風格，每張照片還可以打勾只下載選中的幾張。下載列會先顯示預估時間（例如 100 張直接下載約 36 秒、ZIP 約幾秒），有一張沒下到會自動重試，不用整批重下；下載完會跳出完成清單，顯示下了幾張、總共多大、有沒有哪張失敗；改了 50 張還沒下載時，會提醒你先下載備份再關掉頁面。": "Pick photos, fill in each group's main name, and the tool renames them in order. Download photos one by one (no unzipping) or packed as a ZIP. Extensions can stay original, all become JPG/PNG/WEBP, or be chosen per photo (1–3 JPG, 4–5 PNG) in one pass. Photos and settings auto-save in this device's browser; large photos can be compressed to a size you choose. Everything is processed on your device, never uploaded. Adding 100+ photos is fine — small thumbnails load gradually. Tap a thumbnail to enlarge and check it; download the mapping table as Excel; add the tool to your home screen and it even works offline. Top-right switches language and pins favourite styles, and each photo can be ticked to download only the selected ones. The download bar shows an estimated time first (100 photos direct ≈ 36s, ZIP a few seconds); a photo that fails retries automatically instead of redoing the batch; a completion list pops up showing how many downloaded, the total size, and any failures; and at 50 renamed-but-not-downloaded photos it reminds you to download a backup before closing.",
+    "選好照片、填上每一組的主檔名，工具會照順序幫你改名；改好後可以直接一張一張下載照片（不用解壓縮），也可以打包成 ZIP 下載；副檔名可以保持原格式、全部轉成 JPG、PNG 或 WEBP，也可以每張照片自己選（例如第 1、2、3 張 JPG、第 4、5 張 PNG，一次改完、一次下載完）；照片與設定會自動保存在這台裝置的瀏覽器裡，關掉頁面再開還在；照片太大時，下載前還可以一鍵壓縮，自己選要壓到多大。照片只在你的裝置上處理，不會上傳到任何地方。一次加很多張也沒關係，縮圖會先顯示小圖、慢慢載入，不會卡住；點縮圖可以放大看，確認沒選錯張再下載；對照表可以直接下載 Excel 方便對帳；手機還可以把這個工具加到主畫面，點圖示就打開；加到主畫面後離線也能開工具改名下載。右上角可以切換英文版、釘選常用風格，每張照片還可以打勾只下載選中的幾張。下載列會先顯示預估時間（例如 100 張直接下載約 36 秒、ZIP 約幾秒），有一張沒下到會自動重試，不用整批重下；下載完會跳出完成清單，顯示下了幾張、總共多大、有沒有哪張失敗；改了 50 張還沒下載時，會提醒你先下載備份再關掉頁面。照片可以用拖的換組，主檔名可以一次貼上很多個自動分組；頁面下方有留言板與這台裝置的開啟次數。": "Pick photos, fill in each group's main name, and the tool renames them in order. Download photos one by one (no unzipping) or packed as a ZIP. Extensions can stay original, all become JPG/PNG/WEBP, or be chosen per photo (1–3 JPG, 4–5 PNG) in one pass. Photos and settings auto-save in this device's browser; large photos can be compressed to a size you choose. Everything is processed on your device, never uploaded. Adding 100+ photos is fine — small thumbnails load gradually. Tap a thumbnail to enlarge and check it; download the mapping table as Excel; add the tool to your home screen and it even works offline. Top-right switches language and pins favourite styles, and each photo can be ticked to download only the selected ones. The download bar shows an estimated time first (100 photos direct ≈ 36s, ZIP a few seconds); a photo that fails retries automatically instead of redoing the batch; a completion list pops up showing how many downloaded, the total size, and any failures; and at 50 renamed-but-not-downloaded photos it reminds you to download a backup before closing. Photos can be dragged between groups, many main names can be pasted at once and split across groups automatically, and a message board plus this device's open count sit at the bottom of the page.",
     "還沒有照片。按上方「＋ 加入照片」開始，可以分批一直加。": "No photos yet. Tap “＋ Add photos” above to start; batches are fine.",
     "加入後，這裡會即時顯示每一張改名後的檔名。": "Once added, every renamed filename shows here live.",
     "照片、主檔名、後綴、每張照片的副檔名選擇、風格和壓縮設定，都會自動存在": "Photos, main names, suffixes, per-photo extension choices, style and compression settings auto-save in ",
@@ -5085,6 +5485,39 @@
     "「成功送出」表示工具已把檔案交給瀏覽器下載；如果下載資料夾裡少了照片，通常是瀏覽器擋住多檔案下載，請在提示按「允許」後，用下面「只重試失敗的」或再按一次下載。": "“Sent” means the tool handed the files to your browser; if photos are missing from the download folder, the browser likely blocked multiple downloads — tap Allow, then use “Retry only the failed ones” below or download again.",
     "剛才失敗的照片已重試成功，全部下載完了。": "The photos that failed just now succeeded on retry — everything is downloaded.",
     "對照表（CSV）已另外下載。也可以分批處理後再試一次 ZIP。": "The mapping table (CSV) downloaded separately. You can also split the batch and try ZIP again.",
+    "從剪貼簿一次貼上主檔名": "Paste main names from clipboard",
+    "第 1 行給第 1 組、第 2 行給第 2 組，依此類推。也可以一次複製貼上很多個：換行、逗號、Tab 或空白分隔都可以，例如一次貼 10 個主檔名，就會自動分到第 1～10 組。某一行留白（或沒填到那一組），該組就不加主檔名，檔名只會有 A、B、C…，例如 A.jpg、B.jpg。": "Line 1 goes to group 1, line 2 to group 2, and so on. You can also paste many at once — separated by line breaks, commas, tabs or spaces; paste 10 names and they fill groups 1-10 automatically. A blank line (or a group you have not reached) gets no main name, just A, B, C… (e.g. A.jpg, B.jpg).",
+    "拖曳換組：": "Drag between groups: ",
+    "按住每張照片左邊的 ⠿ 拖（電腦也可以直接拖整列），拖到另一組的組別標題或照片上放開，主檔名就跟著換成那一組的；被擠到的照片會依序往後排。": "hold the ⠿ handle at the left of a photo and drag (on desktop you can drag the whole row); drop it on another group's heading or photo and its main name follows that group. Photos pushed past the boundary shift into the next group in order.",
+    "拖到這裡換到這一組": "drop here to move into this group",
+    "留言板 · 使用人數": "Message board · usage count",
+    "哪裡好用、哪裡要改，都可以在這裡留言。先說清楚：這是靜態工具、沒有後台伺服器，所以留言與開啟次數只存在這台裝置的瀏覽器裡，其他人看不到，也不會自動傳給作者；想讓作者收到，留言後按「複製留言」貼到 LINE 或 Email 就好。若要所有人共用留言與真實的今日使用人數，需要另外接後台或表單服務。": "Leave a note about what works well or what should change. To be clear: this is a static tool with no server, so comments and the open count live only in this device's browser — other people cannot see them and nothing is sent to the author automatically. To reach the author, copy your comment and paste it into LINE or email. A shared board and a real daily visitor count would need a backend or form service.",
+    "今天這台裝置開啟（次）": "Opened today on this device",
+    "累計開啟（次）": "Opened in total",
+    "這台裝置留言（則）": "Comments on this device",
+    "你的名字（可留白）": "Your name (optional)",
+    "例如：小明": "e.g. Alex",
+    "留言種類": "Comment type",
+    "好用": "Works well",
+    "要改": "Needs fixing",
+    "其他": "Other",
+    "留言內容": "Your comment",
+    "例如：拖曳換組很好用；希望下載按鈕再大一點": "e.g. Dragging between groups is great; please make the download button bigger",
+    "送出留言": "Post comment",
+    "複製全部留言": "Copy all comments",
+    "還沒有留言。第一則就由你來寫：哪裡好用、哪裡要改都可以。": "No comments yet. Write the first one: what works well, or what should change.",
+    "複製這則留言": "Copy this comment",
+    "刪除": "Delete",
+    "匿名": "Anonymous",
+    "先寫一句留言再送出，例如哪裡好用、哪裡要改。": "Write a comment first — what works well, or what should change.",
+    "留言已留在這台裝置的留言板。其他人看不到、也不會自動傳給作者；想讓作者收到，按「複製這則留言」貼到 LINE 或 Email。": "Your comment is on this device's board. Other people cannot see it and it is not sent to the author automatically; tap “Copy this comment” and paste it into LINE or email to reach the author.",
+    "還沒有留言可以複製，先寫一則吧。": "No comments to copy yet — write one first.",
+    "全部留言已複製，可以貼到 LINE 或 Email 傳給作者。": "All comments copied — paste them into LINE or email for the author.",
+    "這則留言已複製，可以貼到 LINE 或 Email 傳給作者。": "Comment copied — paste it into LINE or email for the author.",
+    "複製失敗，請手動選取留言文字複製。": "Copy failed; select the comment text and copy it manually.",
+    "已刪除這則留言。": "Comment deleted.",
+    "剪貼簿裡沒有可用的主檔名，先複製幾個主檔名再貼上。": "No usable main names on the clipboard — copy a few names first, then paste.",
+    "瀏覽器不允許直接讀剪貼簿：請在主檔名清單裡按 Ctrl+V（手機長按貼上），一樣會自動分組。": "The browser will not let the page read the clipboard directly: press Ctrl+V in the main-name list (long-press to paste on a phone) and they still split across groups automatically.",
   };
   function durEn(t){
     return String(t)
@@ -5269,6 +5702,11 @@
     [/^JPG (\d+) 張$/, "JPG $1"],
     [/^PNG (\d+) 張$/, "PNG $1"],
     [/^WEBP (\d+) 張$/, "WEBP $1"],
+    [/^今天這台裝置開啟 (\d+) 次$/, "Opened $1 time(s) today on this device"],
+    [/^已一次貼上 (\d+) 個主檔名，自動分到第 (\d+)～(\d+) 組。$/, "Pasted $1 main names at once, split across groups $2-$3 automatically."],
+    [/^已一次貼上 (\d+) 個主檔名，自動分到第 (\d+)～(\d+) 組，預覽已更新。$/, "Pasted $1 main names at once, split across groups $2-$3 automatically; preview updated."],
+    [/^已把照片從第 (\d+) 組移到第 (\d+) 組，主檔名跟著換成「(.+)」，新檔名是 (.+)。$/, "Moved the photo from group $1 to group $2; its main name is now “$3” and the new filename is $4."],
+    [/^已把照片從第 (\d+) 組移到第 (\d+) 組，主檔名跟著換成（無主檔名），新檔名是 (.+)。$/, "Moved the photo from group $1 to group $2; it now has no main name and the new filename is $3."],
   ];
   var EN_ATTR_EXACT = {
     "頁面風格": "Page style",
@@ -5305,7 +5743,11 @@
     "往下移": "Move down",
     "移除這張": "Remove this photo",
     "照片改名工具圖示": "Photo rename tool icon",
-    "放大預覽的照片": "Enlarged preview photo"
+    "放大預覽的照片": "Enlarged preview photo",
+    "留言板與使用人數": "Message board and usage count",
+    "這台裝置的使用次數": "Usage count on this device",
+    "按住拖曳換組": "Hold and drag to change group",
+    "靜態工具沒有後台伺服器，這是這台裝置今天開啟工具的次數，不是所有使用者的即時人數": "Static tool with no server: this is how many times this device opened the tool today, not a live count of all users",
   };
   var EN_ATTR_PATTERNS = [
     [/^放大預覽第 (\d+) 張照片（(.+)）$/, "Enlarge photo $1 ($2)"],
@@ -5424,6 +5866,7 @@
       ? "Photo Batch Rename Tool" : "照片批次改名工具";
     $("langBtn").textContent = state.lang === "en" ? "中文" : "EN";
     applyI18n();
+    if (typeof renderCommunity === "function") renderCommunity();
     render(); // estimate pill + backup reminder in the new language
     if (lastReport && !$("dlDone").hidden && !state.busy){
       showDownloadReport(lastReport);
