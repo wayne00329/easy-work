@@ -28,6 +28,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <style>
   /* ---------- page styles (themes) ---------- */
   :root{ /* 清新淺色 (default): white + teal */
@@ -993,6 +995,10 @@
   .comment-text{margin:7px 0 0;line-height:1.65;font-size:14.5px;white-space:pre-wrap;word-break:break-word}
   .comment-ops{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
   .comment-empty{color:var(--muted);font-size:13.5px;line-height:1.65;border:1.5px dashed var(--line);border-radius:12px;padding:16px;text-align:center;margin-top:14px}
+  .comment-badge{background:var(--amber-soft);color:var(--amber);border-radius:999px;padding:2px 9px;font-weight:900}
+  .comment-local-wrap{margin-top:20px}
+  .comment-local-wrap[hidden]{display:none}
+  .comment-local-wrap h3{font-size:14px;font-weight:900;margin:0;color:var(--muted)}
   @media (max-width:640px){
     .comment-form{grid-template-columns:1fr}
     .usage-stat b{font-size:20px}
@@ -1027,7 +1033,7 @@
       <h1>每 5 張換一個主檔名，後綴依序 A、B、C、D、E</h1>
       <div class="top-tools">
       <span class="offline-pill" id="offlinePill" role="status"><i aria-hidden="true"></i><span id="offlinePillText">線上</span></span>
-      <span class="usage-pill" id="usagePill" role="status" title="靜態工具沒有後台伺服器，這是這台裝置今天開啟工具的次數，不是所有使用者的即時人數">今天這台裝置開啟 1 次</span>
+      <span class="usage-pill" id="usagePill" role="status" title="今天第一次打開工具的裝置計 1 人，同一台裝置今天重複打開不重複計；連不上時顯示這台裝置的本機備份">今天有 … 人在用</span>
       <button class="btn small" type="button" id="langBtn" title="Switch to English / 切換中文">EN</button>
       <div class="theme-picker">
         <label for="themeSelect">風格</label>
@@ -1053,7 +1059,7 @@
       <button class="btn small" type="button" id="tourBtn" title="再看一次 30 秒新手教學">新手教學</button>
       </div>
     </div>
-    <p>選好照片、填上每一組的主檔名，工具會照順序幫你改名；改好後可以直接一張一張下載照片（不用解壓縮），也可以打包成 ZIP 下載；副檔名可以保持原格式、全部轉成 JPG、PNG 或 WEBP，也可以每張照片自己選（例如第 1、2、3 張 JPG、第 4、5 張 PNG，一次改完、一次下載完）；照片與設定會自動保存在這台裝置的瀏覽器裡，關掉頁面再開還在；照片太大時，下載前還可以一鍵壓縮，自己選要壓到多大。照片只在你的裝置上處理，不會上傳到任何地方。一次加很多張也沒關係，縮圖會先顯示小圖、慢慢載入，不會卡住；點縮圖可以放大看，確認沒選錯張再下載；對照表可以直接下載 Excel 方便對帳；手機還可以把這個工具加到主畫面，點圖示就打開；加到主畫面後離線也能開工具改名下載。右上角可以切換英文版、釘選常用風格，每張照片還可以打勾只下載選中的幾張。下載列會先顯示預估時間（例如 100 張直接下載約 36 秒、ZIP 約幾秒），有一張沒下到會自動重試，不用整批重下；下載完會跳出完成清單，顯示下了幾張、總共多大、有沒有哪張失敗；改了 50 張還沒下載時，會提醒你先下載備份再關掉頁面。照片可以用拖的換組，主檔名可以一次貼上很多個自動分組；頁面下方有留言板與這台裝置的開啟次數。</p>
+    <p>選好照片、填上每一組的主檔名，工具會照順序幫你改名；改好後可以直接一張一張下載照片（不用解壓縮），也可以打包成 ZIP 下載；副檔名可以保持原格式、全部轉成 JPG、PNG 或 WEBP，也可以每張照片自己選（例如第 1、2、3 張 JPG、第 4、5 張 PNG，一次改完、一次下載完）；照片與設定會自動保存在這台裝置的瀏覽器裡，關掉頁面再開還在；照片太大時，下載前還可以一鍵壓縮，自己選要壓到多大。照片只在你的裝置上處理，不會上傳到任何地方。一次加很多張也沒關係，縮圖會先顯示小圖、慢慢載入，不會卡住；點縮圖可以放大看，確認沒選錯張再下載；對照表可以直接下載 Excel 方便對帳；手機還可以把這個工具加到主畫面，點圖示就打開；加到主畫面後離線也能開工具改名下載。右上角可以切換英文版、釘選常用風格，每張照片還可以打勾只下載選中的幾張。下載列會先顯示預估時間（例如 100 張直接下載約 36 秒、ZIP 約幾秒），有一張沒下到會自動重試，不用整批重下；下載完會跳出完成清單，顯示下了幾張、總共多大、有沒有哪張失敗；改了 50 張還沒下載時，會提醒你先下載備份再關掉頁面。照片可以用拖的換組，主檔名可以一次貼上很多個自動分組；頁面下方有留言板與今天的使用人數，留言會即時同步給所有打開工具的人。</p>
     <div class="pattern mono" aria-hidden="true">
       <span class="chip">aaa.<b>A</b>.jpg</span><span class="chip">aaa.<b>B</b>.jpg</span><span class="chip">aaa.<b>C</b>.jpg</span><span class="chip">aaa.<b>D</b>.jpg</span><span class="chip">aaa.<b>E</b>.jpg</span>
       <span class="dots">→</span>
@@ -1341,11 +1347,11 @@
   <section class="card community-card" id="communityCard" aria-label="留言板與使用人數">
     <div class="card-body">
       <h2>留言板 · 使用人數</h2>
-      <p class="sub">哪裡好用、哪裡要改，都可以在這裡留言。先說清楚：這是靜態工具、沒有後台伺服器，所以留言與開啟次數只存在這台裝置的瀏覽器裡，其他人看不到，也不會自動傳給作者；想讓作者收到，留言後按「複製留言」貼到 LINE 或 Email 就好。若要所有人共用留言與真實的今日使用人數，需要另外接後台或表單服務。</p>
-      <div class="usage-stats" aria-label="這台裝置的使用次數">
-        <div class="usage-stat"><b id="usageToday">1</b><span>今天這台裝置開啟（次）</span></div>
+      <p class="sub">哪裡好用、哪裡要改，都可以在這裡留言，不用登入、可以匿名，名字留白會顯示「匿名」。留言會即時同步，所有打開工具的人都看得到，所以請不要寫電話、地址等個人資料。今天的使用人數以裝置計算：同一台裝置今天第一次打開計 1 人，重複打開不重複計。連不上網路時，留言會先存在這台裝置，連上後自動同步，改名與下載照常使用。</p>
+      <div class="usage-stats" aria-label="使用人數與留言統計">
+        <div class="usage-stat"><b id="usageToday">…</b><span id="usageTodayLabel">今天使用人數（人）</span></div>
         <div class="usage-stat"><b id="usageTotal">1</b><span>累計開啟（次）</span></div>
-        <div class="usage-stat"><b id="commentCount">0</b><span>這台裝置留言（則）</span></div>
+        <div class="usage-stat"><b id="commentCount">0</b><span id="commentCountLabel">留言（則）</span></div>
       </div>
       <div class="comment-form">
         <div>
@@ -1371,9 +1377,14 @@
         <button class="btn primary" type="button" id="commentSubmitBtn">送出留言</button>
         <button class="btn" type="button" id="commentCopyAllBtn">複製全部留言</button>
       </div>
+      <p class="comment-status" id="syncStatus" role="status"></p>
       <p class="comment-status" id="commentStatus" role="status"></p>
       <div class="comment-empty" id="commentEmpty">還沒有留言。第一則就由你來寫：哪裡好用、哪裡要改都可以。</div>
       <ul class="comment-list" id="commentList"></ul>
+      <div class="comment-local-wrap" id="commentLocalWrap" hidden>
+        <h3>本機舊留言／待同步</h3>
+        <ul class="comment-list" id="commentLocalList"></ul>
+      </div>
     </div>
   </section>
 </div>
@@ -5113,165 +5124,410 @@
       }).catch(function(){});
     }
     if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
-      navigator.serviceWorker.register("data:application/javascript;base64,LyogUGhvdG8gQmF0Y2ggUmVuYW1lIFRvb2wg4oCUIG9mZmxpbmUgY2FjaGUuCiAgIENhY2hlLWZpcnN0IGZvciB0aGUgdG9vbCBpdHNlbGYgc28gdGhlIGhvbWUtc2NyZWVuIGFwcCBvcGVucyB3aXRoCiAgIG5vIG5ldHdvcms7IHRoZSBwYWNraW5nIGxpYnJhcnkgaXMgY2FjaGVkIHRvbyAodGhlIHBhZ2UgYWxzbyBoYXMgYQogICBidWlsdC1pbiBaSVAgcGFja2VyLCBzbyBkb3dubG9hZHMgd29yayBldmVuIHdpdGhvdXQgaXQpLiAqLwp2YXIgQ0FDSEUgPSAicGhvdG8tcmVuYW1lLW9mZmxpbmUtdjEiOwp2YXIgQ09SRSA9IFsKICAiLi4vaW5kZXguaHRtbCIsCiAgIi4uLyIsCiAgIi4vbWFuaWZlc3Qud2VibWFuaWZlc3QiLAogICIuL2ljb24tMTkyLnBuZyIsCiAgIi4vaWNvbi01MTIucG5nIiwKICAiLi9pY29uLTE4MC5wbmciLAogICJodHRwczovL2NkbmpzLmNsb3VkZmxhcmUuY29tL2FqYXgvbGlicy9qc3ppcC8zLjEwLjEvanN6aXAubWluLmpzIgpdOwpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImluc3RhbGwiLCBmdW5jdGlvbiAoZXZlbnQpIHsKICBldmVudC53YWl0VW50aWwoCiAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbihmdW5jdGlvbiAoY2FjaGUpIHsKICAgICAgcmV0dXJuIFByb21pc2UuYWxsKENPUkUubWFwKGZ1bmN0aW9uICh1cmwpIHsKICAgICAgICByZXR1cm4gY2FjaGUuYWRkKHVybCkuY2F0Y2goZnVuY3Rpb24gKCkgeyAvKiBvbmUgbWlzcyBpcyBmaW5lICovIH0pOwogICAgICB9KSk7CiAgICB9KS50aGVuKGZ1bmN0aW9uICgpIHsgcmV0dXJuIHNlbGYuc2tpcFdhaXRpbmcoKTsgfSkKICApOwp9KTsKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJhY3RpdmF0ZSIsIGZ1bmN0aW9uIChldmVudCkgewogIGV2ZW50LndhaXRVbnRpbCgKICAgIGNhY2hlcy5rZXlzKCkudGhlbihmdW5jdGlvbiAoa2V5cykgewogICAgICByZXR1cm4gUHJvbWlzZS5hbGwoa2V5cy5tYXAoZnVuY3Rpb24gKGtleSkgewogICAgICAgIHJldHVybiBrZXkgPT09IENBQ0hFID8gbnVsbCA6IGNhY2hlcy5kZWxldGUoa2V5KTsKICAgICAgfSkpOwogICAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLmNsaWVudHMuY2xhaW0oKTsgfSkKICApOwp9KTsKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJmZXRjaCIsIGZ1bmN0aW9uIChldmVudCkgewogIGlmIChldmVudC5yZXF1ZXN0Lm1ldGhvZCAhPT0gIkdFVCIpIHJldHVybjsKICBldmVudC5yZXNwb25kV2l0aCgKICAgIGNhY2hlcy5tYXRjaChldmVudC5yZXF1ZXN0LCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KS50aGVuKGZ1bmN0aW9uIChoaXQpIHsKICAgICAgdmFyIG5ldHdvcmsgPSBmZXRjaChldmVudC5yZXF1ZXN0KS50aGVuKGZ1bmN0aW9uIChyZXMpIHsKICAgICAgICBpZiAocmVzICYmIChyZXMub2sgfHwgcmVzLnR5cGUgPT09ICJvcGFxdWUiKSkgewogICAgICAgICAgdmFyIGNvcHkgPSByZXMuY2xvbmUoKTsKICAgICAgICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKGZ1bmN0aW9uIChjYWNoZSkgewogICAgICAgICAgICBjYWNoZS5wdXQoZXZlbnQucmVxdWVzdCwgY29weSkuY2F0Y2goZnVuY3Rpb24gKCkge30pOwogICAgICAgICAgfSk7CiAgICAgICAgfQogICAgICAgIHJldHVybiByZXM7CiAgICAgIH0pLmNhdGNoKGZ1bmN0aW9uICgpIHsgcmV0dXJuIGhpdDsgfSk7CiAgICAgIC8vIFBhZ2UgbmF2aWdhdGlvbnM6IGZyZXNoIGNvcHkgd2hlbiBvbmxpbmUsIGNhY2hlIHdoZW4gb2ZmbGluZS4KICAgICAgaWYgKGV2ZW50LnJlcXVlc3QubW9kZSA9PT0gIm5hdmlnYXRlIikgewogICAgICAgIHJldHVybiBuZXR3b3JrLnRoZW4oZnVuY3Rpb24gKHJlcykgewogICAgICAgICAgcmV0dXJuIHJlcyB8fCBjYWNoZXMubWF0Y2goIi4uL2luZGV4Lmh0bWwiLCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KTsKICAgICAgICB9KTsKICAgICAgfQogICAgICByZXR1cm4gaGl0IHx8IG5ldHdvcms7CiAgICB9KQogICk7Cn0pOwo=", { scope: "./" })
+      navigator.serviceWorker.register("data:application/javascript;base64,LyogUGhvdG8gQmF0Y2ggUmVuYW1lIFRvb2wg4oCUIG9mZmxpbmUgY2FjaGUuCiAgIENhY2hlLWZpcnN0IGZvciB0aGUgdG9vbCBpdHNlbGYgc28gdGhlIGhvbWUtc2NyZWVuIGFwcCBvcGVucyB3aXRoCiAgIG5vIG5ldHdvcms7IHRoZSBwYWNraW5nIGxpYnJhcnkgaXMgY2FjaGVkIHRvbyAodGhlIHBhZ2UgYWxzbyBoYXMgYQogICBidWlsdC1pbiBaSVAgcGFja2VyLCBzbyBkb3dubG9hZHMgd29yayBldmVuIHdpdGhvdXQgaXQpLiAqLwp2YXIgQ0FDSEUgPSAicGhvdG8tcmVuYW1lLW9mZmxpbmUtdjIiOwp2YXIgQ09SRSA9IFsKICAiLi4vaW5kZXguaHRtbCIsCiAgIi4uLyIsCiAgIi4vbWFuaWZlc3Qud2VibWFuaWZlc3QiLAogICIuL2ljb24tMTkyLnBuZyIsCiAgIi4vaWNvbi01MTIucG5nIiwKICAiLi9pY29uLTE4MC5wbmciLAogICJodHRwczovL2NkbmpzLmNsb3VkZmxhcmUuY29tL2FqYXgvbGlicy9qc3ppcC8zLjEwLjEvanN6aXAubWluLmpzIiwKICAiaHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMC4xNC4xL2ZpcmViYXNlLWFwcC1jb21wYXQuanMiLAogICJodHRwczovL3d3dy5nc3RhdGljLmNvbS9maXJlYmFzZWpzLzEwLjE0LjEvZmlyZWJhc2UtZmlyZXN0b3JlLWNvbXBhdC5qcyIKXTsKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJpbnN0YWxsIiwgZnVuY3Rpb24gKGV2ZW50KSB7CiAgZXZlbnQud2FpdFVudGlsKAogICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGNhY2hlKSB7CiAgICAgIHJldHVybiBQcm9taXNlLmFsbChDT1JFLm1hcChmdW5jdGlvbiAodXJsKSB7CiAgICAgICAgcmV0dXJuIGNhY2hlLmFkZCh1cmwpLmNhdGNoKGZ1bmN0aW9uICgpIHsgLyogb25lIG1pc3MgaXMgZmluZSAqLyB9KTsKICAgICAgfSkpOwogICAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLnNraXBXYWl0aW5nKCk7IH0pCiAgKTsKfSk7CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiYWN0aXZhdGUiLCBmdW5jdGlvbiAoZXZlbnQpIHsKICBldmVudC53YWl0VW50aWwoCiAgICBjYWNoZXMua2V5cygpLnRoZW4oZnVuY3Rpb24gKGtleXMpIHsKICAgICAgcmV0dXJuIFByb21pc2UuYWxsKGtleXMubWFwKGZ1bmN0aW9uIChrZXkpIHsKICAgICAgICByZXR1cm4ga2V5ID09PSBDQUNIRSA/IG51bGwgOiBjYWNoZXMuZGVsZXRlKGtleSk7CiAgICAgIH0pKTsKICAgIH0pLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gc2VsZi5jbGllbnRzLmNsYWltKCk7IH0pCiAgKTsKfSk7CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiZmV0Y2giLCBmdW5jdGlvbiAoZXZlbnQpIHsKICBpZiAoZXZlbnQucmVxdWVzdC5tZXRob2QgIT09ICJHRVQiKSByZXR1cm47CiAgLyogRmlyZXN0b3JlIGxpdmUgc3luYyAobWVzc2FnZSBib2FyZCAvIHZpc2l0b3IgY291bnQpIG11c3QgZ28KICAgICBzdHJhaWdodCB0byB0aGUgbmV0d29yaywgbmV2ZXIgdGhyb3VnaCB0aGUgb2ZmbGluZSBjYWNoZS4gKi8KICB2YXIgaG9zdCA9ICIiOwogIHRyeSB7IGhvc3QgPSBuZXcgVVJMKGV2ZW50LnJlcXVlc3QudXJsKS5ob3N0bmFtZTsgfSBjYXRjaCAoZSkge30KICBpZiAoaG9zdCA9PT0gImZpcmVzdG9yZS5nb29nbGVhcGlzLmNvbSIgfHwgL1wuZ29vZ2xlYXBpc1wuY29tJC8udGVzdChob3N0KSkgcmV0dXJuOwogIGV2ZW50LnJlc3BvbmRXaXRoKAogICAgY2FjaGVzLm1hdGNoKGV2ZW50LnJlcXVlc3QsIHsgaWdub3JlU2VhcmNoOiB0cnVlIH0pLnRoZW4oZnVuY3Rpb24gKGhpdCkgewogICAgICB2YXIgbmV0d29yayA9IGZldGNoKGV2ZW50LnJlcXVlc3QpLnRoZW4oZnVuY3Rpb24gKHJlcykgewogICAgICAgIGlmIChyZXMgJiYgKHJlcy5vayB8fCByZXMudHlwZSA9PT0gIm9wYXF1ZSIpKSB7CiAgICAgICAgICB2YXIgY29weSA9IHJlcy5jbG9uZSgpOwogICAgICAgICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGNhY2hlKSB7CiAgICAgICAgICAgIGNhY2hlLnB1dChldmVudC5yZXF1ZXN0LCBjb3B5KS5jYXRjaChmdW5jdGlvbiAoKSB7fSk7CiAgICAgICAgICB9KTsKICAgICAgICB9CiAgICAgICAgcmV0dXJuIHJlczsKICAgICAgfSkuY2F0Y2goZnVuY3Rpb24gKCkgeyByZXR1cm4gaGl0OyB9KTsKICAgICAgLy8gUGFnZSBuYXZpZ2F0aW9uczogZnJlc2ggY29weSB3aGVuIG9ubGluZSwgY2FjaGUgd2hlbiBvZmZsaW5lLgogICAgICBpZiAoZXZlbnQucmVxdWVzdC5tb2RlID09PSAibmF2aWdhdGUiKSB7CiAgICAgICAgcmV0dXJuIG5ldHdvcmsudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICAgICAgICByZXR1cm4gcmVzIHx8IGNhY2hlcy5tYXRjaCgiLi4vaW5kZXguaHRtbCIsIHsgaWdub3JlU2VhcmNoOiB0cnVlIH0pOwogICAgICAgIH0pOwogICAgICB9CiAgICAgIHJldHVybiBoaXQgfHwgbmV0d29yazsKICAgIH0pCiAgKTsKfSk7Cg==", { scope: "./" })
         .catch(function(){
-          return navigator.serviceWorker.register("data:application/javascript;base64,LyogUGhvdG8gQmF0Y2ggUmVuYW1lIFRvb2wg4oCUIG9mZmxpbmUgY2FjaGUuCiAgIENhY2hlLWZpcnN0IGZvciB0aGUgdG9vbCBpdHNlbGYgc28gdGhlIGhvbWUtc2NyZWVuIGFwcCBvcGVucyB3aXRoCiAgIG5vIG5ldHdvcms7IHRoZSBwYWNraW5nIGxpYnJhcnkgaXMgY2FjaGVkIHRvbyAodGhlIHBhZ2UgYWxzbyBoYXMgYQogICBidWlsdC1pbiBaSVAgcGFja2VyLCBzbyBkb3dubG9hZHMgd29yayBldmVuIHdpdGhvdXQgaXQpLiAqLwp2YXIgQ0FDSEUgPSAicGhvdG8tcmVuYW1lLW9mZmxpbmUtdjEiOwp2YXIgQ09SRSA9IFsKICAiLi4vaW5kZXguaHRtbCIsCiAgIi4uLyIsCiAgIi4vbWFuaWZlc3Qud2VibWFuaWZlc3QiLAogICIuL2ljb24tMTkyLnBuZyIsCiAgIi4vaWNvbi01MTIucG5nIiwKICAiLi9pY29uLTE4MC5wbmciLAogICJodHRwczovL2NkbmpzLmNsb3VkZmxhcmUuY29tL2FqYXgvbGlicy9qc3ppcC8zLjEwLjEvanN6aXAubWluLmpzIgpdOwpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImluc3RhbGwiLCBmdW5jdGlvbiAoZXZlbnQpIHsKICBldmVudC53YWl0VW50aWwoCiAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbihmdW5jdGlvbiAoY2FjaGUpIHsKICAgICAgcmV0dXJuIFByb21pc2UuYWxsKENPUkUubWFwKGZ1bmN0aW9uICh1cmwpIHsKICAgICAgICByZXR1cm4gY2FjaGUuYWRkKHVybCkuY2F0Y2goZnVuY3Rpb24gKCkgeyAvKiBvbmUgbWlzcyBpcyBmaW5lICovIH0pOwogICAgICB9KSk7CiAgICB9KS50aGVuKGZ1bmN0aW9uICgpIHsgcmV0dXJuIHNlbGYuc2tpcFdhaXRpbmcoKTsgfSkKICApOwp9KTsKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJhY3RpdmF0ZSIsIGZ1bmN0aW9uIChldmVudCkgewogIGV2ZW50LndhaXRVbnRpbCgKICAgIGNhY2hlcy5rZXlzKCkudGhlbihmdW5jdGlvbiAoa2V5cykgewogICAgICByZXR1cm4gUHJvbWlzZS5hbGwoa2V5cy5tYXAoZnVuY3Rpb24gKGtleSkgewogICAgICAgIHJldHVybiBrZXkgPT09IENBQ0hFID8gbnVsbCA6IGNhY2hlcy5kZWxldGUoa2V5KTsKICAgICAgfSkpOwogICAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLmNsaWVudHMuY2xhaW0oKTsgfSkKICApOwp9KTsKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJmZXRjaCIsIGZ1bmN0aW9uIChldmVudCkgewogIGlmIChldmVudC5yZXF1ZXN0Lm1ldGhvZCAhPT0gIkdFVCIpIHJldHVybjsKICBldmVudC5yZXNwb25kV2l0aCgKICAgIGNhY2hlcy5tYXRjaChldmVudC5yZXF1ZXN0LCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KS50aGVuKGZ1bmN0aW9uIChoaXQpIHsKICAgICAgdmFyIG5ldHdvcmsgPSBmZXRjaChldmVudC5yZXF1ZXN0KS50aGVuKGZ1bmN0aW9uIChyZXMpIHsKICAgICAgICBpZiAocmVzICYmIChyZXMub2sgfHwgcmVzLnR5cGUgPT09ICJvcGFxdWUiKSkgewogICAgICAgICAgdmFyIGNvcHkgPSByZXMuY2xvbmUoKTsKICAgICAgICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKGZ1bmN0aW9uIChjYWNoZSkgewogICAgICAgICAgICBjYWNoZS5wdXQoZXZlbnQucmVxdWVzdCwgY29weSkuY2F0Y2goZnVuY3Rpb24gKCkge30pOwogICAgICAgICAgfSk7CiAgICAgICAgfQogICAgICAgIHJldHVybiByZXM7CiAgICAgIH0pLmNhdGNoKGZ1bmN0aW9uICgpIHsgcmV0dXJuIGhpdDsgfSk7CiAgICAgIC8vIFBhZ2UgbmF2aWdhdGlvbnM6IGZyZXNoIGNvcHkgd2hlbiBvbmxpbmUsIGNhY2hlIHdoZW4gb2ZmbGluZS4KICAgICAgaWYgKGV2ZW50LnJlcXVlc3QubW9kZSA9PT0gIm5hdmlnYXRlIikgewogICAgICAgIHJldHVybiBuZXR3b3JrLnRoZW4oZnVuY3Rpb24gKHJlcykgewogICAgICAgICAgcmV0dXJuIHJlcyB8fCBjYWNoZXMubWF0Y2goIi4uL2luZGV4Lmh0bWwiLCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KTsKICAgICAgICB9KTsKICAgICAgfQogICAgICByZXR1cm4gaGl0IHx8IG5ldHdvcms7CiAgICB9KQogICk7Cn0pOwo=");
+          return navigator.serviceWorker.register("data:application/javascript;base64,LyogUGhvdG8gQmF0Y2ggUmVuYW1lIFRvb2wg4oCUIG9mZmxpbmUgY2FjaGUuCiAgIENhY2hlLWZpcnN0IGZvciB0aGUgdG9vbCBpdHNlbGYgc28gdGhlIGhvbWUtc2NyZWVuIGFwcCBvcGVucyB3aXRoCiAgIG5vIG5ldHdvcms7IHRoZSBwYWNraW5nIGxpYnJhcnkgaXMgY2FjaGVkIHRvbyAodGhlIHBhZ2UgYWxzbyBoYXMgYQogICBidWlsdC1pbiBaSVAgcGFja2VyLCBzbyBkb3dubG9hZHMgd29yayBldmVuIHdpdGhvdXQgaXQpLiAqLwp2YXIgQ0FDSEUgPSAicGhvdG8tcmVuYW1lLW9mZmxpbmUtdjIiOwp2YXIgQ09SRSA9IFsKICAiLi4vaW5kZXguaHRtbCIsCiAgIi4uLyIsCiAgIi4vbWFuaWZlc3Qud2VibWFuaWZlc3QiLAogICIuL2ljb24tMTkyLnBuZyIsCiAgIi4vaWNvbi01MTIucG5nIiwKICAiLi9pY29uLTE4MC5wbmciLAogICJodHRwczovL2NkbmpzLmNsb3VkZmxhcmUuY29tL2FqYXgvbGlicy9qc3ppcC8zLjEwLjEvanN6aXAubWluLmpzIiwKICAiaHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMC4xNC4xL2ZpcmViYXNlLWFwcC1jb21wYXQuanMiLAogICJodHRwczovL3d3dy5nc3RhdGljLmNvbS9maXJlYmFzZWpzLzEwLjE0LjEvZmlyZWJhc2UtZmlyZXN0b3JlLWNvbXBhdC5qcyIKXTsKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJpbnN0YWxsIiwgZnVuY3Rpb24gKGV2ZW50KSB7CiAgZXZlbnQud2FpdFVudGlsKAogICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGNhY2hlKSB7CiAgICAgIHJldHVybiBQcm9taXNlLmFsbChDT1JFLm1hcChmdW5jdGlvbiAodXJsKSB7CiAgICAgICAgcmV0dXJuIGNhY2hlLmFkZCh1cmwpLmNhdGNoKGZ1bmN0aW9uICgpIHsgLyogb25lIG1pc3MgaXMgZmluZSAqLyB9KTsKICAgICAgfSkpOwogICAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLnNraXBXYWl0aW5nKCk7IH0pCiAgKTsKfSk7CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiYWN0aXZhdGUiLCBmdW5jdGlvbiAoZXZlbnQpIHsKICBldmVudC53YWl0VW50aWwoCiAgICBjYWNoZXMua2V5cygpLnRoZW4oZnVuY3Rpb24gKGtleXMpIHsKICAgICAgcmV0dXJuIFByb21pc2UuYWxsKGtleXMubWFwKGZ1bmN0aW9uIChrZXkpIHsKICAgICAgICByZXR1cm4ga2V5ID09PSBDQUNIRSA/IG51bGwgOiBjYWNoZXMuZGVsZXRlKGtleSk7CiAgICAgIH0pKTsKICAgIH0pLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gc2VsZi5jbGllbnRzLmNsYWltKCk7IH0pCiAgKTsKfSk7CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiZmV0Y2giLCBmdW5jdGlvbiAoZXZlbnQpIHsKICBpZiAoZXZlbnQucmVxdWVzdC5tZXRob2QgIT09ICJHRVQiKSByZXR1cm47CiAgLyogRmlyZXN0b3JlIGxpdmUgc3luYyAobWVzc2FnZSBib2FyZCAvIHZpc2l0b3IgY291bnQpIG11c3QgZ28KICAgICBzdHJhaWdodCB0byB0aGUgbmV0d29yaywgbmV2ZXIgdGhyb3VnaCB0aGUgb2ZmbGluZSBjYWNoZS4gKi8KICB2YXIgaG9zdCA9ICIiOwogIHRyeSB7IGhvc3QgPSBuZXcgVVJMKGV2ZW50LnJlcXVlc3QudXJsKS5ob3N0bmFtZTsgfSBjYXRjaCAoZSkge30KICBpZiAoaG9zdCA9PT0gImZpcmVzdG9yZS5nb29nbGVhcGlzLmNvbSIgfHwgL1wuZ29vZ2xlYXBpc1wuY29tJC8udGVzdChob3N0KSkgcmV0dXJuOwogIGV2ZW50LnJlc3BvbmRXaXRoKAogICAgY2FjaGVzLm1hdGNoKGV2ZW50LnJlcXVlc3QsIHsgaWdub3JlU2VhcmNoOiB0cnVlIH0pLnRoZW4oZnVuY3Rpb24gKGhpdCkgewogICAgICB2YXIgbmV0d29yayA9IGZldGNoKGV2ZW50LnJlcXVlc3QpLnRoZW4oZnVuY3Rpb24gKHJlcykgewogICAgICAgIGlmIChyZXMgJiYgKHJlcy5vayB8fCByZXMudHlwZSA9PT0gIm9wYXF1ZSIpKSB7CiAgICAgICAgICB2YXIgY29weSA9IHJlcy5jbG9uZSgpOwogICAgICAgICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGNhY2hlKSB7CiAgICAgICAgICAgIGNhY2hlLnB1dChldmVudC5yZXF1ZXN0LCBjb3B5KS5jYXRjaChmdW5jdGlvbiAoKSB7fSk7CiAgICAgICAgICB9KTsKICAgICAgICB9CiAgICAgICAgcmV0dXJuIHJlczsKICAgICAgfSkuY2F0Y2goZnVuY3Rpb24gKCkgeyByZXR1cm4gaGl0OyB9KTsKICAgICAgLy8gUGFnZSBuYXZpZ2F0aW9uczogZnJlc2ggY29weSB3aGVuIG9ubGluZSwgY2FjaGUgd2hlbiBvZmZsaW5lLgogICAgICBpZiAoZXZlbnQucmVxdWVzdC5tb2RlID09PSAibmF2aWdhdGUiKSB7CiAgICAgICAgcmV0dXJuIG5ldHdvcmsudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICAgICAgICByZXR1cm4gcmVzIHx8IGNhY2hlcy5tYXRjaCgiLi4vaW5kZXguaHRtbCIsIHsgaWdub3JlU2VhcmNoOiB0cnVlIH0pOwogICAgICAgIH0pOwogICAgICB9CiAgICAgIHJldHVybiBoaXQgfHwgbmV0d29yazsKICAgIH0pCiAgKTsKfSk7Cg==");
         })
         .catch(function(){ /* cache above + built-in packer still cover offline */ });
     }
   })();
 
 
-  /* ---------- message board + usage count (this device only) ----------
-     This is a static page with no server, so comments and the open
-     count live in this browser only: other visitors cannot see them
-     and nothing is sent to the author. The copy buttons let a
-     comment be pasted into LINE / email so the author can receive
-     it. A shared board / real daily visitor count would need a
-     backend or form service. */
+  /* ---------- message board + today's users (Firebase / Firestore) ----------
+  Comments live in the Firestore "messages" collection and today's
+  unique devices in "daily_visitors" (one doc per date + device),
+  so everyone who opens the tool sees the same board and count,
+  anonymously, with no sign-in. Comments that cannot reach
+  Firestore yet (offline, or left over from the old on-device
+  board) stay in localStorage as a backup, show under
+  「本機舊留言／待同步」, and sync automatically once connected.
+  If Firebase cannot load at all, the board and count fall back
+  to that local backup and the rest of the tool keeps working. */
   var COMMENT_KEY = "photo-rename-comments-v1";
   var USAGE_KEY = "photo-rename-usage-v1";
-  var comments = [], usageData = { days: {}, total: 0 }, commentCat = "好用";
+  var DEVICE_KEY = "photo-rename-device-id-v1";
+  var localComments = []; // backup / waiting to sync
+  var remoteComments = null; // null until the first snapshot arrives
+  var remoteVisitors = null; // today's unique devices, once known
+  var usageData = { days: {}, total: 0}, commentCat = "好用";
+  var firebaseDb = null, boardState = "loading"; // loading | online | offline
+  var networkOffline = false, visitorFailed = false, visitorRegistered = false;
+  var syncInFlight = {};
+
   function loadJson(key, fallback){
-    try {
-      var v = JSON.parse(localStorage.getItem(key) || "null");
-      return v === null ? fallback : v;
-    } catch (e) { return fallback; }
+  try {
+  var v = JSON.parse(localStorage.getItem(key) || "null");
+  return v === null? fallback: v;
+  } catch (e) { return fallback;}
   }
   function saveJson(key, value){
-    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+  try { localStorage.setItem(key, JSON.stringify(value));} catch (e) {}
   }
   function todayKey(){
-    var d = new Date(), pad = function(n){ return (n < 10 ? "0" : "") + n; };
-    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  var d = new Date(), pad = function(n){ return (n < 10? "0": "") + n;};
+  return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
   }
+  function getDeviceId(){
+  var id = "";
+  try { id = localStorage.getItem(DEVICE_KEY) || "";} catch (e) {}
+  if (/^[A-Za-z0-9-]{8,80}$/.test(id)) return id;
+  if (window.crypto && crypto.randomUUID) id = crypto.randomUUID();
+  else id = "d" + Date.now().toString(36) + "-" +
+  Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 12);
+  try { localStorage.setItem(DEVICE_KEY, id);} catch (e) {}
+  return id;
+  }
+  var deviceId = getDeviceId();
+
   function recordUsageOnce(){
-    var saved = loadJson(USAGE_KEY, null);
-    if (saved && saved.days && typeof saved.total === "number") usageData = saved;
-    var today = todayKey();
-    usageData.days[today] = (usageData.days[today] || 0) + 1;
-    usageData.total += 1;
-    var keys = Object.keys(usageData.days).sort();
-    while (keys.length > 60) delete usageData.days[keys.shift()];
-    saveJson(USAGE_KEY, usageData);
+  var saved = loadJson(USAGE_KEY, null);
+  if (saved && saved.days && typeof saved.total === "number") usageData = saved;
+  var today = todayKey();
+  usageData.days[today] = (usageData.days[today] || 0) + 1;
+  usageData.total += 1;
+  var keys = Object.keys(usageData.days).sort();
+  while (keys.length > 60) delete usageData.days[keys.shift()];
+  saveJson(USAGE_KEY, usageData);
   }
   function renderUsage(){
-    var todayCount = usageData.days[todayKey()] || 0;
-    $("usageToday").textContent = todayCount;
-    $("usageTotal").textContent = usageData.total;
-    $("commentCount").textContent = comments.length;
-    $("usagePill").textContent = "今天這台裝置開啟 " + todayCount + " 次";
+  var localToday = usageData.days[todayKey()] || 0;
+  if (remoteVisitors!== null){
+  $("usageToday").textContent = remoteVisitors;
+  $("usageTodayLabel").textContent = "今天使用人數（人）";
+  $("usagePill").textContent = "今天有 " + remoteVisitors + " 人在用";
+  } else if (boardState === "loading" &&!visitorFailed){
+  $("usageToday").textContent = "…";
+  $("usageTodayLabel").textContent = "今天使用人數（人）";
+  $("usagePill").textContent = "今天有 … 人在用";
+  } else { /* offline backup: this device's own opens */
+  $("usageToday").textContent = localToday;
+  $("usageTodayLabel").textContent = "今天這台裝置開啟（次）";
+  $("usagePill").textContent = "今天這台裝置開啟 " + localToday + " 次";
+  }
+  $("usageTotal").textContent = usageData.total;
+  if (remoteComments!== null){
+  $("commentCount").textContent = remoteComments.length;
+  $("commentCountLabel").textContent = "留言（則）";
+  } else {
+  $("commentCount").textContent = localComments.length;
+  $("commentCountLabel").textContent = "這台裝置留言（則）";
+  }
+  }
+  function renderSyncStatus(){
+  var el = $("syncStatus");
+  if (networkOffline && remoteComments!== null)
+  el.textContent = "連線中斷，顯示最後同步的留言；連上後會自動更新。";
+  else if (boardState === "online")
+  el.textContent = "留言板已同步：所有人打開工具都看得到最新留言。";
+  else if (boardState === "loading")
+  el.textContent = "留言板同步中…先顯示這台裝置的備份。";
+  else
+  el.textContent = "目前連不上留言板，先顯示這台裝置的備份；連上後會自動同步，改名下載不受影響。";
   }
   function commentTime(ts){
-    var d = new Date(ts), pad = function(n){ return (n < 10 ? "0" : "") + n; };
-    return (d.getMonth() + 1) + "/" + d.getDate() + " " +
-      pad(d.getHours()) + ":" + pad(d.getMinutes());
+  var d = new Date(ts), pad = function(n){ return (n < 10? "0": "") + n;};
+  if (isNaN(d.getTime())) return "";
+  return (d.getMonth() + 1) + "/" + d.getDate() + " " +
+  pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
+  function pendingLocal(){
+  var remoteIds = {};
+  (remoteComments || []).forEach(function(c){ remoteIds[c.id] = true;});
+  var out = [];
+  localComments.forEach(function(c, i){
+  if (!remoteIds[messageDocId(c)]) out.push({ c: c, i: i});
+  });
+  return out;
+  }
+  function commentItemHtml(c, kind, index){
+  var badge = kind === "local"
+  ? '<span class="comment-badge">' + (c.legacy? "舊留言 · 待同步": "待同步") + "</span>"
+  : "";
+  var canDelete = kind === "local" || c.deviceId === deviceId;
+  return '<li class="comment-item">' +
+  '<div class="comment-meta"><span class="comment-cat">' + esc(c.cat || "其他") + "</span>" +
+  '<span class="comment-name">' + esc(c.name || "匿名") + "</span>" +
+  "<span>" + esc(commentTime(c.at)) + "</span>" + badge + "</div>" +
+  '<p class="comment-text">' + esc(c.text) + "</p>" +
+  '<div class="comment-ops">' +
+  '<button class="btn small" type="button" data-comment-copy="' + kind + ":" + index + '">複製這則留言</button>' +
+  (canDelete
+  ? '<button class="btn small danger" type="button" data-comment-del="' + kind + ":" + index + '">刪除</button>'
+  : "") +
+  "</div></li>";
   }
   function renderComments(){
-    $("commentEmpty").style.display = comments.length ? "none" : "block";
-    $("commentList").innerHTML = comments.map(function(c, i){
-      return '<li class="comment-item">' +
-        '<div class="comment-meta"><span class="comment-cat">' + esc(c.cat) + '</span>' +
-        '<span class="comment-name">' + esc(c.name || "匿名") + '</span>' +
-        '<span>' + esc(commentTime(c.at)) + '</span></div>' +
-        '<p class="comment-text">' + esc(c.text) + '</p>' +
-        '<div class="comment-ops">' +
-        '<button class="btn small" type="button" data-comment-copy="' + i + '">複製這則留言</button>' +
-        '<button class="btn small danger" type="button" data-comment-del="' + i + '">刪除</button>' +
-        '</div></li>';
-    }).join("");
-    renderUsage();
+  var pending = pendingLocal();
+  if (remoteComments!== null){
+  $("commentEmpty").style.display = remoteComments.length? "none": "block";
+  $("commentList").innerHTML = remoteComments.map(function(c, i){
+  return commentItemHtml(c, "remote", i);
+  }).join("");
+  $("commentLocalWrap").hidden = pending.length === 0;
+  $("commentLocalList").innerHTML = pending.map(function(entry){
+  return commentItemHtml(entry.c, "local", entry.i);
+  }).join("");
+  } else { /* not connected yet: local backup is the board */
+  $("commentEmpty").style.display = localComments.length? "none": "block";
+  $("commentList").innerHTML = localComments.map(function(c, i){
+  return commentItemHtml(c, "local", i);
+  }).join("");
+  $("commentLocalWrap").hidden = true;
+  $("commentLocalList").innerHTML = "";
   }
-  function renderCommunity(){ renderComments(); }
+  renderSyncStatus();
+  renderUsage();
+  }
+  function renderCommunity(){ renderComments();}
   function copyPlainText(text, done, failed){
-    function fallback(){
-      var ta = document.createElement("textarea");
-      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
-      document.body.appendChild(ta); ta.select();
-      try { document.execCommand("copy"); done(); }
-      catch (e) { failed(); }
-      ta.remove();
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(text).then(done, fallback);
-    } else fallback();
+  function fallback(){
+  var ta = document.createElement("textarea");
+  ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); done();}
+  catch (e) { failed();}
+  ta.remove();
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+  navigator.clipboard.writeText(text).then(done, fallback);
+  } else fallback();
   }
   function commentAsText(c){
-    return "【" + c.cat + "】" + (c.name || "匿名") + "（" +
-      commentTime(c.at) + "）：" + c.text;
+  return "" + (c.name || "匿名") + "（" +
+  commentTime(c.at) + "）：" + c.text;
   }
+  function visibleComments(){
+  if (remoteComments === null) return localComments.slice();
+  return remoteComments.concat(pendingLocal().map(function(e){ return e.c;}));
+  }
+  function findComment(ref){
+  var parts = String(ref).split(":"), kind = parts[0],
+  index = parseInt(parts[1], 10);
+  var list = kind === "remote"? (remoteComments || []): localComments;
+  return { kind: kind, index: index, comment: list[index] || null};
+  }
+
+  /* ----- Firestore sync ----- */
+  function messageDocId(c){
+  return "m_" + String(c.localId || "").replace(/[^A-Za-z0-9_-]/g, "_");
+  }
+  function syncPending(){
+  if (!firebaseDb) return;
+  localComments.slice().forEach(function(c){
+  var id = messageDocId(c);
+  if (syncInFlight[id]) return;
+  syncInFlight[id] = true;
+  var at = typeof c.at === "number" && c.at > 0? c.at: Date.now();
+  firebaseDb.collection("messages").doc(id).set({
+  name: c.name || "",
+  cat: c.cat || "其他",
+  text: String(c.text).slice(0, 500),
+  at: at,
+  deviceId: c.deviceId || deviceId,
+  createdAt: firebase.firestore.Timestamp.fromMillis(at)
+  }).then(function(){
+  delete syncInFlight[id];
+  localComments = localComments.filter(function(x){ return x.localId!== c.localId;});
+  saveJson(COMMENT_KEY, localComments);
+  renderComments();
+  }).catch(function(){
+  delete syncInFlight[id];
+  if (remoteComments === null && boardState!== "online"){
+  boardState = "offline";
+  renderComments();
+  }
+  });
+  });
+  }
+  function registerVisitor(){
+  if (!firebaseDb || visitorRegistered) return;
+  visitorRegistered = true;
+  firebaseDb.collection("daily_visitors").doc(todayKey() + "_" + deviceId).set({
+  date: todayKey(),
+  deviceId: deviceId,
+  lastSeen: firebase.firestore.FieldValue.serverTimestamp()
+  }, { merge: true}).catch(function(){ visitorRegistered = false;});
+  }
+  function initFirebase(){
+  if (typeof firebase === "undefined" ||!firebase.initializeApp ||!firebase.firestore){
+  boardState = "offline";
+  renderComments();
+  return;
+  }
+  try {
+  var firebaseConfig = {
+  apiKey: "AIzaSyDh9tNE4Y5NqGv1DDpfG4S4s9XNWsfa5vs",
+  authDomain: "easy-work-536e5.firebaseapp.com",
+  projectId: "easy-work-536e5",
+  storageBucket: "easy-work-536e5.firebasestorage.app",
+  messagingSenderId: "1001656824636",
+  appId: "1:1001656824636:web:93efe657bffc9d8666e439"
+  };
+  if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+  firebaseDb = firebase.firestore();
+  } catch (e) {
+  firebaseDb = null;
+  boardState = "offline";
+  renderComments();
+  return;
+  }
+  registerVisitor();
+  firebaseDb.collection("messages").orderBy("createdAt", "desc").limit(200)
+  .onSnapshot(function(snap){
+  remoteComments = snap.docs.map(function(doc){
+  var d = doc.data() || {};
+  var at = typeof d.at === "number"? d.at
+  : (d.createdAt && d.createdAt.toMillis? d.createdAt.toMillis(): Date.now());
+  return {
+  id: doc.id, name: d.name || "", cat: d.cat || "其他",
+  text: String(d.text || ""), at: at, deviceId: d.deviceId || ""
+  };
+  }).filter(function(c){ return c.text;});
+  boardState = "online";
+  networkOffline = false;
+  renderComments();
+  syncPending(); /* migrate old / offline comments up */
+  }, function(){
+  if (remoteComments === null) boardState = "offline";
+  renderComments();
+  });
+  firebaseDb.collection("daily_visitors").where("date", "==", todayKey())
+  .onSnapshot(function(snap){
+  remoteVisitors = snap.size;
+  visitorFailed = false;
+  renderUsage();
+  }, function(){
+  visitorFailed = true;
+  renderUsage();
+  });
+  /* Firestore retries quietly when offline; after a while, say so
+  and lean on the local backup until a snapshot lands. */
+  setTimeout(function(){
+  if (remoteComments === null && boardState === "loading"){
+  boardState = "offline";
+  renderComments();
+  }
+  }, 9000);
+  }
+  window.addEventListener("online", function(){
+  networkOffline = false;
+  if (boardState === "offline" && remoteComments === null) boardState = "loading";
+  registerVisitor();
+  syncPending();
+  renderComments();
+  });
+  window.addEventListener("offline", function(){
+  networkOffline = true;
+  if (remoteComments === null) boardState = "offline";
+  renderComments();
+  });
+
   $("commentCatSeg").addEventListener("click", function(e){
-    var btn = e.target.closest ? e.target.closest("button[data-cat]") : null;
-    if (!btn) return;
-    commentCat = btn.getAttribute("data-cat");
-    Array.prototype.forEach.call($("commentCatSeg").querySelectorAll("button"),
-      function(b){ b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+  var btn = e.target.closest? e.target.closest("button[data-cat]"): null;
+  if (!btn) return;
+  commentCat = btn.getAttribute("data-cat");
+  Array.prototype.forEach.call($("commentCatSeg").querySelectorAll("button"),
+  function(b){ b.setAttribute("aria-pressed", b === btn? "true": "false");});
   });
   $("commentSubmitBtn").addEventListener("click", function(){
-    var text = $("commentText").value.trim();
-    if (!text){
-      $("commentStatus").textContent = "先寫一句留言再送出，例如哪裡好用、哪裡要改。";
-      $("commentText").focus();
-      return;
-    }
-    comments.unshift({
-      name: $("commentName").value.trim().slice(0, 24),
-      cat: commentCat, text: text.slice(0, 500), at: Date.now()
-    });
-    if (comments.length > 200) comments.length = 200;
-    saveJson(COMMENT_KEY, comments);
-    $("commentText").value = "";
-    renderComments();
-    $("commentStatus").textContent =
-      "留言已留在這台裝置的留言板。其他人看不到、也不會自動傳給作者；想讓作者收到，按「複製這則留言」貼到 LINE 或 Email。";
+  var text = $("commentText").value.trim();
+  if (!text){
+  $("commentStatus").textContent = "先寫一句留言再送出，例如哪裡好用、哪裡要改。";
+  $("commentText").focus();
+  return;
+  }
+  localComments.unshift({
+  localId: deviceId + "-" + Date.now().toString(36) + "-" +
+  Math.random().toString(36).slice(2, 8),
+  name: $("commentName").value.trim().slice(0, 24),
+  cat: commentCat, text: text.slice(0, 500), at: Date.now(),
+  deviceId: deviceId
+  });
+  if (localComments.length > 200) localComments.length = 200;
+  saveJson(COMMENT_KEY, localComments);
+  $("commentText").value = "";
+  renderComments();
+  $("commentStatus").textContent = firebaseDb && boardState === "online"
+  ? "留言已送出，所有打開工具的人都看得到。"
+  : "留言已先存在這台裝置，連上網路後會自動同步到留言板。";
+  syncPending();
   });
   $("commentCopyAllBtn").addEventListener("click", function(){
-    if (!comments.length){
-      $("commentStatus").textContent = "還沒有留言可以複製，先寫一則吧。";
-      return;
-    }
-    copyPlainText(comments.map(commentAsText).join("\n"), function(){
-      $("commentStatus").textContent = "全部留言已複製，可以貼到 LINE 或 Email 傳給作者。";
-    }, function(){
-      $("commentStatus").textContent = "複製失敗，請手動選取留言文字複製。";
-    });
+  var all = visibleComments();
+  if (!all.length){
+  $("commentStatus").textContent = "還沒有留言可以複製，先寫一則吧。";
+  return;
+  }
+  copyPlainText(all.map(commentAsText).join("\n"), function(){
+  $("commentStatus").textContent = "全部留言已複製，可以貼到 LINE 或 Email 傳給作者。";
+  }, function(){
+  $("commentStatus").textContent = "複製失敗，請手動選取留言文字複製。";
   });
-  $("commentList").addEventListener("click", function(e){
-    var copyBtn = e.target.closest ? e.target.closest("[data-comment-copy]") : null;
-    var delBtn = e.target.closest ? e.target.closest("[data-comment-del]") : null;
-    if (copyBtn){
-      var c = comments[parseInt(copyBtn.getAttribute("data-comment-copy"), 10)];
-      if (!c) return;
-      copyPlainText(commentAsText(c), function(){
-        $("commentStatus").textContent = "這則留言已複製，可以貼到 LINE 或 Email 傳給作者。";
-      }, function(){
-        $("commentStatus").textContent = "複製失敗，請手動選取留言文字複製。";
-      });
-    } else if (delBtn){
-      comments.splice(parseInt(delBtn.getAttribute("data-comment-del"), 10), 1);
-      saveJson(COMMENT_KEY, comments);
-      renderComments();
-      $("commentStatus").textContent = "已刪除這則留言。";
-    }
   });
+  function onCommentListClick(e){
+  var copyBtn = e.target.closest? e.target.closest("[data-comment-copy]"): null;
+  var delBtn = e.target.closest? e.target.closest("[data-comment-del]"): null;
+  if (copyBtn){
+  var found = findComment(copyBtn.getAttribute("data-comment-copy"));
+  if (!found.comment) return;
+  copyPlainText(commentAsText(found.comment), function(){
+  $("commentStatus").textContent = "這則留言已複製，可以貼到 LINE 或 Email 傳給作者。";
+  }, function(){
+  $("commentStatus").textContent = "複製失敗，請手動選取留言文字複製。";
+  });
+  } else if (delBtn){
+  var target = findComment(delBtn.getAttribute("data-comment-del"));
+  if (!target.comment) return;
+  if (target.kind === "local"){
+  localComments.splice(target.index, 1);
+  saveJson(COMMENT_KEY, localComments);
+  renderComments();
+  $("commentStatus").textContent = "已刪除這則留言。";
+  } else if (firebaseDb){
+  var id = target.comment.id;
+  firebaseDb.collection("messages").doc(id).delete().then(function(){
+  $("commentStatus").textContent = "已刪除這則留言。";
+  }).catch(function(){
+  $("commentStatus").textContent = "刪除留言失敗，請連上網路後再試一次。";
+  });
+  }
+  }
+  }
+  $("commentList").addEventListener("click", onCommentListClick);
+  $("commentLocalList").addEventListener("click", onCommentListClick);
   function resetCommunity(){
-    comments = []; usageData = { days: {}, total: 0 };
-    try {
-      localStorage.removeItem(COMMENT_KEY);
-      localStorage.removeItem(USAGE_KEY);
-    } catch (e) {}
-    recordUsageOnce();
-    renderComments();
-    $("commentStatus").textContent = "";
+  /* Shared comments stay on the board; only this device's backup
+  and open-count reset. The device id is kept so today is not
+  counted twice. */
+  localComments = []; usageData = { days: {}, total: 0};
+  try {
+  localStorage.removeItem(COMMENT_KEY);
+  localStorage.removeItem(USAGE_KEY);
+  } catch (e) {}
+  recordUsageOnce();
+  renderComments();
+  $("commentStatus").textContent = "";
   }
   (function initCommunity(){
-    var saved = loadJson(COMMENT_KEY, []);
-    if (Array.isArray(saved)) comments = saved.filter(function(c){
-      return c && typeof c.text === "string";
-    });
-    recordUsageOnce();
-    renderComments();
+  var saved = loadJson(COMMENT_KEY, []);
+  if (Array.isArray(saved)) localComments = saved.filter(function(c){
+  return c && typeof c.text === "string" && c.text;
+  });
+  /* Comments from the old on-device board have no localId: mark
+  them legacy so they show as 舊留言 until they migrate up. */
+  localComments.forEach(function(c, i){
+  if (!c.localId){
+  c.legacy = true;
+  c.localId = deviceId + "-legacy-" + (c.at || 0) + "-" + i;
+  if (!c.deviceId) c.deviceId = deviceId;
+  }
+  });
+  if (localComments.length) saveJson(COMMENT_KEY, localComments);
+  recordUsageOnce();
+  renderComments();
+  initFirebase();
   })();
+
 
   /* ---------- English / Chinese toggle ----------
      The page is authored in Chinese; English mode translates the
@@ -5412,7 +5668,7 @@
     "已加到主畫面": "On home screen",
     "看加入主畫面步驟": "See home-screen steps",
     "解鎖成就徽章！": "Achievement unlocked!",
-    "選好照片、填上每一組的主檔名，工具會照順序幫你改名；改好後可以直接一張一張下載照片（不用解壓縮），也可以打包成 ZIP 下載；副檔名可以保持原格式、全部轉成 JPG、PNG 或 WEBP，也可以每張照片自己選（例如第 1、2、3 張 JPG、第 4、5 張 PNG，一次改完、一次下載完）；照片與設定會自動保存在這台裝置的瀏覽器裡，關掉頁面再開還在；照片太大時，下載前還可以一鍵壓縮，自己選要壓到多大。照片只在你的裝置上處理，不會上傳到任何地方。一次加很多張也沒關係，縮圖會先顯示小圖、慢慢載入，不會卡住；點縮圖可以放大看，確認沒選錯張再下載；對照表可以直接下載 Excel 方便對帳；手機還可以把這個工具加到主畫面，點圖示就打開；加到主畫面後離線也能開工具改名下載。右上角可以切換英文版、釘選常用風格，每張照片還可以打勾只下載選中的幾張。下載列會先顯示預估時間（例如 100 張直接下載約 36 秒、ZIP 約幾秒），有一張沒下到會自動重試，不用整批重下；下載完會跳出完成清單，顯示下了幾張、總共多大、有沒有哪張失敗；改了 50 張還沒下載時，會提醒你先下載備份再關掉頁面。照片可以用拖的換組，主檔名可以一次貼上很多個自動分組；頁面下方有留言板與這台裝置的開啟次數。": "Pick photos, fill in each group's main name, and the tool renames them in order. Download photos one by one (no unzipping) or packed as a ZIP. Extensions can stay original, all become JPG/PNG/WEBP, or be chosen per photo (1–3 JPG, 4–5 PNG) in one pass. Photos and settings auto-save in this device's browser; large photos can be compressed to a size you choose. Everything is processed on your device, never uploaded. Adding 100+ photos is fine — small thumbnails load gradually. Tap a thumbnail to enlarge and check it; download the mapping table as Excel; add the tool to your home screen and it even works offline. Top-right switches language and pins favourite styles, and each photo can be ticked to download only the selected ones. The download bar shows an estimated time first (100 photos direct ≈ 36s, ZIP a few seconds); a photo that fails retries automatically instead of redoing the batch; a completion list pops up showing how many downloaded, the total size, and any failures; and at 50 renamed-but-not-downloaded photos it reminds you to download a backup before closing. Photos can be dragged between groups, many main names can be pasted at once and split across groups automatically, and a message board plus this device's open count sit at the bottom of the page.",
+    "選好照片、填上每一組的主檔名，工具會照順序幫你改名；改好後可以直接一張一張下載照片（不用解壓縮），也可以打包成 ZIP 下載；副檔名可以保持原格式、全部轉成 JPG、PNG 或 WEBP，也可以每張照片自己選（例如第 1、2、3 張 JPG、第 4、5 張 PNG，一次改完、一次下載完）；照片與設定會自動保存在這台裝置的瀏覽器裡，關掉頁面再開還在；照片太大時，下載前還可以一鍵壓縮，自己選要壓到多大。照片只在你的裝置上處理，不會上傳到任何地方。一次加很多張也沒關係，縮圖會先顯示小圖、慢慢載入，不會卡住；點縮圖可以放大看，確認沒選錯張再下載；對照表可以直接下載 Excel 方便對帳；手機還可以把這個工具加到主畫面，點圖示就打開；加到主畫面後離線也能開工具改名下載。右上角可以切換英文版、釘選常用風格，每張照片還可以打勾只下載選中的幾張。下載列會先顯示預估時間（例如 100 張直接下載約 36 秒、ZIP 約幾秒），有一張沒下到會自動重試，不用整批重下；下載完會跳出完成清單，顯示下了幾張、總共多大、有沒有哪張失敗；改了 50 張還沒下載時，會提醒你先下載備份再關掉頁面。照片可以用拖的換組，主檔名可以一次貼上很多個自動分組；頁面下方有留言板與今天的使用人數，留言會即時同步給所有打開工具的人。": "Pick photos, fill in each group's main name, and the tool renames them in order. Download photos one by one (no unzipping) or packed as a ZIP. Extensions can stay original, all become JPG/PNG/WEBP, or be chosen per photo (1–3 JPG, 4–5 PNG) in one pass. Photos and settings auto-save in this device's browser; large photos can be compressed to a size you choose. Everything is processed on your device, never uploaded. Adding 100+ photos is fine — small thumbnails load gradually. Tap a thumbnail to enlarge and check it; download the mapping table as Excel; add the tool to your home screen and it even works offline. Top-right switches language and pins favourite styles, and each photo can be ticked to download only the selected ones. The download bar shows an estimated time first (100 photos direct ≈ 36s, ZIP a few seconds); a photo that fails retries automatically instead of redoing the batch; a completion list pops up showing how many downloaded, the total size, and any failures; and at 50 renamed-but-not-downloaded photos it reminds you to download a backup before closing. Photos can be dragged between groups, many main names can be pasted at once and split across groups automatically, and a message board plus today's user count sit at the bottom of the page, with comments syncing live to everyone who opens the tool.",
     "還沒有照片。按上方「＋ 加入照片」開始，可以分批一直加。": "No photos yet. Tap “＋ Add photos” above to start; batches are fine.",
     "加入後，這裡會即時顯示每一張改名後的檔名。": "Once added, every renamed filename shows here live.",
     "照片、主檔名、後綴、每張照片的副檔名選擇、風格和壓縮設定，都會自動存在": "Photos, main names, suffixes, per-photo extension choices, style and compression settings auto-save in ",
@@ -5491,8 +5747,21 @@
     "按住每張照片左邊的 ⠿ 拖（電腦也可以直接拖整列），拖到另一組的組別標題或照片上放開，主檔名就跟著換成那一組的；被擠到的照片會依序往後排。": "hold the ⠿ handle at the left of a photo and drag (on desktop you can drag the whole row); drop it on another group's heading or photo and its main name follows that group. Photos pushed past the boundary shift into the next group in order.",
     "拖到這裡換到這一組": "drop here to move into this group",
     "留言板 · 使用人數": "Message board · usage count",
-    "哪裡好用、哪裡要改，都可以在這裡留言。先說清楚：這是靜態工具、沒有後台伺服器，所以留言與開啟次數只存在這台裝置的瀏覽器裡，其他人看不到，也不會自動傳給作者；想讓作者收到，留言後按「複製留言」貼到 LINE 或 Email 就好。若要所有人共用留言與真實的今日使用人數，需要另外接後台或表單服務。": "Leave a note about what works well or what should change. To be clear: this is a static tool with no server, so comments and the open count live only in this device's browser — other people cannot see them and nothing is sent to the author automatically. To reach the author, copy your comment and paste it into LINE or email. A shared board and a real daily visitor count would need a backend or form service.",
+    "哪裡好用、哪裡要改，都可以在這裡留言，不用登入、可以匿名，名字留白會顯示「匿名」。留言會即時同步，所有打開工具的人都看得到，所以請不要寫電話、地址等個人資料。今天的使用人數以裝置計算：同一台裝置今天第一次打開計 1 人，重複打開不重複計。連不上網路時，留言會先存在這台裝置，連上後自動同步，改名與下載照常使用。": "Leave a note about what works well or what should change — no sign-in needed, anonymous is fine, and a blank name shows as “Anonymous”. Comments sync live and everyone who opens the tool can see them, so please do not post phone numbers, addresses or other personal details. Today's user count is per device: the first open of the day counts 1, repeat opens do not count again. If the network is unreachable, comments wait on this device and sync automatically once you are back online; renaming and downloading keep working either way.",
+    "今天使用人數（人）": "People using it today",
     "今天這台裝置開啟（次）": "Opened today on this device",
+    "留言（則）": "Comments",
+    "今天有 … 人在用": "People using it today: …",
+    "本機舊留言／待同步": "Old comments on this device / waiting to sync",
+    "待同步": "Waiting to sync",
+    "舊留言 · 待同步": "Old comment · waiting to sync",
+    "留言板已同步：所有人打開工具都看得到最新留言。": "Message board synced: everyone who opens the tool sees the latest comments.",
+    "留言板同步中…先顯示這台裝置的備份。": "Syncing the message board… showing this device's backup meanwhile.",
+    "目前連不上留言板，先顯示這台裝置的備份；連上後會自動同步，改名下載不受影響。": "Cannot reach the message board right now — showing this device's backup; it will sync automatically once reconnected, and renaming/downloading are unaffected.",
+    "連線中斷，顯示最後同步的留言；連上後會自動更新。": "Connection lost — showing the last synced comments; they will update automatically once reconnected.",
+    "留言已送出，所有打開工具的人都看得到。": "Comment posted — everyone who opens the tool can see it.",
+    "留言已先存在這台裝置，連上網路後會自動同步到留言板。": "Comment saved on this device first; it will sync to the board automatically once you are back online.",
+    "刪除留言失敗，請連上網路後再試一次。": "Could not delete the comment — please reconnect and try again.",
     "累計開啟（次）": "Opened in total",
     "這台裝置留言（則）": "Comments on this device",
     "你的名字（可留白）": "Your name (optional)",
@@ -5510,7 +5779,6 @@
     "刪除": "Delete",
     "匿名": "Anonymous",
     "先寫一句留言再送出，例如哪裡好用、哪裡要改。": "Write a comment first — what works well, or what should change.",
-    "留言已留在這台裝置的留言板。其他人看不到、也不會自動傳給作者；想讓作者收到，按「複製這則留言」貼到 LINE 或 Email。": "Your comment is on this device's board. Other people cannot see it and it is not sent to the author automatically; tap “Copy this comment” and paste it into LINE or email to reach the author.",
     "還沒有留言可以複製，先寫一則吧。": "No comments to copy yet — write one first.",
     "全部留言已複製，可以貼到 LINE 或 Email 傳給作者。": "All comments copied — paste them into LINE or email for the author.",
     "這則留言已複製，可以貼到 LINE 或 Email 傳給作者。": "Comment copied — paste it into LINE or email for the author.",
@@ -5702,6 +5970,7 @@
     [/^JPG (\d+) 張$/, "JPG $1"],
     [/^PNG (\d+) 張$/, "PNG $1"],
     [/^WEBP (\d+) 張$/, "WEBP $1"],
+    [/^今天有 (\d+) 人在用$/, "$1 people using it today"],
     [/^今天這台裝置開啟 (\d+) 次$/, "Opened $1 time(s) today on this device"],
     [/^已一次貼上 (\d+) 個主檔名，自動分到第 (\d+)～(\d+) 組。$/, "Pasted $1 main names at once, split across groups $2-$3 automatically."],
     [/^已一次貼上 (\d+) 個主檔名，自動分到第 (\d+)～(\d+) 組，預覽已更新。$/, "Pasted $1 main names at once, split across groups $2-$3 automatically; preview updated."],
@@ -5745,9 +6014,9 @@
     "照片改名工具圖示": "Photo rename tool icon",
     "放大預覽的照片": "Enlarged preview photo",
     "留言板與使用人數": "Message board and usage count",
-    "這台裝置的使用次數": "Usage count on this device",
+    "使用人數與留言統計": "User count and comment statistics",
     "按住拖曳換組": "Hold and drag to change group",
-    "靜態工具沒有後台伺服器，這是這台裝置今天開啟工具的次數，不是所有使用者的即時人數": "Static tool with no server: this is how many times this device opened the tool today, not a live count of all users",
+    "今天第一次打開工具的裝置計 1 人，同一台裝置今天重複打開不重複計；連不上時顯示這台裝置的本機備份": "Each device counts once on its first open today; repeat opens on the same device do not count again. If unreachable, this device's local backup is shown",
   };
   var EN_ATTR_PATTERNS = [
     [/^放大預覽第 (\d+) 張照片（(.+)）$/, "Enlarge photo $1 ($2)"],
@@ -5782,7 +6051,7 @@
     if (!el) return true;
     if (/^(SCRIPT|STYLE|TEXTAREA|INPUT|SELECT)$/.test(el.tagName) &&
         el.tagName !== "SELECT") return true;
-    if (el.closest && el.closest(".mono, .names .orig, textarea, script, style")) return true;
+    if (el.closest && el.closest(".mono, .names .orig, .comment-text, .comment-name, textarea, script, style")) return true;
     return false;
   }
   function applyI18n(){
