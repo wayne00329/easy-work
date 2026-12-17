@@ -109,7 +109,7 @@
   body{
     margin:0; background:var(--bg); color:var(--ink);
     font-family:"Noto Sans TC",-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
-    padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 92px);
+    padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 140px);
   }
   button,input,select,textarea{font:inherit;color:inherit}
   button{min-height:40px;cursor:pointer}
@@ -221,6 +221,7 @@
   .list-head .spacer{flex:1}
   .list-foot{padding:14px 16px 18px;border-top:1px dashed var(--line);text-align:center}
   .list-foot p{color:var(--muted);font-size:12.5px;line-height:1.6;margin:9px 0 0}
+  .list-foot p b{color:var(--ink)}
   #previewCard.drop-over{outline:2px dashed var(--accent);outline-offset:-6px}
   .rows{list-style:none;margin:0;padding:6px}
   .row{
@@ -258,6 +259,8 @@
   .iconbtn:hover{border-color:var(--line);color:var(--ink);background:var(--panel)}
   .iconbtn:disabled{opacity:.3;cursor:default}
   .iconbtn.rm:hover{color:var(--danger);border-color:var(--danger)}
+  .iconbtn.dl{color:var(--accent);font-weight:900}
+  .iconbtn.dl:hover{border-color:var(--accent);color:var(--accent)}
   .group-sep{
     display:flex;align-items:center;gap:10px;margin:10px 8px 2px;color:var(--muted);
     font-size:12px;font-weight:900;letter-spacing:.06em;
@@ -288,14 +291,16 @@
   .actionbar .summary .fine{color:var(--muted);font-weight:500;font-size:12.5px;display:block}
   .actionbar .btn.primary{padding:10px 22px;font-size:15.5px;border-radius:11px}
   @media (max-width:560px){
+    body{padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 200px)}
     .thumb{width:48px;height:48px}
     .row{gap:9px;padding:7px 4px}
     .row .idx{display:none}
     .groupchip{display:none}
-    .actionbar .btn.primary{flex:1}
+    .actionbar .btn.primary{flex:1 1 40%;line-height:1.35}
     .actionbar .summary .fine{display:none}
     .actionbar .btn{padding:8px 12px;font-size:13.5px}
     .names .new{font-size:15px}
+    .iconbtn{width:36px;height:36px;min-height:36px}
   }
   .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   ::placeholder{color:var(--muted);opacity:.75}
@@ -474,7 +479,7 @@
         </select>
       </div>
     </div>
-    <p>選好照片、填上每一組的主檔名，工具會照順序幫你改名並打包下載。照片只在你的裝置上處理，不會上傳到任何地方。</p>
+    <p>選好照片、填上每一組的主檔名，工具會照順序幫你改名；改好後可以直接一張一張下載照片（不用解壓縮），也可以打包成 ZIP 下載。照片只在你的裝置上處理，不會上傳到任何地方。</p>
     <div class="pattern mono" aria-hidden="true">
       <span class="chip">aaa.<b>A</b>.jpg</span><span class="chip">aaa.<b>B</b>.jpg</span><span class="chip">aaa.<b>C</b>.jpg</span><span class="chip">aaa.<b>D</b>.jpg</span><span class="chip">aaa.<b>E</b>.jpg</span>
       <span class="dots">→</span>
@@ -500,7 +505,7 @@
             <p class="big">把照片拖到這裡</p>
             <p class="small">或按下面的按鈕選取（可多選，可分批重複加入）</p>
             <button class="btn primary" id="pickBtn" type="button">＋ 加入照片</button>
-            <input class="sr-only" type="file" id="fileInput" accept="image/*" multiple>
+            <input type="file" id="fileInput" accept="image/*" multiple hidden>
           </div>
         </div>
       </section>
@@ -608,6 +613,7 @@
       <div class="list-foot" id="listFoot" hidden>
         <button class="btn" type="button" id="addBtn2">＋ 加入更多照片（接在最後面）</button>
         <p>還可以繼續分批加入，新的照片會照加入順序排進清單；也可以直接把照片拖到這個清單上。</p>
+        <p><b>直接下載照片（不用解壓縮）</b>：按下方按鈕，改好名字的照片會一張一張直接下載，就是原本的 .jpg、.png 等格式，不用解壓縮。第一次這樣下載，瀏覽器可能會跳出「允許下載多個檔案」的提示，請按「允許」，不然可能只下載到第一張。每張照片右邊的 ⬇ 按鈕，可以單張下載那一張改好名字的照片。</p>
         <p id="saveHint"></p>
       </div>
     </section>
@@ -619,6 +625,7 @@
     <div class="summary" id="summary">尚未選照片</div>
     <button class="btn" type="button" id="copyBtn" disabled>複製檔名清單</button>
     <button class="btn" type="button" id="csvBtn" disabled>下載對照表</button>
+    <button class="btn primary" type="button" id="directBtn" disabled>直接下載照片（不用解壓縮）</button>
     <button class="btn primary" type="button" id="zipBtn" disabled>一鍵下載全部照片（ZIP）</button>
   </div>
 </div>
@@ -834,6 +841,7 @@
         '<span class="groupchip">第 ' + (r.group + 1) + ' 組' +
           (r.letter ? ' · ' + esc(r.letter) : '') + '</span>' +
         '<span class="ops">' +
+          '<button type="button" class="iconbtn dl" data-act="dl" data-i="' + i + '" ' + ((!r.main && !r.letter) ? "disabled" : "") + ' aria-label="下載這張照片（' + esc(r.newName) + '）" title="下載這張（改好名字，不用解壓縮）">⬇</button>' +
           '<button type="button" class="iconbtn" data-act="up" data-i="' + i + '" ' + (i === 0 ? "disabled" : "") + ' aria-label="往上移">↑</button>' +
           '<button type="button" class="iconbtn" data-act="down" data-i="' + i + '" ' + (i === total - 1 ? "disabled" : "") + ' aria-label="往下移">↓</button>' +
           '<button type="button" class="iconbtn rm" data-act="rm" data-i="' + i + '" aria-label="移除這張">✕</button>' +
@@ -853,6 +861,7 @@
 
     var ready = total > 0 && msgs.length === 0 && !state.busy;
     $("zipBtn").disabled = !ready;
+    $("directBtn").disabled = !ready;
     $("copyBtn").disabled = !ready;
     $("csvBtn").disabled = !ready;
 
@@ -863,9 +872,10 @@
       sum.innerHTML = total + " 張 · " + groups + " 組<span class=\"warn\">" + esc(msgs[0]) + "</span>";
     } else {
       sum.innerHTML = total + " 張 · " + groups + " 組，可以下載了" +
-        "<span class=\"fine\">" + (canPickSaveLocation()
-          ? "按右邊按鈕，會先跳出視窗讓你選儲存位置與檔名，再打包下載全部改好檔名的照片，ZIP 裡附對照表"
-          : "按右邊按鈕，一次打包下載全部改好檔名的照片到預設下載資料夾，ZIP 裡附對照表；想自己選位置，可在瀏覽器設定開啟「下載前先詢問儲存位置」") +
+        "<span class=\"fine\">「直接下載照片」不用解壓縮，一張一張下載，瀏覽器跳出「允許下載多個檔案」提示請按允許；" +
+        (canPickSaveLocation()
+          ? "「ZIP」會先跳出視窗讓你選儲存位置與檔名，裡面附對照表"
+          : "「ZIP」一次打包下載到預設下載資料夾，裡面附對照表") +
         "</span>";
     }
     $("saveHint").textContent = canPickSaveLocation()
@@ -947,7 +957,14 @@
     if (!btn) return;
     var i = parseInt(btn.getAttribute("data-i"), 10);
     var act = btn.getAttribute("data-act");
-    if (act === "rm"){
+    if (act === "dl"){
+      var r = plan()[i];
+      if (!r.main && !r.letter) return;
+      shutterFlash(); // film style only: camera-shutter flash on download
+      downloadBlob(state.files[i].file, r.newName);
+      showOk("已下載「" + r.newName + "」，不用解壓縮，直接就是改好名字的照片。");
+      return;
+    } else if (act === "rm"){
       URL.revokeObjectURL(state.files[i].url);
       state.files.splice(i, 1);
     } else if (act === "up" && i > 0){
@@ -1103,9 +1120,15 @@
     });
   }
   var SAVE_SETTING_HINT = "想每次自己選儲存位置，可在瀏覽器設定開啟「下載前先詢問儲存位置」（Chrome／Edge：設定 → 下載）。";
-  function downloadOneByOne(p){
+  function downloadOneByOne(p, onEach, onDone){
+    var total = state.files.length;
+    if (!total){ if (onDone) onDone(); return; }
     state.files.forEach(function(item, i){
-      setTimeout(function(){ downloadBlob(item.file, p[i].newName); }, i * 350);
+      setTimeout(function(){
+        downloadBlob(item.file, p[i].newName);
+        if (onEach) onEach(i + 1, total);
+        if (i === total - 1 && onDone) onDone();
+      }, i * 350);
     });
   }
   function stamp(){
@@ -1133,6 +1156,30 @@
     downloadBlob(new Blob([csvText(plan())], { type: "text/csv;charset=utf-8" }),
                  "檔名對照表-" + stamp() + ".csv");
     showOk("對照表已下載（CSV，可用 Excel 開啟）。");
+  });
+
+  $("directBtn").addEventListener("click", function(){
+    var p = plan();
+    if (!state.files.length || problems(p).length || state.busy) return;
+    var btn = $("directBtn");
+    var total = state.files.length;
+    shutterFlash(); // film style only: camera-shutter flash on download
+    state.busy = true;
+    btn.textContent = "下載中… 0/" + total;
+    render();
+    btn.disabled = true;
+    showOk("正在逐張下載 " + total + " 張改好名字的照片，不用解壓縮，照片會存到瀏覽器預設的下載資料夾。" +
+           "如果瀏覽器跳出「允許下載多個檔案」的提示，請按「允許」，不然可能只下載到第一張。");
+    downloadOneByOne(p, function(doneCount){
+      btn.textContent = "下載中… " + doneCount + "/" + total;
+    }, function(){
+      state.busy = false;
+      btn.textContent = "直接下載照片（不用解壓縮）";
+      render();
+      showOk("已送出 " + total + " 張照片逐張下載，不用解壓縮。" +
+             "如果只下載到第一張，表示瀏覽器擋住了多檔案下載：請在瀏覽器跳出的提示按「允許」，" +
+             "或到瀏覽器設定允許這個網站下載多個檔案後，再按一次「直接下載照片（不用解壓縮）」。");
+    });
   });
 
   $("zipBtn").addEventListener("click", function(){
