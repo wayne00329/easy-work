@@ -1,9 +1,19 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" data-theme="fresh">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
+<script>
+  // Restore the remembered page style before first paint (no flash of default).
+  (function(){
+    try{
+      var t = localStorage.getItem("photo-rename-theme");
+      var ok = ["fresh","night","blueprint","warm","mono","film","sakura","stars","waves"];
+      if (ok.indexOf(t) >= 0) document.documentElement.setAttribute("data-theme", t);
+    }catch(e){}
+  })();
+</script>
 <link rel="icon" href="data:," />
 <title>照片批次改名工具</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,20 +21,88 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
-  :root{
-    --bg:#e9edf1; --panel:#ffffff; --panel2:#f4f6f8; --ink:#16202b; --muted:#5d6b7a;
-    --line:#d7dee6; --accent:#0f766e; --accent-ink:#ffffff; --accent-soft:#e0f2f0;
-    --amber:#b45309; --amber-soft:#fdf0dd; --danger:#b42318; --danger-soft:#fdecea;
+  /* ---------- page styles (themes) ---------- */
+  :root{ /* 清新淺色 (default): white + teal */
+    color-scheme:light;
+    --bg:#f2f7f5; --panel:#ffffff; --panel-solid:#ffffff; --panel2:#eef4f2;
+    --ink:#16202b; --muted:#55666f; --line:#d5e2dd;
+    --accent:#0f766e; --accent-ink:#ffffff; --accent-soft:#dff2ee;
+    --amber:#b45309; --amber-soft:#fdf0dd;
+    --danger:#b42318; --danger-ink:#ffffff; --danger-soft:#fdecea;
     --ok:#067647; --shadow:0 1px 2px rgba(22,32,43,.06),0 8px 24px rgba(22,32,43,.06);
     --radius:14px;
   }
-  @media (prefers-color-scheme: dark){
-    :root{
-      --bg:#0e141b; --panel:#18222d; --panel2:#1f2b38; --ink:#e8eef4; --muted:#9fb0c0;
-      --line:#2c3b4a; --accent:#2dd4bf; --accent-ink:#06231f; --accent-soft:#123b36;
-      --amber:#fbbf24; --amber-soft:#3a2c10; --danger:#f97066; --danger-soft:#3d1a16;
-      --ok:#32d583; --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
-    }
+  html[data-theme="night"]{ /* 深色夜間 */
+    color-scheme:dark;
+    --bg:#12161c; --panel:#1d242e; --panel-solid:#1d242e; --panel2:#262f3b;
+    --ink:#eef2f6; --muted:#a7b3c0; --line:#333e4a;
+    --accent:#2dd4bf; --accent-ink:#052e2a; --accent-soft:#123b36;
+    --amber:#fbbf24; --amber-soft:#3a2c10;
+    --danger:#f97066; --danger-ink:#3d0f0a; --danger-soft:#3d1a16;
+    --ok:#32d583; --shadow:0 1px 2px rgba(0,0,0,.45),0 8px 24px rgba(0,0,0,.4);
+  }
+  html[data-theme="blueprint"]{ /* 工程藍圖: deep blue, white lines */
+    color-scheme:dark;
+    --bg:#0a346e; --panel:#0e478c; --panel-solid:#0e478c; --panel2:#0c3d78;
+    --ink:#ffffff; --muted:#c3dbf7; --line:rgba(255,255,255,.65);
+    --accent:#ffffff; --accent-ink:#0a346e; --accent-soft:rgba(255,255,255,.16);
+    --amber:#ffd166; --amber-soft:rgba(255,209,102,.18);
+    --danger:#ffb3ab; --danger-ink:#5c1408; --danger-soft:rgba(255,179,171,.18);
+    --ok:#a7f3c9; --shadow:0 1px 2px rgba(0,20,50,.35),0 8px 24px rgba(0,20,50,.3);
+  }
+  html[data-theme="warm"]{ /* 暖陽橘 */
+    color-scheme:light;
+    --bg:#fff6ea; --panel:#fffdf8; --panel-solid:#fffdf8; --panel2:#fff0dc;
+    --ink:#3f2a1d; --muted:#84644e; --line:#f0d9c0;
+    --accent:#c2410c; --accent-ink:#ffffff; --accent-soft:#ffedd5;
+    --amber:#b45309; --amber-soft:#fdeeda;
+    --danger:#b42318; --danger-ink:#ffffff; --danger-soft:#fdecea;
+    --ok:#067647; --shadow:0 1px 2px rgba(120,72,20,.08),0 8px 24px rgba(120,72,20,.08);
+  }
+  html[data-theme="mono"]{ /* 極簡黑白 */
+    color-scheme:light;
+    --bg:#f4f4f4; --panel:#ffffff; --panel-solid:#ffffff; --panel2:#ededed;
+    --ink:#111111; --muted:#5f5f5f; --line:#c9c9c9;
+    --accent:#111111; --accent-ink:#ffffff; --accent-soft:#e4e4e4;
+    --amber:#111111; --amber-soft:#e9e9e9;
+    --danger:#000000; --danger-ink:#ffffff; --danger-soft:#e0e0e0;
+    --ok:#111111; --shadow:0 1px 2px rgba(0,0,0,.08),0 8px 24px rgba(0,0,0,.06);
+  }
+  html[data-theme="film"]{ /* 底片膠卷 (animated) */
+    color-scheme:dark;
+    --bg:#17120e; --panel:rgba(40,31,24,.95); --panel-solid:#28201a; --panel2:#332820;
+    --ink:#f7ecd9; --muted:#cdb69c; --line:#5d4a37;
+    --accent:#e8a33d; --accent-ink:#2a1a05; --accent-soft:#46331b;
+    --amber:#ffb84d; --amber-soft:#3f2e18;
+    --danger:#ff9d8a; --danger-ink:#4a1408; --danger-soft:#4a211b;
+    --ok:#b5d99a; --shadow:0 1px 2px rgba(0,0,0,.5),0 10px 28px rgba(0,0,0,.45);
+  }
+  html[data-theme="sakura"]{ /* 櫻花飄落 (animated) */
+    color-scheme:light;
+    --bg:#fff5f7; --panel:rgba(255,255,255,.93); --panel-solid:#ffffff; --panel2:#ffeef3;
+    --ink:#43222e; --muted:#85596a; --line:#f0c9d6;
+    --accent:#b02a4f; --accent-ink:#ffffff; --accent-soft:#ffe0ea;
+    --amber:#c2255c; --amber-soft:#ffe4ee;
+    --danger:#b42318; --danger-ink:#ffffff; --danger-soft:#fdecea;
+    --ok:#067647; --shadow:0 1px 2px rgba(150,60,90,.08),0 8px 24px rgba(150,60,90,.09);
+  }
+  html[data-theme="stars"]{ /* 流星夜空 (animated) */
+    color-scheme:dark;
+    --bg:#070d24; --panel:rgba(20,28,56,.92); --panel-solid:#141c38; --panel2:#1d2850;
+    --ink:#eef2ff; --muted:#aebbe6; --line:#37457f;
+    --accent:#ffd166; --accent-ink:#2a1e04; --accent-soft:#2e2c55;
+    --amber:#ffd166; --amber-soft:#33305e;
+    --danger:#ff9d94; --danger-ink:#4a1008; --danger-soft:#3d1d33;
+    --ok:#8fe3b0; --shadow:0 1px 2px rgba(0,0,20,.5),0 10px 28px rgba(0,0,20,.45);
+  }
+  html[data-theme="waves"]{ /* 海浪 (animated) */
+    color-scheme:light;
+    --bg:#e8f7fb; --panel:rgba(255,255,255,.92); --panel-solid:#ffffff; --panel2:#e1f2f7;
+    --ink:#0b3542; --muted:#4a6d7a; --line:#b9dde8;
+    --accent:#0369a1; --accent-ink:#ffffff; --accent-soft:#d9f1f8;
+    --amber:#b45309; --amber-soft:#fdf0dd;
+    --danger:#b42318; --danger-ink:#ffffff; --danger-soft:#fdecea;
+    --ok:#067647; --shadow:0 1px 2px rgba(3,80,110,.08),0 8px 24px rgba(3,80,110,.1);
   }
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
@@ -36,7 +114,27 @@
   button,input,select,textarea{font:inherit;color:inherit}
   button{min-height:40px;cursor:pointer}
   .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-  .wrap{max-width:1120px;margin:0 auto;padding:20px 16px 8px}
+  .wrap{max-width:1120px;margin:0 auto;padding:20px 16px 8px;position:relative;z-index:1}
+  body,.card,.btn,.pattern .chip,.theme-picker,.actionbar,textarea,
+  input[type="text"],input[type="number"],.seg,.drop,.livefmt,.thumb{
+    transition:background-color .35s ease,color .35s ease,border-color .35s ease;
+  }
+
+  /* ---------- intro + style picker (top right) ---------- */
+  .intro-top{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px 16px}
+  .intro-top h1{flex:1 1 300px}
+  .theme-picker{
+    margin-left:auto;flex:none;display:flex;align-items:center;gap:6px;
+    background:var(--panel-solid);border:1px solid var(--line);border-radius:999px;
+    padding:5px 8px 5px 14px;box-shadow:var(--shadow);
+  }
+  .theme-picker label{font-size:13.5px;font-weight:900;color:var(--muted);white-space:nowrap}
+  .theme-picker select{
+    border:0;background:transparent;font-weight:700;font-size:14.5px;
+    padding:6px 2px;min-height:36px;cursor:pointer;outline:none;max-width:11em;
+  }
+  .theme-picker select:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+  .theme-picker select option{color:#16202b;background:#ffffff}
   .intro h1{font-size:clamp(24px,4.5vw,34px);font-weight:900;letter-spacing:.01em;margin:4px 0 8px;line-height:1.25}
   .intro p{margin:0;color:var(--muted);font-size:15px;line-height:1.7;max-width:44em}
   .pattern{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px;align-items:center}
@@ -53,6 +151,8 @@
     background:var(--accent);color:var(--accent-ink);
     display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;
   }
+
+  /* ---------- layout ---------- */
   .layout{display:grid;grid-template-columns:360px 1fr;gap:16px;align-items:start}
   @media (max-width:860px){.layout{grid-template-columns:1fr}}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
@@ -60,6 +160,8 @@
   .card-body{padding:16px}
   .card h2{font-size:16px;font-weight:900;margin:0 0 4px;display:flex;align-items:center;gap:8px}
   .card .sub{color:var(--muted);font-size:13px;line-height:1.6;margin:0 0 12px}
+
+  /* ---------- dropzone ---------- */
   .drop{
     border:2px dashed var(--line);border-radius:var(--radius);background:var(--panel2);
     padding:26px 16px;text-align:center;transition:border-color .15s,background .15s;
@@ -68,6 +170,7 @@
   .drop .big{font-size:17px;font-weight:900;margin:0 0 4px}
   .drop .small{color:var(--muted);font-size:13px;margin:0 0 14px;line-height:1.6}
   .drop svg{display:block;margin:0 auto 10px;color:var(--accent)}
+
   .btn{
     display:inline-flex;align-items:center;justify-content:center;gap:7px;
     border:1px solid var(--line);background:var(--panel);color:var(--ink);
@@ -79,6 +182,8 @@
   .btn.small{min-height:38px;padding:5px 12px;font-size:13.5px;border-radius:8px}
   .btn.danger:hover{border-color:var(--danger);color:var(--danger)}
   .btnrow{display:flex;flex-wrap:wrap;gap:8px}
+
+  /* ---------- form controls ---------- */
   .field{margin-top:14px}
   .field > label{display:block;font-size:13.5px;font-weight:900;margin-bottom:6px}
   .field .hint{color:var(--muted);font-size:12.5px;line-height:1.6;margin-top:6px}
@@ -103,6 +208,8 @@
   .livefmt .lab{font-weight:900;font-size:12.5px;color:var(--amber)}
   .livefmt .ex{font-size:15.5px}
   .livefmt .ex b{color:var(--amber);font-weight:900}
+
+  /* ---------- file list ---------- */
   .list-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid var(--line)}
   .list-head h2{margin:0;font-size:16px;font-weight:900}
   .list-head .count{color:var(--muted);font-size:13.5px;font-weight:700}
@@ -111,9 +218,16 @@
   .list-foot p{color:var(--muted);font-size:12.5px;line-height:1.6;margin:9px 0 0}
   #previewCard.drop-over{outline:2px dashed var(--accent);outline-offset:-6px}
   .rows{list-style:none;margin:0;padding:6px}
-  .row{display:flex;align-items:center;gap:12px;padding:8px;border-radius:10px}
+  .row{
+    display:flex;align-items:center;gap:12px;padding:8px;border-radius:10px;
+  }
   .row:hover{background:var(--panel2)}
   .row.dragging{opacity:.4}
+  .row.dup{background:var(--danger-soft)}
+  .duptag{
+    background:var(--danger);color:var(--danger-ink);border-radius:6px;font-size:11.5px;
+    font-weight:900;padding:2px 7px;white-space:nowrap;vertical-align:2px;
+  }
   .row.drop-before{box-shadow:inset 0 2px 0 var(--accent)}
   .row .idx{width:26px;flex:none;text-align:right;color:var(--muted);font-size:13px;font-weight:700}
   .thumb{
@@ -130,7 +244,6 @@
     flex:none;background:var(--accent-soft);color:var(--accent);border-radius:999px;
     font-size:12px;font-weight:900;padding:4px 10px;white-space:nowrap;
   }
-  @media (prefers-color-scheme:dark){.groupchip{color:var(--accent)}}
   .row .ops{display:flex;gap:2px;flex:none}
   .iconbtn{
     width:38px;height:38px;min-height:38px;border:1px solid transparent;background:transparent;
@@ -140,19 +253,28 @@
   .iconbtn:hover{border-color:var(--line);color:var(--ink);background:var(--panel)}
   .iconbtn:disabled{opacity:.3;cursor:default}
   .iconbtn.rm:hover{color:var(--danger);border-color:var(--danger)}
-  .group-sep{display:flex;align-items:center;gap:10px;margin:10px 8px 2px;color:var(--muted);font-size:12px;font-weight:900;letter-spacing:.06em}
+  .group-sep{
+    display:flex;align-items:center;gap:10px;margin:10px 8px 2px;color:var(--muted);
+    font-size:12px;font-weight:900;letter-spacing:.06em;
+  }
   .group-sep::after{content:"";flex:1;border-top:1px solid var(--line)}
   .group-sep .gname{color:var(--ink);letter-spacing:0;font-size:13px}
   .empty{padding:34px 20px;text-align:center;color:var(--muted);line-height:1.8;font-size:14.5px}
   .empty .exmap{display:inline-block;text-align:left;margin-top:10px;font-size:13.5px;line-height:2}
   .empty .exmap b{color:var(--amber)}
-  .alert{border-radius:10px;padding:11px 14px;font-size:14px;line-height:1.65;margin:12px 16px 4px;display:none}
+
+  .alert{
+    border-radius:10px;padding:11px 14px;font-size:14px;line-height:1.65;margin:12px 16px 4px;
+    display:none;
+  }
   .alert.show{display:block}
   .alert.err{background:var(--danger-soft);color:var(--danger)}
   .alert.ok{background:var(--accent-soft);color:var(--accent)}
+
+  /* ---------- sticky action bar ---------- */
   .actionbar{
     position:fixed;left:0;right:0;bottom:0;z-index:20;
-    background:var(--panel);border-top:1px solid var(--line);box-shadow:0 -6px 24px rgba(22,32,43,.10);
+    background:var(--panel-solid);border-top:1px solid var(--line);box-shadow:0 -6px 24px rgba(22,32,43,.10);
     padding:10px 16px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   }
   .actionbar .inner{max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -171,12 +293,182 @@
     .names .new{font-size:15px}
   }
   .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  ::placeholder{color:var(--muted);opacity:.75}
+
+  /* ---------- decorative theme backgrounds ---------- */
+  html[data-theme="blueprint"] body{
+    background-color:var(--bg);
+    background-image:
+      linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px);
+    background-size:28px 28px;
+  }
+  html[data-theme="blueprint"] .card{border:1.5px solid rgba(255,255,255,.8)}
+  html[data-theme="blueprint"] .seg button[aria-pressed="true"]{background:#ffffff;color:#0a346e}
+  html[data-theme="warm"] body{background-image:linear-gradient(180deg,#fff8ec,#ffedd5)}
+  html[data-theme="film"] body{background-image:radial-gradient(ellipse at 50% 0%,#2b2118,#17120e 70%)}
+  html[data-theme="sakura"] body{background-image:linear-gradient(180deg,#fff7f9,#ffe9f0)}
+  html[data-theme="stars"] body{background-image:radial-gradient(ellipse at 50% -10%,#1a2a63,#070d24 68%)}
+  html[data-theme="waves"] body{background-image:linear-gradient(180deg,#eefafd,#d3eff8)}
+
+  /* Animated layers: hidden (and not animating) unless their style is selected. */
+  .fx-back{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+  .fx-front{position:fixed;inset:0;z-index:15;pointer-events:none;overflow:hidden}
+  .fx-film,.fx-stars,.fx-petals,.fx-waves{display:none}
+  html[data-theme="film"] .fx-film{display:block}
+  html[data-theme="stars"] .fx-stars{display:block}
+  html[data-theme="sakura"] .fx-petals{display:block}
+  html[data-theme="waves"] .fx-waves{display:block}
+
+  /* 底片膠卷: film strips slowly scrolling down both edges */
+  .fx-film{position:absolute;inset:0}
+  .fx-film .strip{
+    --hx1:5px; --hx2:35px; --fx:17px;
+    position:absolute;top:0;bottom:0;width:48px;opacity:.85;
+    background-image:
+      repeating-linear-gradient(180deg,rgba(247,236,217,.9) 0 14px,transparent 14px 28px),
+      repeating-linear-gradient(180deg,rgba(247,236,217,.9) 0 14px,transparent 14px 28px),
+      repeating-linear-gradient(180deg,rgba(232,163,61,.30) 0 34px,transparent 34px 40px),
+      linear-gradient(#120e0a,#120e0a);
+    background-size:8px 28px,8px 28px,14px 40px,100% 100%;
+    background-position:var(--hx1) 0,var(--hx2) 0,var(--fx) 0,0 0;
+    background-repeat:repeat-y,repeat-y,repeat-y,no-repeat;
+  }
+  .fx-film .strip.left{left:0}
+  .fx-film .strip.right{right:0}
+  html[data-theme="film"] .fx-film .strip{animation:film-scroll 16s linear infinite}
+  @keyframes film-scroll{
+    from{background-position:var(--hx1) 0,var(--hx2) 0,var(--fx) 0,0 0}
+    to{background-position:var(--hx1) 280px,var(--hx2) 280px,var(--fx) 280px,0 0}
+  }
+  @media (max-width:700px){
+    .fx-film .strip{--hx1:3px;--hx2:21px;--fx:11px;width:32px;opacity:.55}
+  }
+  /* 底片膠卷: uploaded photos develop like darkroom prints */
+  html[data-theme="film"] .thumb img.developing{animation:develop 2.4s ease-out both}
+  @keyframes develop{
+    0%{opacity:0;filter:sepia(1) blur(6px) brightness(1.7) contrast(.55)}
+    35%{opacity:.55;filter:sepia(.85) blur(3px) brightness(1.3) contrast(.75)}
+    70%{opacity:.92;filter:sepia(.35) blur(1px) brightness(1.08)}
+    100%{opacity:1;filter:none}
+  }
+  /* 底片膠卷: shutter flash on download */
+  .shutter-flash{
+    position:fixed;inset:0;z-index:60;pointer-events:none;opacity:0;
+    background:radial-gradient(circle at 50% 50%,#ffffff 0%,#fff6e0 55%,rgba(255,246,224,.85) 100%);
+  }
+  .shutter-flash.flashing{animation:shutter .55s ease-out}
+  @keyframes shutter{
+    0%{opacity:0}12%{opacity:.96}30%{opacity:.2}45%{opacity:.65}100%{opacity:0}
+  }
+
+  /* 櫻花飄落: petals drifting down */
+  .fx-petals{position:absolute;inset:0}
+  .petal{
+    position:absolute;top:-6vh;opacity:.85;will-change:transform;
+    border-radius:90% 6px 90% 6px;
+    background:linear-gradient(135deg,#ffe0eb,#f6a5c2);
+    box-shadow:inset 0 0 4px rgba(214,90,130,.35);
+    animation:petal-fall var(--d,14s) linear var(--delay,0s) infinite;
+  }
+  @keyframes petal-fall{
+    0%{transform:translate3d(0,-6vh,0) rotate(0deg)}
+    25%{transform:translate3d(calc(var(--drift,60px)*.45),26vh,0) rotate(150deg)}
+    50%{transform:translate3d(calc(var(--drift,60px)*.15),54vh,0) rotate(300deg)}
+    75%{transform:translate3d(calc(var(--drift,60px)*.7),82vh,0) rotate(450deg)}
+    100%{transform:translate3d(var(--drift,60px),112vh,0) rotate(580deg)}
+  }
+
+  /* 流星夜空: twinkling stars + occasional meteors */
+  .fx-stars{position:absolute;inset:0}
+  .star{
+    position:absolute;border-radius:50%;background:#ffffff;
+    animation:twinkle var(--tw,2.4s) ease-in-out var(--td,0s) infinite alternate;
+  }
+  @keyframes twinkle{
+    from{opacity:.15;transform:scale(.7)}
+    to{opacity:1;transform:scale(1.3)}
+  }
+  .meteor{
+    position:absolute;width:150px;height:2px;border-radius:2px;opacity:0;
+    background:linear-gradient(90deg,#ffffff,rgba(255,255,255,0));
+    transform:rotate(-31deg);
+  }
+  html[data-theme="stars"] .meteor{animation:meteor 7s linear infinite}
+  .meteor.m1{top:8%;left:76%}
+  .meteor.m2{top:24%;left:94%}
+  .meteor.m3{top:3%;left:52%}
+  html[data-theme="stars"] .meteor.m2{animation-delay:3.1s}
+  html[data-theme="stars"] .meteor.m3{animation-delay:5.4s}
+  @keyframes meteor{
+    0%{opacity:0;transform:translate(0,0) rotate(-31deg)}
+    4%{opacity:1}
+    16%{opacity:0;transform:translate(-340px,205px) rotate(-31deg)}
+    100%{opacity:0;transform:translate(-340px,205px) rotate(-31deg)}
+  }
+
+  /* 海浪: waves pushing along the bottom, crests above the action bar */
+  .fx-waves{position:absolute;left:0;right:0;bottom:48px;height:130px;overflow:hidden}
+  @media (max-width:700px){
+    .fx-waves{bottom:118px;height:122px}
+  }
+  .wave{position:absolute;left:0;width:200%;height:100%}
+  .wave svg{display:block;width:100%;height:100%}
+  .wave.back{bottom:28px;opacity:.22}
+  .wave.back path{fill:#38bdf8}
+  .wave.front{bottom:0;opacity:.3}
+  .wave.front path{fill:#0284c7}
+  html[data-theme="waves"] .wave.back{animation:wave-push 11s linear infinite}
+  html[data-theme="waves"] .wave.front{animation:wave-push 7s linear infinite reverse}
+  @keyframes wave-push{
+    from{transform:translateX(0)}
+    to{transform:translateX(-50%)}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    body,.card,.btn,.pattern .chip,.theme-picker,.actionbar,textarea,
+    input[type="text"],input[type="number"],.seg,.drop,.livefmt,.thumb{transition:none}
+    .fx-film .strip,.petal,.star,.meteor,.wave,
+    html[data-theme="film"] .thumb img.developing,.shutter-flash.flashing{animation:none !important}
+    .fx-petals,.meteor{display:none !important}
+  }
 </style>
 </head>
 <body>
+<div class="fx-back" aria-hidden="true">
+  <div class="fx-film"><div class="strip left"></div><div class="strip right"></div></div>
+  <div class="fx-stars" id="starsBox">
+    <div class="meteor m1"></div><div class="meteor m2"></div><div class="meteor m3"></div>
+  </div>
+</div>
+<div class="fx-front" aria-hidden="true">
+  <div class="fx-petals" id="petalsBox"></div>
+  <div class="fx-waves">
+    <div class="wave back"><svg viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true"><path d="M0,90 Q75,40 150,90 T300,90 T450,90 T600,90 T750,90 T900,90 T1050,90 T1200,90 L1200,160 L0,160 Z"/></svg></div>
+    <div class="wave front"><svg viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true"><path d="M0,90 Q75,40 150,90 T300,90 T450,90 T600,90 T750,90 T900,90 T1050,90 T1200,90 L1200,160 L0,160 Z"/></svg></div>
+  </div>
+</div>
+<div class="shutter-flash" id="shutterFlash" aria-hidden="true"></div>
 <div class="wrap">
+
   <header class="intro">
-    <h1>每 5 張換一個主檔名，後綴依序 A、B、C、D、E</h1>
+    <div class="intro-top">
+      <h1>每 5 張換一個主檔名，後綴依序 A、B、C、D、E</h1>
+      <div class="theme-picker">
+        <label for="themeSelect">風格</label>
+        <select id="themeSelect" aria-label="頁面風格">
+          <option value="fresh">清新淺色</option>
+          <option value="night">深色夜間</option>
+          <option value="blueprint">工程藍圖</option>
+          <option value="warm">暖陽橘</option>
+          <option value="mono">極簡黑白</option>
+          <option value="film">底片膠卷（動畫）</option>
+          <option value="sakura">櫻花飄落（動畫）</option>
+          <option value="stars">流星夜空（動畫）</option>
+          <option value="waves">海浪（動畫）</option>
+        </select>
+      </div>
+    </div>
     <p>選好照片、填上每一組的主檔名，工具會照順序幫你改名並打包下載。照片只在你的裝置上處理，不會上傳到任何地方。</p>
     <div class="pattern mono" aria-hidden="true">
       <span class="chip">aaa.<b>A</b>.jpg</span><span class="chip">aaa.<b>B</b>.jpg</span><span class="chip">aaa.<b>C</b>.jpg</span><span class="chip">aaa.<b>D</b>.jpg</span><span class="chip">aaa.<b>E</b>.jpg</span>
@@ -184,12 +476,15 @@
       <span class="chip">bbb.<b>A</b>.jpg</span><span class="chip">bbb.<b>B</b>.jpg</span><span class="dots">…</span>
     </div>
     <div class="steps">
-      <span><i>1</i>選照片</span>
-      <span><i>2</i>填主檔名</span>
-      <span><i>3</i>一鍵下載全部（ZIP）</span>
+      <span><i>1</i>加入照片</span>
+      <span><i>2</i>設定主檔名</span>
+      <span><i>3</i>預覽確認</span>
+      <span><i>4</i>一鍵下載</span>
     </div>
   </header>
+
   <div class="layout">
+    <!-- ===== left: settings ===== -->
     <div>
       <section class="card">
         <div class="card-body">
@@ -204,14 +499,17 @@
           </div>
         </div>
       </section>
+
       <section class="card">
         <div class="card-body">
-          <h2>2. 主檔名怎麼來</h2>
+          <h2>2. 設定主檔名</h2>
           <p class="sub">每一組共用一個主檔名，組內再用 A、B、C… 區分。</p>
+
           <div class="seg" role="group" aria-label="主檔名來源">
             <button type="button" id="modeManual" aria-pressed="true">自己填清單</button>
             <button type="button" id="modeAuto" aria-pressed="false">自動編號</button>
           </div>
+
           <div id="manualBox">
             <div class="field">
               <label for="namesInput">主檔名清單（一行一個）</label>
@@ -222,6 +520,7 @@
               <button class="btn small" type="button" id="exampleBtn">填入範例 aaa / bbb / ccc</button>
             </div>
           </div>
+
           <div id="autoBox" hidden>
             <div class="grid3">
               <div class="field">
@@ -239,6 +538,7 @@
             </div>
             <p class="hint" style="color:var(--muted);font-size:12.5px;line-height:1.6;margin-top:8px">例如開頭填 IMG、起始 1、位數 3，主檔名就是 IMG001、IMG002、IMG003…。開頭文字或起始編號留白，該部分就不會出現在檔名上（編號位數留白則不補 0）；兩個都留白，檔名就只剩 A、B、C…。</p>
           </div>
+
           <div class="grid2">
             <div class="field">
               <label for="groupSize">每組幾張</label>
@@ -255,13 +555,12 @@
               </div>
             </div>
           </div>
+
           <div class="grid2">
             <div class="field">
-              <label>後綴字母</label>
-              <div class="seg" role="group" aria-label="後綴大小寫" id="caseSeg">
-                <button type="button" data-case="upper" aria-pressed="true">大寫 A</button>
-                <button type="button" data-case="lower" aria-pressed="false">小寫 a</button>
-              </div>
+              <label for="suffixLetters">後綴（可自訂）</label>
+              <input type="text" id="suffixLetters" class="mono" value="ABCDE" placeholder="留白＝不顯示後綴" autocomplete="off" spellcheck="false" maxlength="200">
+              <p class="hint">預設 A、B、C、D、E，可改成 12345、甲乙丙丁戊，或自己打一組字，依序用在每組照片上；多字後綴可用空白或逗號隔開，例如「前 中 後」。後綴不夠用時，字母、數字、甲乙丙丁會自動往後接。留白就不顯示後綴，也不留分隔符號，例如 aaa.jpg；同組因此同名時會提醒撞名。</p>
             </div>
             <div class="field">
               <label>副檔名</label>
@@ -271,6 +570,7 @@
               </div>
             </div>
           </div>
+
           <div class="livefmt">
             <span class="lab">改名格式</span>
             <span class="ex mono" id="fmtExample"></span>
@@ -278,9 +578,11 @@
         </div>
       </section>
     </div>
+
+    <!-- ===== right: preview ===== -->
     <section class="card" id="previewCard" aria-label="改名預覽">
       <div class="list-head">
-        <h2>改名預覽</h2>
+        <h2>3. 預覽確認</h2>
         <span class="count" id="listCount"></span>
         <span class="spacer"></span>
         <button class="btn small primary" type="button" id="addBtn">＋ 加入照片</button>
@@ -306,6 +608,7 @@
     </section>
   </div>
 </div>
+
 <div class="actionbar">
   <div class="inner">
     <div class="summary" id="summary">尚未選照片</div>
@@ -314,18 +617,22 @@
     <button class="btn primary" type="button" id="zipBtn" disabled>一鍵下載全部照片（ZIP）</button>
   </div>
 </div>
+
 <script>
 (function(){
   "use strict";
   var $ = function(id){ return document.getElementById(id); };
+
   var state = {
-    files: [],
-    mode: "manual",
+    files: [],            // {file, url, developed}
+    mode: "manual",       // manual | auto
     sep: ".",
-    letterCase: "upper",
     extMode: "lower",
-    busy: false
+    busy: false,
+    theme: document.documentElement.getAttribute("data-theme") || "fresh"
   };
+
+  /* ---------- helpers ---------- */
   function esc(s){
     return String(s).replace(/[&<>"']/g, function(c){
       return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
@@ -337,12 +644,60 @@
   function extOf(name){
     var i = name.lastIndexOf(".");
     if (i <= 0 || i === name.length - 1) return "";
-    return name.slice(i);
+    return name.slice(i); // includes dot
   }
-  function suffixLetter(pos){
-    var s = "", n = pos;
-    do { s = String.fromCharCode(65 + (n % 26)) + s; n = Math.floor(n / 26) - 1; } while (n >= 0);
-    return state.letterCase === "lower" ? s.toLowerCase() : s;
+  function excelLetter(n){ // 0->A ... 25->Z, 26->AA
+    var s = "", m = n;
+    do { s = String.fromCharCode(65 + (m % 26)) + s; m = Math.floor(m / 26) - 1; } while (m >= 0);
+    return s;
+  }
+  function cleanSuffixToken(s){
+    return String(s).replace(/[\\/:*?"<>|]/g, "").replace(/^\.+|\.+$/g, "").trim();
+  }
+  function suffixList(){
+    // Custom suffixes, in order: "ABCDE", "12345", "甲乙丙丁戊", or any
+    // set of characters the user types. Whitespace/commas separate
+    // multi-character suffixes ("前 中 後"). Blank means no suffix at
+    // all: it is omitted from the filename, separator included.
+    var raw = String($("suffixLetters").value).trim();
+    if (!raw) return [];
+    var tokens = /[\s,，、;；]/.test(raw)
+      ? raw.split(/[\s,，、;；]+/)
+      : Array.from(raw);
+    return tokens.map(cleanSuffixToken).filter(function(t){ return t !== ""; });
+  }
+  function suffixAt(pos){
+    var list = suffixList();
+    if (!list.length) return "";
+    if (pos < list.length) return list[pos];
+    // Suffixes exhausted: sequences the user would expect keep going
+    // (ABCDE -> F, 12345 -> 6, 甲乙丙丁戊 -> 己, 一二三四五 -> 六).
+    var last = list[list.length - 1];
+    var extra = pos - list.length + 1;
+    if (/^\d+$/.test(last)){
+      var num = String(parseInt(last, 10) + extra);
+      while (num.length < last.length) num = "0" + num;
+      return num;
+    }
+    if (Array.from(last).length === 1){
+      var code = last.charCodeAt(0);
+      var lower = code >= 97 && code <= 122;
+      var upper = code >= 65 && code <= 90;
+      if (upper || lower){
+        var s = excelLetter((lower ? code - 97 : code - 65) + extra);
+        return lower ? s.toLowerCase() : s;
+      }
+      var seq = "甲乙丙丁戊己庚辛壬癸".indexOf(last) >= 0 ? "甲乙丙丁戊己庚辛壬癸"
+              : "一二三四五六七八九十".indexOf(last) >= 0 ? "一二三四五六七八九十" : "";
+      if (seq){
+        var idx = seq.indexOf(last) + extra;
+        return idx < seq.length ? seq[idx]
+             : seq[idx % seq.length] + Math.floor(idx / seq.length);
+      }
+    }
+    // Any other custom words repeat as a set; if that makes files in a
+    // group collide, the duplicate-name warning says so.
+    return list[pos % list.length];
   }
   function groupSize(){
     var n = parseInt($("groupSize").value, 10);
@@ -351,11 +706,15 @@
     return n;
   }
   function manualNames(){
+    // Blank lines are kept as an empty main name for that group (only
+    // trailing blank lines are dropped), so a blank entry simply does
+    // not appear in the filename instead of shifting later groups up.
     var lines = $("namesInput").value.split(/\r?\n/).map(cleanName);
     while (lines.length && lines[lines.length - 1] === "") lines.pop();
     return lines;
   }
   function autoName(groupIdx){
+    // A blank field contributes nothing: no default prefix, no number.
     var prefix = cleanName($("autoPrefix").value);
     var startRaw = String($("autoStart").value).trim();
     if (startRaw === "") return prefix;
@@ -374,17 +733,23 @@
     var names = manualNames();
     return groupIdx < names.length ? names[groupIdx] : "";
   }
+  // Returns array parallel to state.files: {main, letter, ext, newName, group, pos}
   function plan(){
     var gs = groupSize();
     return state.files.map(function(item, i){
       var group = Math.floor(i / gs), pos = i % gs;
       var main = mainNameFor(group);
-      var letter = suffixLetter(pos);
+      var letter = suffixAt(pos);
       var ext = extOf(item.file.name);
       if (state.extMode === "lower") ext = ext.toLowerCase();
+      // Blank parts are omitted with their separator: blank main name
+      // gives A.jpg (not .A.jpg), blank suffix gives aaa.jpg.
+      var parts = [];
+      if (main) parts.push(main);
+      if (letter) parts.push(letter);
       return {
         group: group, pos: pos, main: main, letter: letter, ext: ext,
-        newName: main ? main + state.sep + letter + ext : letter + ext
+        newName: parts.length ? parts.join(state.sep) + ext : ext
       };
     });
   }
@@ -392,40 +757,66 @@
     var msgs = [];
     var total = state.files.length;
     if (!total) return msgs;
+    // A blank main name, number, or suffix is fine (it is omitted from
+    // the filename); only an empty filename or actual duplicates block
+    // the download.
+    if (p.some(function(r){ return !r.main && !r.letter; })){
+      msgs.push("有照片的主檔名和後綴都留白，檔名會是空的，請至少填主檔名或後綴其中一個。");
+    }
     var seen = {}, dup = [];
     p.forEach(function(r){
-      if (!r.newName) return;
+      if (!r.main && !r.letter) return;
       var k = r.newName.toLowerCase();
       if (seen[k] && dup.indexOf(r.newName) < 0) dup.push(r.newName);
       seen[k] = true;
     });
     if (dup.length){
-      msgs.push("有重複的檔名：" + dup.join("、") + "。請檢查主檔名是否有重複，或多組都留白、只剩 A、B、C… 而撞名。");
+      msgs.push("有重複的檔名：" + dup.join("、") + "。請檢查主檔名或後綴是否有重複；後綴留白時同組照片會同名，可以改成每組 1 張，或填上後綴。");
     }
     return msgs;
   }
+
+  /* ---------- render ---------- */
   function fmtExample(){
     var main = state.mode === "auto" ? autoName(0) : (manualNames()[0] || "");
-    var base = main ? esc(main) + esc(state.sep) : "";
-    $("fmtExample").innerHTML = base + "<b>" + suffixLetter(0) + "</b>.jpg" +
-      "、" + base + "<b>" + suffixLetter(1) + "</b>.jpg …";
+    function ex(pos){
+      var letter = suffixAt(pos);
+      var parts = [];
+      if (main) parts.push(esc(main));
+      if (letter) parts.push("<b>" + esc(letter) + "</b>");
+      return parts.length ? parts.join(esc(state.sep)) + ".jpg" : "（檔名空白）.jpg";
+    }
+    $("fmtExample").innerHTML = suffixList().length
+      ? ex(0) + "、" + ex(1) + " …"
+      : ex(0) + " …";
   }
+
   function render(){
     fmtExample();
     var p = plan();
     var total = state.files.length;
     var gs = groupSize();
     var groups = total ? Math.ceil(total / gs) : 0;
+
     $("listCount").textContent = total ? ("共 " + total + " 張 · " + groups + " 組") : "";
     $("emptyBox").style.display = total ? "none" : "block";
     $("listFoot").hidden = !total;
     $("clearBtn").disabled = !total;
     $("sortNameBtn").disabled = total < 2;
     $("sortTimeBtn").disabled = total < 2;
+
+    // Mark rows whose new name collides with another row.
+    var dupCount = {};
+    p.forEach(function(r){
+      if (!r.main && !r.letter) return;
+      var k = r.newName.toLowerCase(); dupCount[k] = (dupCount[k] || 0) + 1;
+    });
+
     var html = "";
     var lastGroup = -1;
     state.files.forEach(function(item, i){
       var r = p[i];
+      var isDup = dupCount[r.newName.toLowerCase()] > 1;
       if (r.group !== lastGroup){
         lastGroup = r.group;
         var inGroup = Math.min(gs, total - r.group * gs);
@@ -434,17 +825,25 @@
                         : ' · <span class="gname">（無主檔名）</span>') + '</li>';
       }
       var extLabel = (extOf(item.file.name) || "IMG").replace(".", "");
-      var newHtml = (r.main ? esc(r.main) + esc(state.sep) : "") +
-        "<b>" + esc(r.letter) + "</b>" + esc(r.ext);
-      html += '<li class="row" draggable="true" data-i="' + i + '">' +
+      var newHtml = (r.main || r.letter)
+        ? (r.main ? esc(r.main) + (r.letter ? esc(state.sep) : "") : "") +
+          (r.letter ? "<b>" + esc(r.letter) + "</b>" : "") + esc(r.ext)
+        : "（檔名空白）" + esc(r.ext);
+      // Film style only: a newly added photo develops once; later
+      // re-renders (typing names, reordering) do not replay it.
+      var developing = state.theme === "film" && !item.developed;
+      if (developing) item.developed = true;
+      html += '<li class="row' + (isDup ? ' dup' : '') + '" draggable="true" data-i="' + i + '">' +
         '<span class="idx">' + (i + 1) + '</span>' +
-        '<span class="thumb"><img src="' + item.url + '" alt="" onerror="this.remove()">' +
+        '<span class="thumb"><img' + (developing ? ' class="developing"' : '') +
+          ' src="' + item.url + '" alt="" onerror="this.remove()">' +
           '<span aria-hidden="true">' + esc(extLabel) + '</span></span>' +
         '<span class="names">' +
           '<span class="orig mono" title="' + esc(item.file.name) + '">' + esc(item.file.name) + '</span>' +
-          '<span class="new mono" style="display:block">' + newHtml + '</span>' +
+          '<span class="new mono" style="display:block">' + newHtml + (isDup ? ' <span class="duptag">撞名</span>' : '') + '</span>' +
         '</span>' +
-        '<span class="groupchip">第 ' + (r.group + 1) + ' 組 · ' + esc(r.letter) + '</span>' +
+        '<span class="groupchip">第 ' + (r.group + 1) + ' 組' +
+          (r.letter ? ' · ' + esc(r.letter) : '') + '</span>' +
         '<span class="ops">' +
           '<button type="button" class="iconbtn" data-act="up" data-i="' + i + '" ' + (i === 0 ? "disabled" : "") + ' aria-label="往上移">↑</button>' +
           '<button type="button" class="iconbtn" data-act="down" data-i="' + i + '" ' + (i === total - 1 ? "disabled" : "") + ' aria-label="往下移">↓</button>' +
@@ -452,6 +851,7 @@
         '</span></li>';
     });
     $("rows").innerHTML = html;
+
     var msgs = problems(p);
     var alertBox = $("alertBox");
     if (msgs.length){
@@ -461,10 +861,12 @@
       alertBox.className = "alert err";
       alertBox.textContent = "";
     }
+
     var ready = total > 0 && msgs.length === 0 && !state.busy;
     $("zipBtn").disabled = !ready;
     $("copyBtn").disabled = !ready;
     $("csvBtn").disabled = !ready;
+
     var sum = $("summary");
     if (!total){
       sum.innerHTML = "尚未選照片<span class=\"fine\">選好照片後，這裡會顯示組數與是否可以下載</span>";
@@ -475,12 +877,15 @@
         "<span class=\"fine\">按右邊按鈕，一次打包下載全部改好檔名的照片，ZIP 裡附對照表</span>";
     }
   }
+
+  /* ---------- file intake ---------- */
   function addFiles(list){
     var added = 0, skipped = 0;
     var before = state.files.length;
     Array.prototype.forEach.call(list, function(f){
       if (f.type && f.type.indexOf("image/") !== 0){ skipped++; return; }
-      state.files.push({ file: f, url: URL.createObjectURL(f) });
+      // Append: batches added later keep their order after earlier ones.
+      state.files.push({ file: f, url: URL.createObjectURL(f), developed: false });
       added++;
     });
     render();
@@ -498,6 +903,7 @@
   function showOk(msg){
     var b = $("okBox"); b.textContent = msg; b.className = "alert ok show";
   }
+
   function openPicker(){ $("fileInput").click(); }
   $("pickBtn").addEventListener("click", openPicker);
   $("addBtn").addEventListener("click", openPicker);
@@ -516,6 +922,8 @@
   drop.addEventListener("drop", function(e){
     if (e.dataTransfer && e.dataTransfer.files) addFiles(e.dataTransfer.files);
   });
+  // The preview list is also a drop target, so later batches can be
+  // dragged straight onto the list and appended in order.
   var preview = $("previewCard");
   ["dragenter","dragover"].forEach(function(ev){
     preview.addEventListener(ev, function(e){
@@ -533,9 +941,12 @@
       addFiles(e.dataTransfer.files);
     }
   });
+  // Prevent the browser from navigating away if a file is dropped outside the zone.
   ["dragover","drop"].forEach(function(ev){
     document.addEventListener(ev, function(e){ e.preventDefault(); });
   });
+
+  /* ---------- list ops ---------- */
   $("rows").addEventListener("click", function(e){
     var btn = e.target.closest ? e.target.closest("button[data-act]") : null;
     if (!btn) return;
@@ -551,6 +962,7 @@
     }
     render();
   });
+
   var dragIdx = null;
   $("rows").addEventListener("dragstart", function(e){
     var row = e.target.closest ? e.target.closest(".row") : null;
@@ -579,11 +991,15 @@
     var to = parseInt(row.getAttribute("data-i"), 10);
     if (to !== dragIdx){
       var moved = state.files.splice(dragIdx, 1)[0];
-      state.files.splice(to, 0, moved);
+      // Insert before the target row (the drop-before line): removing the
+      // dragged item first shifts rows below it up by one, so adjust.
+      var dest = to > dragIdx ? to - 1 : to;
+      state.files.splice(dest, 0, moved);
     }
     dragIdx = null;
     render();
   });
+
   $("sortNameBtn").addEventListener("click", function(){
     state.files.sort(function(a, b){
       return a.file.name.localeCompare(b.file.name, "zh-Hant", { numeric: true, sensitivity: "base" });
@@ -600,6 +1016,8 @@
     hideOk();
     render();
   });
+
+  /* ---------- settings ---------- */
   function segWire(id, attr, apply){
     $(id).addEventListener("click", function(e){
       var btn = e.target.closest ? e.target.closest("button") : null;
@@ -612,8 +1030,8 @@
     });
   }
   segWire("sepSeg", "data-sep", function(v){ state.sep = v; });
-  segWire("caseSeg", "data-case", function(v){ state.letterCase = v; });
   segWire("extSeg", "data-ext", function(v){ state.extMode = v; });
+
   $("modeManual").addEventListener("click", function(){ setMode("manual"); });
   $("modeAuto").addEventListener("click", function(){ setMode("auto"); });
   function setMode(m){
@@ -624,7 +1042,7 @@
     $("autoBox").hidden = m !== "auto";
     render();
   }
-  ["namesInput","autoPrefix","autoStart","autoDigits","groupSize"].forEach(function(id){
+  ["namesInput","autoPrefix","autoStart","autoDigits","groupSize","suffixLetters"].forEach(function(id){
     $(id).addEventListener("input", render);
   });
   $("exampleBtn").addEventListener("click", function(){
@@ -638,6 +1056,8 @@
     render();
     $("namesInput").focus();
   });
+
+  /* ---------- outputs ---------- */
   function mappingText(p){
     return state.files.map(function(item, i){
       return item.file.name + "  ->  " + p[i].newName;
@@ -659,10 +1079,16 @@
     a.click();
     setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 4000);
   }
+  function downloadOneByOne(p){
+    state.files.forEach(function(item, i){
+      setTimeout(function(){ downloadBlob(item.file, p[i].newName); }, i * 350);
+    });
+  }
   function stamp(){
     var d = new Date(), pad = function(n){ return (n < 10 ? "0" : "") + n; };
     return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + "-" + pad(d.getHours()) + pad(d.getMinutes());
   }
+
   $("copyBtn").addEventListener("click", function(){
     var text = mappingText(plan());
     function done(){ showOk("檔名清單已複製，可以貼到 LINE 或記事本。"); }
@@ -678,42 +1104,128 @@
       ta.remove();
     }
   });
+
   $("csvBtn").addEventListener("click", function(){
     downloadBlob(new Blob([csvText(plan())], { type: "text/csv;charset=utf-8" }),
                  "檔名對照表-" + stamp() + ".csv");
     showOk("對照表已下載（CSV，可用 Excel 開啟）。");
   });
+
   $("zipBtn").addEventListener("click", function(){
     var p = plan();
     if (!state.files.length || problems(p).length) return;
+    shutterFlash(); // film style only: camera-shutter flash on download
+
     if (typeof JSZip === "undefined"){
-      state.files.forEach(function(item, i){
-        setTimeout(function(){ downloadBlob(item.file, p[i].newName); }, i * 350);
-      });
-      showOk("打包元件載入失敗，改為逐張下載改好名的照片，請允許瀏覽器的多檔案下載。");
+      // Fallback: download each renamed file one by one, plus the table.
+      downloadOneByOne(p);
+      downloadBlob(new Blob([csvText(p)], { type: "text/csv;charset=utf-8" }),
+                   "檔名對照表-" + stamp() + ".csv");
+      showOk("打包元件載入失敗，改為逐張下載改好名的照片，對照表已一併下載，請允許瀏覽器的多檔案下載。");
       return;
     }
+
     state.busy = true;
     var btn = $("zipBtn");
     btn.textContent = "打包中… 0%";
     render();
     btn.disabled = true;
+
     var zip = new JSZip();
     state.files.forEach(function(item, i){ zip.file(p[i].newName, item.file); });
     zip.file("檔名對照表.csv", csvText(p));
+
     zip.generateAsync({ type: "blob", compression: "STORE" }, function(meta){
       btn.textContent = "打包中… " + Math.round(meta.percent) + "%";
     }).then(function(blob){
       downloadBlob(blob, "改名照片-" + stamp() + ".zip");
       showOk("完成！" + state.files.length + " 張照片已改名並打包成 ZIP，解壓縮後就是新檔名。");
     }).catch(function(){
-      showOk("打包失敗，照片太多或太大時可以分批處理再試一次。");
+      // Packing failed (e.g. too many / too large files): fall back to
+      // downloading the renamed files one by one instead of failing.
+      downloadOneByOne(p);
+      downloadBlob(new Blob([csvText(p)], { type: "text/csv;charset=utf-8" }),
+                   "檔名對照表-" + stamp() + ".csv");
+      showOk("打包失敗，改為逐張下載改好名的照片，對照表已一併下載，請允許瀏覽器的多檔案下載；也可以分批處理再試一次。");
     }).then(function(){
       state.busy = false;
       btn.textContent = "一鍵下載全部照片（ZIP）";
       render();
     });
   });
+
+  /* ---------- page styles ---------- */
+  var THEMES = ["fresh","night","blueprint","warm","mono","film","sakura","stars","waves"];
+
+  function buildPetals(){
+    var box = $("petalsBox");
+    box.innerHTML = "";
+    for (var i = 0; i < 26; i++){
+      var petal = document.createElement("span");
+      petal.className = "petal";
+      var size = 10 + Math.random() * 12;
+      petal.style.left = (Math.random() * 100) + "%";
+      petal.style.width = size + "px";
+      petal.style.height = (size * 0.82) + "px";
+      petal.style.setProperty("--d", (11 + Math.random() * 9) + "s");
+      petal.style.setProperty("--delay", (-Math.random() * 18) + "s");
+      petal.style.setProperty("--drift", (Math.random() * 160 - 60) + "px");
+      if (Math.random() < 0.35) petal.style.opacity = "0.55";
+      box.appendChild(petal);
+    }
+  }
+  function buildStars(){
+    var box = $("starsBox");
+    Array.prototype.forEach.call(box.querySelectorAll(".star"), function(s){ s.remove(); });
+    for (var i = 0; i < 90; i++){
+      var star = document.createElement("span");
+      star.className = "star";
+      var size = Math.random() < 0.12 ? 3 : (Math.random() < 0.5 ? 2 : 1.5);
+      star.style.left = (Math.random() * 100) + "%";
+      star.style.top = (Math.random() * 100) + "%";
+      star.style.width = size + "px";
+      star.style.height = size + "px";
+      star.style.setProperty("--tw", (1.6 + Math.random() * 2.6) + "s");
+      star.style.setProperty("--td", (-Math.random() * 3) + "s");
+      box.appendChild(star);
+    }
+  }
+  function shutterFlash(){
+    if (state.theme !== "film") return;
+    var el = $("shutterFlash");
+    el.classList.remove("flashing");
+    void el.offsetWidth; // restart the animation
+    el.classList.add("flashing");
+  }
+  $("shutterFlash").addEventListener("animationend", function(){
+    this.classList.remove("flashing");
+  });
+
+  function applyTheme(name, save){
+    if (THEMES.indexOf(name) < 0) name = "fresh";
+    state.theme = name;
+    document.documentElement.setAttribute("data-theme", name);
+    $("themeSelect").value = name;
+    if (save){
+      try { localStorage.setItem("photo-rename-theme", name); } catch (e) {}
+    }
+    // Animated decorations exist only while their style is selected;
+    // switching away removes them so nothing keeps animating.
+    if (name === "sakura") buildPetals(); else $("petalsBox").innerHTML = "";
+    if (name === "stars") buildStars();
+    else Array.prototype.forEach.call(
+      $("starsBox").querySelectorAll(".star"), function(s){ s.remove(); });
+    if (name === "film"){
+      // Entering the film style develops the photos already on the list.
+      state.files.forEach(function(item){ item.developed = false; });
+      render();
+    }
+  }
+  $("themeSelect").addEventListener("change", function(){
+    applyTheme(this.value, true);
+  });
+
+  applyTheme(state.theme, false);
   render();
 })();
 </script>
