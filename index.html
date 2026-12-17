@@ -817,6 +817,108 @@
     .thumb.loading::after{animation:none}
     .tour-highlight{transition:none}
   }
+
+  /* ---------- seven new features ---------- */
+  :root{--dl-bg:var(--accent);--dl-ink:var(--accent-ink)}
+  #directBtn,#zipBtn{background:var(--dl-bg);border-color:var(--dl-bg);color:var(--dl-ink)}
+  .download-fab{background:var(--dl-bg);border-color:var(--dl-bg);color:var(--dl-ink)}
+  body.download-menu-open .download-fab{background:var(--panel-solid);color:var(--dl-bg)}
+  .fab-badge{color:var(--dl-bg);border-color:var(--dl-bg)}
+  .top-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:auto}
+  .top-tools .theme-picker{margin-left:0}
+  .offline-pill{
+    display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:900;
+    border:1px solid var(--line);background:var(--panel-solid);color:var(--muted);
+    border-radius:999px;padding:7px 11px;box-shadow:var(--shadow);white-space:nowrap;
+  }
+  .offline-pill i{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:none}
+  .offline-pill.off{color:var(--amber)}
+  .offline-pill.off i{background:var(--amber)}
+  #pinThemeBtn[aria-pressed="true"]{background:var(--amber-soft);border-color:var(--amber);color:var(--amber)}
+  .selection-bar{
+    display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+    padding:10px 16px;border-bottom:1px dashed var(--line);font-size:13.5px;
+  }
+  .selection-bar[hidden]{display:none}
+  .selection-bar .sel-count{font-weight:900}
+  .selection-bar .sel-hint{color:var(--muted);font-size:12.5px}
+  .sel-wrap{flex:none;display:inline-flex;align-items:center;justify-content:center;width:30px;height:38px;cursor:pointer}
+  .sel-check{width:21px;height:21px;accent-color:var(--accent);cursor:pointer;margin:0}
+  .row.selected{background:var(--accent-soft)}
+  .row.selected:hover{background:var(--accent-soft)}
+  .swatches{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+  .swatch{
+    width:38px;height:38px;min-height:38px;border-radius:50%;padding:0;flex:none;
+    border:2px solid var(--line);cursor:pointer;
+  }
+  .swatch[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--ink)}
+  .color-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .color-row input[type="color"]{
+    width:56px;height:42px;border:1px solid var(--line);border-radius:10px;
+    background:var(--panel2);padding:3px;cursor:pointer;
+  }
+  .badge-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+  .ach-badge{
+    flex:1 1 86px;text-align:center;border:1px solid var(--line);border-radius:12px;
+    padding:12px 6px;background:var(--panel2);color:var(--muted);opacity:.62;
+  }
+  .ach-badge .medal{font-size:26px;line-height:1.15;display:block}
+  .ach-badge b{display:block;font-size:13px;margin-top:4px;color:inherit}
+  .ach-badge span{font-size:11.5px}
+  .ach-badge.unlocked{opacity:1;background:var(--amber-soft);border-color:var(--amber);color:var(--amber)}
+  .ach-progress{height:10px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);overflow:hidden;margin-top:10px}
+  .ach-progress i{display:block;height:100%;width:0;background:var(--amber);border-radius:999px;transition:width .5s ease}
+  .badge-toast{
+    position:fixed;left:50%;top:18%;z-index:95;transform:translate(-50%,-16px) scale(.94);
+    background:var(--panel-solid);color:var(--ink);border:2px solid var(--amber);
+    border-radius:18px;box-shadow:0 22px 60px rgba(0,0,0,.35);padding:20px 26px;
+    text-align:center;opacity:0;visibility:hidden;pointer-events:none;max-width:calc(100vw - 32px);
+    transition:opacity .3s ease,transform .3s ease,visibility 0s linear .3s;
+  }
+  .badge-toast.show{opacity:1;visibility:visible;transform:translate(-50%,0) scale(1);transition:opacity .3s ease,transform .3s ease}
+  .badge-toast .medal{font-size:46px;line-height:1.1;display:block}
+  .badge-toast b{font-size:19px;display:block;margin:4px 0}
+  .badge-toast span{color:var(--muted);font-size:13.5px}
+  /* opening animation: prints developing one by one */
+  .intro-anim{
+    position:fixed;inset:0;z-index:85;display:flex;align-items:center;justify-content:center;
+    background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(2px);
+    opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .45s;
+  }
+  .intro-anim.play{opacity:1;visibility:visible;transition:opacity .25s ease}
+  .intro-anim .prints{display:flex;gap:12px;padding:16px;max-width:100vw}
+  .print{
+    width:104px;flex:none;background:#ffffff;border-radius:6px;padding:8px 8px 10px;
+    box-shadow:0 16px 42px rgba(0,0,0,.30);opacity:0;
+  }
+  .print .ph{height:86px;border-radius:3px}
+  .print .cap{color:#3a3a3a;font-size:12px;font-weight:700;text-align:center;margin-top:8px}
+  .print:nth-child(1){--rot:-7deg}.print:nth-child(1) .ph{background:linear-gradient(160deg,#f6a5c2,#b02a4f)}
+  .print:nth-child(2){--rot:4deg}.print:nth-child(2) .ph{background:linear-gradient(160deg,#7dd3fc,#0369a1)}
+  .print:nth-child(3){--rot:-3deg}.print:nth-child(3) .ph{background:linear-gradient(160deg,#fcd34d,#c2410c)}
+  .print:nth-child(4){--rot:7deg}.print:nth-child(4) .ph{background:linear-gradient(160deg,#6ee7b7,#0f766e)}
+  .print:nth-child(5){--rot:-5deg}.print:nth-child(5) .ph{background:linear-gradient(160deg,#c4b5fd,#6d28d9)}
+  .intro-anim.play .print{animation:print-develop 1.15s ease-out both}
+  .intro-anim.play .print:nth-child(2){animation-delay:.14s}
+  .intro-anim.play .print:nth-child(3){animation-delay:.28s}
+  .intro-anim.play .print:nth-child(4){animation-delay:.42s}
+  .intro-anim.play .print:nth-child(5){animation-delay:.56s}
+  @keyframes print-develop{
+    0%{opacity:0;transform:translateY(26px) rotate(var(--rot,0deg)) scale(.92);filter:sepia(1) blur(7px) brightness(1.8) contrast(.5)}
+    45%{opacity:.75;filter:sepia(.8) blur(3px) brightness(1.35) contrast(.72)}
+    75%{opacity:1;filter:sepia(.3) blur(1px) brightness(1.08)}
+    100%{opacity:1;transform:translateY(0) rotate(var(--rot,0deg)) scale(1);filter:none}
+  }
+  @media (max-width:620px){
+    .print{width:62px;padding:5px 5px 7px}
+    .print .ph{height:54px}
+    .print .cap{font-size:10px;margin-top:5px}
+    .intro-anim .prints{gap:7px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .intro-anim{display:none !important}
+    .badge-toast,.ach-progress i{transition:none}
+  }
   @media (prefers-reduced-motion:reduce){
     body,.card,.btn,.pattern .chip,.theme-picker,.actionbar,.download-scrim,
     .bar-toggle-icon,textarea,
@@ -854,6 +956,9 @@
   <header class="intro">
     <div class="intro-top">
       <h1>每 5 張換一個主檔名，後綴依序 A、B、C、D、E</h1>
+      <div class="top-tools">
+      <span class="offline-pill" id="offlinePill" role="status"><i aria-hidden="true"></i><span id="offlinePillText">線上</span></span>
+      <button class="btn small" type="button" id="langBtn" title="Switch to English / 切換中文">EN</button>
       <div class="theme-picker">
         <label for="themeSelect">風格</label>
         <select id="themeSelect" aria-label="頁面風格">
@@ -874,9 +979,11 @@
           <option value="rain">下雨（動畫）</option>
         </select>
       </div>
+      <button class="btn small" type="button" id="pinThemeBtn" aria-pressed="false" title="把目前的風格釘選到選單最前面">☆ 釘選風格</button>
       <button class="btn small" type="button" id="tourBtn" title="再看一次 30 秒新手教學">新手教學</button>
+      </div>
     </div>
-    <p>選好照片、填上每一組的主檔名，工具會照順序幫你改名；改好後可以直接一張一張下載照片（不用解壓縮），也可以打包成 ZIP 下載；副檔名可以保持原格式、全部轉成 JPG、PNG 或 WEBP，也可以每張照片自己選（例如第 1、2、3 張 JPG、第 4、5 張 PNG，一次改完、一次下載完）；照片與設定會自動保存在這台裝置的瀏覽器裡，關掉頁面再開還在；照片太大時，下載前還可以一鍵壓縮，自己選要壓到多大。照片只在你的裝置上處理，不會上傳到任何地方。一次加很多張也沒關係，縮圖會先顯示小圖、慢慢載入，不會卡住；點縮圖可以放大看，確認沒選錯張再下載；對照表可以直接下載 Excel 方便對帳；手機還可以把這個工具加到主畫面，點圖示就打開。</p>
+    <p>選好照片、填上每一組的主檔名，工具會照順序幫你改名；改好後可以直接一張一張下載照片（不用解壓縮），也可以打包成 ZIP 下載；副檔名可以保持原格式、全部轉成 JPG、PNG 或 WEBP，也可以每張照片自己選（例如第 1、2、3 張 JPG、第 4、5 張 PNG，一次改完、一次下載完）；照片與設定會自動保存在這台裝置的瀏覽器裡，關掉頁面再開還在；照片太大時，下載前還可以一鍵壓縮，自己選要壓到多大。照片只在你的裝置上處理，不會上傳到任何地方。一次加很多張也沒關係，縮圖會先顯示小圖、慢慢載入，不會卡住；點縮圖可以放大看，確認沒選錯張再下載；對照表可以直接下載 Excel 方便對帳；手機還可以把這個工具加到主畫面，點圖示就打開；加到主畫面後離線也能開工具改名下載。右上角可以切換英文版、釘選常用風格，每張照片還可以打勾只下載選中的幾張。</p>
     <div class="pattern mono" aria-hidden="true">
       <span class="chip">aaa.<b>A</b>.jpg</span><span class="chip">aaa.<b>B</b>.jpg</span><span class="chip">aaa.<b>C</b>.jpg</span><span class="chip">aaa.<b>D</b>.jpg</span><span class="chip">aaa.<b>E</b>.jpg</span>
       <span class="dots">→</span>
@@ -1076,6 +1183,40 @@
           <ol class="install-steps" id="installSteps"></ol>
         </div>
       </section>
+      <section class="card" id="myCard">
+        <div class="card-body">
+          <h2>我的工具箱</h2>
+          <p class="sub">下載按鈕顏色、成就徽章和離線狀態都在這裡；設定會自動保存在這台裝置。</p>
+
+          <div class="field" style="margin-top:4px">
+            <label for="btnColorInput">自訂下載按鈕顏色</label>
+            <div class="color-row">
+              <input type="color" id="btnColorInput" value="#0f766e" aria-label="選下載按鈕顏色">
+              <button class="btn small" type="button" id="btnColorReset">恢復風格預設色</button>
+            </div>
+            <div class="swatches" id="btnColorSwatches" role="group" aria-label="常用按鈕顏色"></div>
+            <p class="hint">套用到「直接下載照片」「一鍵下載全部照片（ZIP）」和手機右下角圓形下載按鈕，文字顏色會自動配成看得清楚的黑或白。</p>
+          </div>
+
+          <div class="field">
+            <label>成就小徽章</label>
+            <div class="save-status" id="achStatus" role="status">累計改名下載 0 張，改滿 100 張解鎖第一枚徽章。</div>
+            <div class="ach-progress" aria-hidden="true"><i id="achBar"></i></div>
+            <div class="badge-row" id="achBadges">
+              <div class="ach-badge" data-milestone="100"><span class="medal" aria-hidden="true">🥉</span><b>100 張</b><span>改名新星</span></div>
+              <div class="ach-badge" data-milestone="500"><span class="medal" aria-hidden="true">🥈</span><b>500 張</b><span>整理高手</span></div>
+              <div class="ach-badge" data-milestone="1000"><span class="medal" aria-hidden="true">🥇</span><b>1000 張</b><span>改名大師</span></div>
+            </div>
+            <p class="hint">用直接下載、ZIP 或單張下載完成改名的照片會累計，改滿 100、500、1000 張會跳出小徽章。累計只存在這台裝置。</p>
+          </div>
+
+          <div class="field">
+            <label>離線也能用</label>
+            <div class="install-status" id="offlineStatus" role="status">正在準備離線使用…</div>
+            <p class="hint">第一次連網打開後，工具會把自己存進這台裝置；之後加到主畫面，沒網路也能打開改名、壓縮和下載（下載本來就在裝置上完成，不用連網）。換裝置或清除瀏覽器資料後，要再連網打開一次重新準備。</p>
+          </div>
+        </div>
+      </section>
     </div>
 
     <!-- ===== right: preview ===== -->
@@ -1089,6 +1230,12 @@
         <button class="btn small" type="button" id="sortNameBtn">依原檔名排序</button>
         <button class="btn small" type="button" id="sortTimeBtn">依拍攝時間排序</button>
         <button class="btn small danger" type="button" id="clearBtn">全部清除</button>
+      </div>
+      <div class="selection-bar" id="selectionBar" hidden>
+        <span class="sel-count" id="selCount">未勾選：下載全部</span>
+        <button class="btn small" type="button" id="selAllBtn">全選</button>
+        <button class="btn small" type="button" id="selNoneBtn">清除勾選</button>
+        <span class="sel-hint">打勾選幾張，下載就只下那幾張；一張都沒勾時下載全部。</span>
       </div>
       <div class="alert err" id="alertBox" role="alert"></div>
       <div class="alert ok" id="okBox" role="status"></div>
@@ -1155,6 +1302,21 @@
   </div>
 </div>
 
+<div class="intro-anim" id="introAnim" aria-hidden="true">
+  <div class="prints">
+    <div class="print"><div class="ph"></div><div class="cap mono">aaa.A.jpg</div></div>
+    <div class="print"><div class="ph"></div><div class="cap mono">aaa.B.jpg</div></div>
+    <div class="print"><div class="ph"></div><div class="cap mono">aaa.C.jpg</div></div>
+    <div class="print"><div class="ph"></div><div class="cap mono">aaa.D.jpg</div></div>
+    <div class="print"><div class="ph"></div><div class="cap mono">aaa.E.jpg</div></div>
+  </div>
+</div>
+<div class="badge-toast" id="badgeToast" role="status" aria-live="polite">
+  <span class="medal" id="badgeToastMedal" aria-hidden="true">🥉</span>
+  <b id="badgeToastTitle">解鎖成就徽章！</b>
+  <span id="badgeToastText"></span>
+</div>
+
 <div class="tour" id="tour" hidden>
   <div class="tour-highlight" id="tourHighlight" aria-hidden="true"></div>
   <div class="tour-card" id="tourCard" role="dialog" aria-label="新手教學">
@@ -1185,8 +1347,17 @@
     outFormat: "keep",    // keep | jpeg | png | webp (副檔名輸出格式)
     comp: { enabled: false, width: 1600, quality: 80, target: 0 },
     busy: false,
-    theme: document.documentElement.getAttribute("data-theme") || "fresh"
+    theme: document.documentElement.getAttribute("data-theme") || "fresh",
+    lang: "zh",           // zh | en
+    favThemes: [],        // pinned styles, shown first in the picker
+    btnColor: ""          // custom download-button colour ("" = theme)
   };
+  try {
+    if (localStorage.getItem("photo-rename-lang") === "en") state.lang = "en";
+    var favSaved = JSON.parse(localStorage.getItem("photo-rename-fav-themes") || "[]");
+    if (Array.isArray(favSaved)) state.favThemes = favSaved;
+    state.btnColor = localStorage.getItem("photo-rename-btn-color") || "";
+  } catch (e) {}
 
 
   /* ---------- animated styles: fireflies / fireworks / bubbles / rain ----------
@@ -1746,9 +1917,24 @@
       };
     });
   }
+  // Checked photos only: tick a few and downloads take just those;
+  // nothing ticked means download everything (the original behaviour).
+  function selectedIndices(){
+    var out = [];
+    state.files.forEach(function(item, i){ if (item.selected) out.push(i); });
+    return out;
+  }
+  function downloadIndices(){
+    var sel = selectedIndices();
+    if (sel.length) return sel;
+    return state.files.map(function(_, i){ return i; });
+  }
+  function subsetPlan(p, idx){
+    return idx.map(function(i){ return p[i]; });
+  }
   function problems(p){
     var msgs = [];
-    var total = state.files.length;
+    var total = p.length;
     if (!total) return msgs;
     // A blank main name, number, or suffix is fine (it is omitted from
     // the filename); only an empty filename or actual duplicates block
@@ -2162,7 +2348,10 @@
       // Small lazy thumbnail (never the full-size photo), click to enlarge.
       var thumbSrc = item.thumbUrl || (item.thumbDirect ? item.url : "");
       var needThumb = !thumbSrc && !item.thumbFailed;
-      rowParts.push('<li class="row' + (isDup ? ' dup' : '') + '" draggable="true" data-i="' + i + '">' +
+      rowParts.push('<li class="row' + (isDup ? ' dup' : '') + (item.selected ? ' selected' : '') + '" draggable="true" data-i="' + i + '">' +
+        '<label class="sel-wrap" title="打勾只下載選中的照片"><input type="checkbox" class="sel-check" data-i="' + i + '"' +
+          (item.selected ? ' checked' : '') + (state.busy ? ' disabled' : '') +
+          ' aria-label="選取第 ' + (i + 1) + ' 張照片（' + esc(r.newName) + '），只下載選中的"></label>' +
         '<span class="idx">' + (i + 1) + '</span>' +
         '<button type="button" class="thumb' + (needThumb ? ' loading' : '') + '" data-act="view" data-i="' + i + '"' +
           (needThumb ? ' data-need-thumb="' + item.uid + '"' : '') +
@@ -2224,7 +2413,17 @@
     observeThumbs();
     updateThumbStatus();
 
-    var msgs = problems(p);
+    var selIdx = selectedIndices();
+    var dlIdx = downloadIndices();
+    var dlPlan = subsetPlan(p, dlIdx);
+    $("selectionBar").hidden = !total;
+    $("selCount").textContent = selIdx.length
+      ? ("已勾選 " + selIdx.length + " 張：只下載這 " + selIdx.length + " 張")
+      : "未勾選：下載全部";
+    $("selAllBtn").disabled = !total || selIdx.length === total;
+    $("selNoneBtn").disabled = !selIdx.length;
+
+    var msgs = problems(dlPlan);
     var alertBox = $("alertBox");
     if (msgs.length){
       alertBox.textContent = msgs.join(" ");
@@ -2240,7 +2439,15 @@
     $("copyBtn").disabled = !ready;
     $("csvBtn").disabled = !ready;
     $("xlsxBtn").disabled = !ready;
-    updateDownloadFab(total);
+    if (!state.busy){
+      $("directBtn").innerHTML = selIdx.length
+        ? ("只下載選中的 " + selIdx.length + " 張" + '<span class="btn-sub">（不用解壓縮）</span>')
+        : '直接下載照片<span class="btn-sub">（不用解壓縮）</span>';
+      $("zipBtn").innerHTML = selIdx.length
+        ? ("只下載選中的 " + selIdx.length + " 張" + '<span class="btn-sub">（ZIP）</span>')
+        : '一鍵下載全部照片<span class="btn-sub">（ZIP）</span>';
+    }
+    updateDownloadFab(selIdx.length || total);
 
     var sum = $("summary");
     if (!total){
@@ -2250,6 +2457,7 @@
     } else {
       var ct2 = compTotals();
       sum.innerHTML = total + " 張 · " + groups + " 組，可以下載了" +
+        (selIdx.length ? "（已勾選 " + selIdx.length + " 張，只下載選中的）" : "") +
         (processingActive()
           ? (ct2.done === ct2.total
               ? "（" + (state.comp.enabled ? "壓縮" : "轉換") + "後 " + fmtBytes(ct2.orig) + " → " + fmtBytes(ct2.out) + "）"
@@ -2402,6 +2610,12 @@
   });
 
   $("rows").addEventListener("change", function(e){
+    var check = e.target.closest ? e.target.closest(".sel-check") : null;
+    if (check){
+      var cItem = state.files[parseInt(check.getAttribute("data-i"), 10)];
+      if (cItem){ cItem.selected = !!check.checked; markUserInteracted(); render(); }
+      return;
+    }
     var sel = e.target.closest ? e.target.closest(".fmt-select") : null;
     if (!sel) return;
     var item = state.files[parseInt(sel.getAttribute("data-i"), 10)];
@@ -2458,6 +2672,14 @@
   $("sortTimeBtn").addEventListener("click", function(){
     state.files.sort(function(a, b){ return (a.file.lastModified || 0) - (b.file.lastModified || 0); });
     render();
+  });
+  $("selAllBtn").addEventListener("click", function(){
+    state.files.forEach(function(item){ item.selected = true; });
+    markUserInteracted(); render();
+  });
+  $("selNoneBtn").addEventListener("click", function(){
+    state.files.forEach(function(item){ item.selected = false; });
+    markUserInteracted(); render();
   });
   $("clearBtn").addEventListener("click", function(){
     state.files.forEach(function(it){ revokeItemUrls(it); });
@@ -2555,20 +2777,28 @@
   });
 
   /* ---------- outputs ---------- */
-  function mappingText(p){
-    return state.files.map(function(item, i){
-      return item.file.name + "  ->  " + p[i].newName;
+  function mappingText(p, idx){
+    idx = idx || downloadIndices();
+    return idx.map(function(i){
+      return state.files[i].file.name + "  ->  " + p[i].newName;
     }).join("\n");
   }
-  function csvText(p){
+  function csvText(p, idx){
+    idx = idx || downloadIndices();
     function q(s){ return '"' + String(s).replace(/"/g, '""') + '"'; }
-    var lines = ["序號,組別,原檔名,新檔名,原始大小KB,下載大小KB"];
-    state.files.forEach(function(item, i){
+    var lines = [state.lang === "en"
+      ? "No.,Group,Original name,New name,Original KB,Download KB"
+      : "序號,組別,原檔名,新檔名,原始大小KB,下載大小KB"];
+    idx.forEach(function(i){
+      var item = state.files[i];
       var outSize = (itemProcessingActive(item) && compReady(item)) ? item.comp.outSize : item.file.size;
       lines.push([i + 1, p[i].group + 1, q(item.file.name), q(p[i].newName),
                   Math.round(item.file.size / 1024), Math.round(outSize / 1024)].join(","));
     });
     return "\ufeff" + lines.join("\r\n");
+  }
+  function tableBaseName(){
+    return state.lang === "en" ? "filename-mapping" : "檔名對照表";
   }
   function downloadBlob(blob, name){
     var a = document.createElement("a");
@@ -2608,7 +2838,7 @@
   }
 
   $("copyBtn").addEventListener("click", function(){
-    var text = mappingText(plan());
+    var text = mappingText(plan(), downloadIndices());
     function done(){ showOk("檔名清單已複製，可以貼到 LINE 或記事本。"); }
     if (navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
@@ -2626,9 +2856,10 @@
   $("csvBtn").addEventListener("click", function(){
     if (state.busy) return;
     state.busy = true; render();
-    ensureBlobs(state.files.slice()).then(function(){
-      downloadBlob(new Blob([csvText(plan())], { type: "text/csv;charset=utf-8" }),
-                   "檔名對照表-" + stamp() + ".csv");
+    var csvIdx = downloadIndices();
+    ensureBlobs(csvIdx.map(function(i){ return state.files[i]; })).then(function(){
+      downloadBlob(new Blob([csvText(plan(), csvIdx)], { type: "text/csv;charset=utf-8" }),
+                   tableBaseName() + "-" + stamp() + ".csv");
       state.busy = false; render();
       fxCelebrate(false);
       showOk("對照表已下載（CSV，可用 Excel 開啟，含壓縮前後大小）。");
@@ -2636,11 +2867,12 @@
   });
 
   $("directBtn").addEventListener("click", function(){
-    var p = plan();
+    var idx = downloadIndices();
+    var p = subsetPlan(plan(), idx);
     if (!state.files.length || problems(p).length || state.busy) return;
     var btn = $("directBtn");
-    var total = state.files.length;
-    var items = state.files.slice();
+    var total = idx.length;
+    var items = idx.map(function(i){ return state.files[i]; });
     shutterFlash(); // film style only: camera-shutter flash on download
     state.busy = true;
     btn.textContent = processingActive() ? (state.comp.enabled ? "壓縮中… 0/" : "轉換中… 0/") + total : "下載中… 0/" + total;
@@ -2652,14 +2884,14 @@
     ensureBlobs(items, function(doneCount){
       if (processingActive()) btn.textContent = (state.comp.enabled ? "壓縮中… " : "轉換中… ") + doneCount + "/" + total;
     }).then(function(blobs){
-      p = plan(); // extensions follow the chosen output format / conversion result
+      p = subsetPlan(plan(), idx); // extensions follow the chosen output format
       btn.textContent = "下載中… 0/" + total;
       downloadOneByOne(p, blobs, function(doneCount){
       btn.textContent = "下載中… " + doneCount + "/" + total;
     }, function(){
       state.busy = false;
       fxCelebrate(true);
-      btn.innerHTML = "直接下載照片<span class=\"btn-sub\">（不用解壓縮）</span>";
+      recordRenamed(total);
       render();
       showOk("已送出 " + total + " 張照片逐張下載，不用解壓縮。" +
              "如果只下載到第一張，表示瀏覽器擋住了多檔案下載：請在瀏覽器跳出的提示按「允許」，" +
@@ -2669,26 +2901,11 @@
   });
 
   $("zipBtn").addEventListener("click", function(){
-    var p = plan();
+    var idx = downloadIndices();
+    var p = subsetPlan(plan(), idx);
     if (!state.files.length || problems(p).length || state.busy) return;
-    var zipName = "改名照片-" + stamp() + ".zip";
+    var zipName = (state.lang === "en" ? "renamed-photos-" : "改名照片-") + stamp() + ".zip";
     var btn = $("zipBtn");
-
-    if (typeof JSZip === "undefined"){
-      // Fallback: download each renamed file one by one, plus the table.
-      shutterFlash(); // film style only: camera-shutter flash on download
-      state.busy = true; render();
-      ensureBlobs(state.files.slice()).then(function(blobs){
-        p = plan();
-        state.busy = false; render();
-        downloadOneByOne(p, blobs);
-        downloadBlob(new Blob([csvText(p)], { type: "text/csv;charset=utf-8" }),
-                     "檔名對照表-" + stamp() + ".csv");
-        showOk("打包元件載入失敗，改為逐張下載改好名的照片，對照表已一併下載，請允許瀏覽器的多檔案下載。" +
-               (canPickSaveLocation() ? "" : SAVE_SETTING_HINT));
-      });
-      return;
-    }
 
     // Pack the ZIP, then save it to the chosen location (handle) or,
     // when there is no handle, download it the usual way. pickerBlocked
@@ -2697,7 +2914,7 @@
     function startPacking(handle, pickerBlocked){
       shutterFlash(); // film style only: camera-shutter flash on download
       state.busy = true;
-      var items = state.files.slice();
+      var items = idx.map(function(i){ return state.files[i]; });
       btn.textContent = processingActive() ? (state.comp.enabled ? "壓縮中… 0/" : "轉換中… 0/") + items.length : "打包中… 0%";
       render();
       btn.disabled = true;
@@ -2705,32 +2922,50 @@
       ensureBlobs(items, function(doneCount){
         if (processingActive()) btn.textContent = (state.comp.enabled ? "壓縮中… " : "轉換中… ") + doneCount + "/" + items.length;
       }).then(function(blobs){
-      p = plan(); // extensions follow the chosen output format / conversion result
+      var fullPlan = plan();
+      p = subsetPlan(fullPlan, idx); // extensions follow the chosen format
       btn.textContent = "打包中… 0%";
-      var zip = new JSZip();
-      items.forEach(function(item, i){ zip.file(p[i].newName, blobs[i]); });
-      zip.file("檔名對照表.csv", csvText(p));
-      // Same table as a real Excel file, for reconciling after unzipping.
-      zip.file("檔名對照表.xlsx", buildXlsxBlob(xlsxData(p)));
-
-      return zip.generateAsync({ type: "blob", compression: "STORE" }, function(meta){
-        btn.textContent = "打包中… " + Math.round(meta.percent) + "%";
-      }).then(function(blob){
+      // JSZip from the CDN when available; the built-in store-only
+      // packer otherwise, so ZIP download also works fully offline.
+      var packPromise;
+      if (typeof JSZip !== "undefined"){
+        var zip = new JSZip();
+        items.forEach(function(item, i){ zip.file(p[i].newName, blobs[i]); });
+        zip.file(tableBaseName() + ".csv", csvText(fullPlan, idx));
+        zip.file(tableBaseName() + ".xlsx", buildXlsxBlob(xlsxData(fullPlan, idx)));
+        packPromise = zip.generateAsync({ type: "blob", compression: "STORE" }, function(meta){
+          btn.textContent = "打包中… " + Math.round(meta.percent) + "%";
+        });
+      } else {
+        packPromise = buildXlsxBlob(xlsxData(fullPlan, idx)).then(function(xlsxBlob){
+          var entries = items.map(function(item, i){
+            return { name: p[i].newName, blob: blobs[i] };
+          });
+          entries.push({ name: tableBaseName() + ".csv",
+            blob: new Blob([csvText(fullPlan, idx)], { type: "text/csv;charset=utf-8" }) });
+          entries.push({ name: tableBaseName() + ".xlsx", blob: xlsxBlob });
+          return buildStoreZipBlob(entries);
+        });
+      }
+      return packPromise.then(function(blob){
         if (handle){
           return saveBlobToHandle(handle, blob).then(function(){
             fxCelebrate(true);
-            showOk("完成！" + state.files.length + " 張照片已改名並打包成 ZIP，已存到你選的位置（" +
+            recordRenamed(idx.length);
+            showOk("完成！" + idx.length + " 張照片已改名並打包成 ZIP，已存到你選的位置（" +
                    handle.name + "），解壓縮後就是新檔名。");
           }, function(){
             downloadBlob(blob, zipName);
             fxCelebrate(true);
-            showOk("完成！" + state.files.length + " 張照片已改名並打包成 ZIP；原本選的位置寫入失敗，已改下載到瀏覽器預設的下載資料夾（" +
+            recordRenamed(idx.length);
+            showOk("完成！" + idx.length + " 張照片已改名並打包成 ZIP；原本選的位置寫入失敗，已改下載到瀏覽器預設的下載資料夾（" +
                    zipName + "），解壓縮後就是新檔名。");
           });
         }
         downloadBlob(blob, zipName);
         fxCelebrate(true);
-        showOk("完成！" + state.files.length + " 張照片已改名並打包成 ZIP，已下載到瀏覽器預設的下載資料夾，解壓縮後就是新檔名。" +
+        recordRenamed(idx.length);
+        showOk("完成！" + idx.length + " 張照片已改名並打包成 ZIP，已下載到瀏覽器預設的下載資料夾，解壓縮後就是新檔名。" +
                (pickerBlocked
                  ? "這個瀏覽器環境無法跳出選儲存位置的視窗；" + SAVE_SETTING_HINT
                  : "這個瀏覽器不支援在下載前選儲存位置；" + SAVE_SETTING_HINT));
@@ -2738,13 +2973,13 @@
         // Packing failed (e.g. too many / too large files): fall back to
         // downloading the renamed files one by one instead of failing.
         downloadOneByOne(p, blobs);
-        downloadBlob(new Blob([csvText(p)], { type: "text/csv;charset=utf-8" }),
-                     "檔名對照表-" + stamp() + ".csv");
+        recordRenamed(p.length);
+        downloadBlob(new Blob([csvText(plan(), idx)], { type: "text/csv;charset=utf-8" }),
+                     tableBaseName() + "-" + stamp() + ".csv");
         showOk("打包失敗，改為逐張下載改好名的照片，對照表已一併下載，請允許瀏覽器的多檔案下載；也可以分批處理再試一次。");
       }).then(function(){
         state.busy = false;
-        btn.innerHTML = "一鍵下載全部照片<span class=\"btn-sub\">（ZIP）</span>";
-        render();
+        render(); // restores the button label (all / selected count)
       });
       });
     }
@@ -2781,7 +3016,6 @@
       if (err && err.name === "AbortError"){
         // The user closed the picker: respect that, do not download.
         state.busy = false;
-        btn.innerHTML = "一鍵下載全部照片<span class=\"btn-sub\">（ZIP）</span>";
         render();
         showOk("已取消下載，沒有存檔。想下載時再按一次「一鍵下載全部照片（ZIP）」，就可以重新選儲存位置。");
         return;
@@ -2862,12 +3096,16 @@
         suffixes: state.suffixes.slice(),
         comp: { enabled: state.comp.enabled, width: state.comp.width,
                 quality: state.comp.quality, target: state.comp.target },
-        theme: state.theme
+        theme: state.theme,
+        lang: state.lang,
+        favThemes: state.favThemes.slice(),
+        btnColor: state.btnColor
       },
       files: state.files.map(function(item){
         return { name: item.file.name, type: item.file.type || "",
                  lastModified: item.file.lastModified || 0,
-                 format: effectiveFormat(item), blob: item.file };
+                 format: effectiveFormat(item), selected: !!item.selected,
+                 blob: item.file };
       })
     };
   }
@@ -2917,11 +3155,23 @@
           { type: f.type || f.blob.type || "", lastModified: f.lastModified || Date.now() });
       } catch (e) { file = f.blob; }
       return makeItem(file,
-        ["jpeg", "png", "webp"].indexOf(f.format) >= 0 ? f.format : "keep", true);
+        ["jpeg", "png", "webp"].indexOf(f.format) >= 0 ? f.format : "keep",
+        true, !!f.selected);
     });
+    // An explicit language choice (localStorage) wins over a snapshot
+    // saved before the toggle had a chance to flush.
+    var langPref = null;
+    try { langPref = localStorage.getItem("photo-rename-lang"); } catch (e) {}
+    if (langPref === "en" || langPref === "zh") state.lang = langPref;
+    else if (st.lang === "en" || st.lang === "zh") state.lang = st.lang;
+    if (Array.isArray(st.favThemes)) state.favThemes = st.favThemes.slice();
+    if (typeof st.btnColor === "string") state.btnColor = st.btnColor;
     syncAllControls();
     setMode(st.mode === "auto" ? "auto" : "manual");
     if (st.theme && st.theme !== state.theme) applyTheme(st.theme, false);
+    reorderThemeOptions();
+    applyBtnColor(state.btnColor, false);
+    applyLang(state.lang, false);
   }
 
   function saveNow(){
@@ -3003,7 +3253,15 @@
     if (saveTimer){ clearTimeout(saveTimer); saveTimer = null; }
     // Queue the delete after any in-flight save so nothing writes back.
     saveChain = saveChain.then(function(){ return idbDelete(); }).catch(function(){});
-    try { localStorage.removeItem("photo-rename-theme"); } catch (e) {}
+    try {
+      localStorage.removeItem("photo-rename-theme");
+      localStorage.removeItem("photo-rename-lang");
+      localStorage.removeItem("photo-rename-fav-themes");
+      localStorage.removeItem("photo-rename-btn-color");
+      localStorage.removeItem("photo-rename-total");
+    } catch (e) {}
+    state.lang = "zh"; state.favThemes = []; state.btnColor = "";
+    renamedTotal = 0; updateAchievements();
     state.files.forEach(function(item){ revokeItemUrls(item); });
     state.files = [];
     state.sep = "."; state.extMode = "lower"; state.outFormat = "keep";
@@ -3015,6 +3273,9 @@
     syncAllControls();
     setMode("manual");
     applyTheme("fresh", false);
+    reorderThemeOptions();
+    applyBtnColor("", false);
+    applyLang("zh", false);
     hideOk();
     render();
     suppressSave = false;
@@ -3075,6 +3336,7 @@
     state.theme = name;
     document.documentElement.setAttribute("data-theme", name);
     $("themeSelect").value = name;
+    updatePinButton();
     if (save){
       try { localStorage.setItem("photo-rename-theme", name); } catch (e) {}
     }
@@ -3112,9 +3374,9 @@
     var e = extOf(file.name).toLowerCase();
     return t === "image/svg+xml" || t === "image/gif" || e === ".svg" || e === ".gif";
   }
-  function makeItem(file, format, developed){
+  function makeItem(file, format, developed, selected){
     return { file: file, url: URL.createObjectURL(file), developed: !!developed,
-             comp: null, format: format, uid: nextUid++,
+             comp: null, format: format, uid: nextUid++, selected: !!selected,
              thumbUrl: "", thumbFailed: false, thumbDirect: isThumbDirect(file) };
   }
   function revokeItemUrls(item){
@@ -3269,6 +3531,7 @@
       var name = idx >= 0 ? plan()[idx].newName : r.newName;
       downloadBlob(blobs[0], name);
       state.busy = false; render();
+      recordRenamed(1);
       fxCelebrate(false);
       showOk("已下載「" + name + "」，不用解壓縮，直接就是改好名字的照片" +
              (itemProcessingActive(item) && compReady(item) && !item.comp.keptOriginal
@@ -3381,27 +3644,32 @@
     return e || "—";
   }
   function kbOf(bytes){ return Math.round(bytes / 102.4) / 10; }
-  function xlsxData(p){
-    var rows = [], sumOrig = 0, sumOut = 0;
-    state.files.forEach(function(item, i){
+  function xlsxData(p, idx){
+    idx = idx || downloadIndices();
+    var rows = [], sumOrig = 0, sumOut = 0, en = state.lang === "en";
+    idx.forEach(function(i){
+      var item = state.files[i];
       var outSize = (itemProcessingActive(item) && compReady(item)) ? item.comp.outSize : item.file.size;
       sumOrig += item.file.size; sumOut += outSize;
       rows.push([i + 1, p[i].group + 1, item.file.name, p[i].newName,
-                 p[i].main || "（無主檔名）", p[i].letter || "（無後綴）",
+                 p[i].main || (en ? "(no main name)" : "（無主檔名）"),
+                 p[i].letter || (en ? "(no suffix)" : "（無後綴）"),
                  kbOf(item.file.size), kbOf(outSize),
                  formatLabelOf(item.file.name), formatLabelOf(p[i].newName)]);
     });
     return {
-      header: ["序號", "組別", "原始檔名", "新檔名", "主檔名", "後綴",
-               "原始大小（KB）", "下載大小（KB）", "原始格式", "下載格式"],
+      header: en
+        ? ["No.", "Group", "Original name", "New name", "Main name", "Suffix",
+           "Original size (KB)", "Download size (KB)", "Original format", "Download format"]
+        : ["序號", "組別", "原始檔名", "新檔名", "主檔名", "後綴",
+           "原始大小（KB）", "下載大小（KB）", "原始格式", "下載格式"],
       widths: [8, 8, 36, 36, 18, 10, 16, 16, 12, 12],
       rows: rows,
-      total: ["合計", "", state.files.length + " 張", "", "", "",
+      total: [en ? "Total" : "合計", "", idx.length + (en ? " photos" : " 張"), "", "", "",
               kbOf(sumOrig), kbOf(sumOut), "", ""]
     };
   }
   function buildXlsxBlob(data){
-    if (typeof JSZip === "undefined") return Promise.reject(new Error("no-jszip"));
     function cell(value, col, row, style){
       var ref = xlsxColName(col) + row;
       var sAttr = style ? ' s="' + style + '"' : "";
@@ -3480,32 +3748,42 @@
       '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
       '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
       "</Relationships>";
-    var zip = new JSZip();
-    zip.file("[Content_Types].xml", contentTypes);
-    zip.file("_rels/.rels", rels);
-    zip.file("xl/workbook.xml", workbook);
-    zip.file("xl/_rels/workbook.xml.rels", wbRels);
-    zip.file("xl/worksheets/sheet1.xml", sheet);
-    zip.file("xl/styles.xml", styles);
-    return zip.generateAsync({
-      type: "blob", compression: "DEFLATE",
-      mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-    });
+    var parts = [
+      { name: "[Content_Types].xml", text: contentTypes },
+      { name: "_rels/.rels", text: rels },
+      { name: "xl/workbook.xml", text: workbook },
+      { name: "xl/_rels/workbook.xml.rels", text: wbRels },
+      { name: "xl/worksheets/sheet1.xml", text: sheet },
+      { name: "xl/styles.xml", text: styles }
+    ];
+    if (typeof JSZip !== "undefined"){
+      var zip = new JSZip();
+      parts.forEach(function(part){ zip.file(part.name, part.text); });
+      return zip.generateAsync({
+        type: "blob", compression: "DEFLATE",
+        mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      });
+    }
+    // Offline (CDN unreachable): store-only zip is still a valid .xlsx.
+    return Promise.resolve(buildStoreZipBlob(parts.map(function(part){
+      return { name: part.name, blob: new Blob([part.text], { type: "text/xml" }) };
+    }), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"));
   }
   $("xlsxBtn").addEventListener("click", function(){
     if (state.busy || !state.files.length) return;
     state.busy = true; render();
-    ensureBlobs(state.files.slice()).then(function(){
-      return buildXlsxBlob(xlsxData(plan()));
+    var xlsxIdx = downloadIndices();
+    ensureBlobs(xlsxIdx.map(function(i){ return state.files[i]; })).then(function(){
+      return buildXlsxBlob(xlsxData(plan(), xlsxIdx));
     }).then(function(blob){
-      downloadBlob(blob, "檔名對照表-" + stamp() + ".xlsx");
+      downloadBlob(blob, tableBaseName() + "-" + stamp() + ".xlsx");
       state.busy = false; render();
       fxCelebrate(false);
       showOk("Excel 對照表已下載（.xlsx）：原始檔名、新檔名、大小與格式都在裡面，還有合計，方便對帳。");
     }).catch(function(){
       // Packing component unavailable: fall back to the CSV table.
-      downloadBlob(new Blob([csvText(plan())], { type: "text/csv;charset=utf-8" }),
-                   "檔名對照表-" + stamp() + ".csv");
+      downloadBlob(new Blob([csvText(plan(), xlsxIdx)], { type: "text/csv;charset=utf-8" }),
+                   tableBaseName() + "-" + stamp() + ".csv");
       state.busy = false; render();
       showOk("Excel 產生失敗，改為下載 CSV 對照表（可用 Excel 開啟，內容相同）。");
     });
@@ -3663,7 +3941,7 @@
     if (hadSavedData){ markTourDone(); return; } // returning user: no tour
     setTimeout(function(){
       if (!tourOpen && lbIndex < 0 && !state.files.length) startTour();
-    }, 700);
+    }, fxReduced ? 700 : 2300); // let the opening print animation finish first
   }
   function startTour(){
     tourOpen = true;
@@ -3861,7 +4139,776 @@
   });
   updateInstallUI();
 
+  /* ---------- offline ZIP packer (no CDN needed) ----------
+     Store-only ZIP writer: photos are already compressed, so storing
+     them uncompressed loses nothing. Used when JSZip could not load
+     (offline), for both the photo ZIP and the .xlsx table. */
+  var CRC_TABLE = null;
+  function crc32OfBytes(bytes){
+    if (!CRC_TABLE){
+      CRC_TABLE = [];
+      for (var n = 0; n < 256; n++){
+        var c = n;
+        for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        CRC_TABLE[n] = c >>> 0;
+      }
+    }
+    var crc = 0xFFFFFFFF;
+    for (var i = 0; i < bytes.length; i++){
+      crc = CRC_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+    }
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+  function buildStoreZipBlob(entries, mimeType){
+    // entries: [{name, blob}] — sizes are known up front, CRCs need the
+    // bytes, so read each blob once and keep it as a Blob part.
+    var chain = Promise.resolve([]);
+    entries.forEach(function(entry){
+      chain = chain.then(function(list){
+        return entry.blob.arrayBuffer().then(function(buf){
+          list.push({ name: entry.name, blob: entry.blob,
+                      size: entry.blob.size, crc: crc32OfBytes(new Uint8Array(buf)) });
+          return list;
+        });
+      });
+    });
+    return chain.then(function(list){
+      var encoder = new TextEncoder();
+      var parts = [], central = [], offset = 0;
+      var now = new Date();
+      var dosTime = ((now.getHours() & 31) << 11) | ((now.getMinutes() & 63) << 5) |
+                    ((Math.floor(now.getSeconds() / 2)) & 31);
+      var dosDate = (((Math.max(0, now.getFullYear() - 1980)) & 127) << 9) |
+                    (((now.getMonth() + 1) & 15) << 5) | (now.getDate() & 31);
+      list.forEach(function(entry){
+        var nameBytes = encoder.encode(entry.name);
+        var local = new DataView(new ArrayBuffer(30));
+        local.setUint32(0, 0x04034b50, true);
+        local.setUint16(4, 20, true);            // version needed
+        local.setUint16(6, 0x0800, true);        // UTF-8 filename flag
+        local.setUint16(8, 0, true);             // store, no compression
+        local.setUint16(10, dosTime, true);
+        local.setUint16(12, dosDate, true);
+        local.setUint32(14, entry.crc, true);
+        local.setUint32(18, entry.size, true);
+        local.setUint32(22, entry.size, true);
+        local.setUint16(26, nameBytes.length, true);
+        local.setUint16(28, 0, true);
+        parts.push(local.buffer, nameBytes, entry.blob);
+
+        var cen = new DataView(new ArrayBuffer(46));
+        cen.setUint32(0, 0x02014b50, true);
+        cen.setUint16(4, 20, true);
+        cen.setUint16(6, 20, true);
+        cen.setUint16(8, 0x0800, true);
+        cen.setUint16(10, 0, true);
+        cen.setUint16(12, dosTime, true);
+        cen.setUint16(14, dosDate, true);
+        cen.setUint32(16, entry.crc, true);
+        cen.setUint32(20, entry.size, true);
+        cen.setUint32(24, entry.size, true);
+        cen.setUint16(28, nameBytes.length, true);
+        cen.setUint32(42, offset, true);
+        central.push(cen.buffer, nameBytes);
+        offset += 30 + nameBytes.length + entry.size;
+      });
+      var centralSize = central.reduce(function(sum, part){
+        return sum + (part.byteLength !== undefined ? part.byteLength : part.length);
+      }, 0);
+      var end = new DataView(new ArrayBuffer(22));
+      end.setUint32(0, 0x06054b50, true);
+      end.setUint16(8, list.length, true);
+      end.setUint16(10, list.length, true);
+      end.setUint32(12, centralSize, true);
+      end.setUint32(16, offset, true);
+      return new Blob(parts.concat(central, [end.buffer]),
+                      { type: mimeType || "application/zip" });
+    });
+  }
+
+  /* ---------- achievement badges (100 / 500 / 1000 renamed) ---------- */
+  var MILESTONES = [
+    { n: 100, medal: "🥉", name: "改名新星" },
+    { n: 500, medal: "🥈", name: "整理高手" },
+    { n: 1000, medal: "🥇", name: "改名大師" }
+  ];
+  var renamedTotal = 0;
+  try { renamedTotal = parseInt(localStorage.getItem("photo-rename-total") || "0", 10) || 0; }
+  catch (e) {}
+  var badgeToastTimer = null;
+  function updateAchievements(){
+    var next = null;
+    MILESTONES.forEach(function(m){ if (!next && renamedTotal < m.n) next = m; });
+    var status = $("achStatus"), bar = $("achBar");
+    if (status){
+      status.textContent = next
+        ? ("累計改名下載 " + renamedTotal + " 張，再 " + (next.n - renamedTotal) +
+           " 張解鎖「" + next.name + "」徽章（" + next.n + " 張）。")
+        : ("累計改名下載 " + renamedTotal + " 張，三枚徽章全部解鎖，太厲害了！");
+    }
+    if (bar){
+      var prev = 0;
+      MILESTONES.forEach(function(m){ if (renamedTotal >= m.n) prev = m.n; });
+      bar.style.width = next
+        ? Math.round(((renamedTotal - prev) / (next.n - prev)) * 100) + "%"
+        : "100%";
+    }
+    Array.prototype.forEach.call(document.querySelectorAll(".ach-badge"), function(el){
+      var n = parseInt(el.getAttribute("data-milestone"), 10);
+      el.classList.toggle("unlocked", renamedTotal >= n);
+    });
+  }
+  function showBadgeToast(m){
+    $("badgeToastMedal").textContent = m.medal;
+    $("badgeToastTitle").textContent = "解鎖成就徽章：" + m.name + "！";
+    $("badgeToastText").textContent =
+      "累計改名下載滿 " + m.n + " 張（目前 " + renamedTotal + " 張），繼續整理下去！";
+    var toast = $("badgeToast");
+    toast.classList.add("show");
+    if (badgeToastTimer) clearTimeout(badgeToastTimer);
+    badgeToastTimer = setTimeout(function(){ toast.classList.remove("show"); }, 4200);
+    fxCelebrate(true);
+  }
+  function recordRenamed(count){
+    if (!count || count < 1) return;
+    var before = renamedTotal;
+    renamedTotal += count;
+    try { localStorage.setItem("photo-rename-total", String(renamedTotal)); } catch (e) {}
+    updateAchievements();
+    MILESTONES.forEach(function(m){
+      if (before < m.n && renamedTotal >= m.n) showBadgeToast(m);
+    });
+    if (state.lang === "en") scheduleI18n();
+  }
+
+  /* ---------- favourite styles: pinned to the front of the picker ---------- */
+  function updatePinButton(){
+    var btn = $("pinThemeBtn");
+    if (!btn) return;
+    var pinned = state.favThemes.indexOf(state.theme) >= 0;
+    btn.setAttribute("aria-pressed", pinned ? "true" : "false");
+    btn.textContent = pinned ? "★ 已釘選" : "☆ 釘選風格";
+    btn.title = pinned ? "取消釘選目前的風格" : "把目前的風格釘選到選單最前面";
+  }
+  function reorderThemeOptions(){
+    var select = $("themeSelect");
+    if (!select) return;
+    var current = select.value || state.theme;
+    var options = Array.prototype.slice.call(select.options);
+    options.forEach(function(opt){
+      opt.textContent = opt.textContent.replace(/^★\s*/, "");
+    });
+    var favs = state.favThemes
+      .map(function(name){
+        return options.filter(function(o){ return o.value === name; })[0];
+      })
+      .filter(Boolean);
+    var rest = options.filter(function(o){ return favs.indexOf(o) < 0; });
+    favs.forEach(function(opt){ opt.textContent = "★ " + opt.textContent; });
+    favs.concat(rest).forEach(function(opt){ select.appendChild(opt); });
+    select.value = current;
+    updatePinButton();
+    if (state.lang === "en") scheduleI18n();
+  }
+  $("pinThemeBtn").addEventListener("click", function(){
+    var i = state.favThemes.indexOf(state.theme);
+    if (i >= 0) state.favThemes.splice(i, 1);
+    else state.favThemes.push(state.theme);
+    try { localStorage.setItem("photo-rename-fav-themes", JSON.stringify(state.favThemes)); }
+    catch (e) {}
+    reorderThemeOptions();
+    scheduleSave();
+    showOk(i >= 0
+      ? "已取消釘選這個風格，選單回到原本順序。"
+      : "已釘選目前的風格，下次打開選單它會排在最前面（★），不用滑很久。");
+  });
+
+  /* ---------- custom download-button colour ---------- */
+  var BTN_SWATCHES = ["#0f766e", "#b02a4f", "#0369a1", "#6d28d9",
+                      "#c2410c", "#111111", "#b45309", "#15803d"];
+  function readableInk(hex){
+    var r = parseInt(hex.slice(1, 3), 16) / 255;
+    var g = parseInt(hex.slice(3, 5), 16) / 255;
+    var b = parseInt(hex.slice(5, 7), 16) / 255;
+    var lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    return lum > 0.62 ? "#111111" : "#ffffff";
+  }
+  function applyBtnColor(color, save){
+    var root = document.documentElement;
+    if (/^#[0-9a-fA-F]{6}$/.test(color || "")){
+      state.btnColor = color.toLowerCase();
+      root.style.setProperty("--dl-bg", state.btnColor);
+      root.style.setProperty("--dl-ink", readableInk(state.btnColor));
+      $("btnColorInput").value = state.btnColor;
+    } else {
+      state.btnColor = "";
+      root.style.removeProperty("--dl-bg");
+      root.style.removeProperty("--dl-ink");
+    }
+    Array.prototype.forEach.call($("btnColorSwatches").children, function(sw){
+      sw.setAttribute("aria-pressed",
+        sw.getAttribute("data-color") === state.btnColor ? "true" : "false");
+    });
+    if (save){
+      try {
+        if (state.btnColor) localStorage.setItem("photo-rename-btn-color", state.btnColor);
+        else localStorage.removeItem("photo-rename-btn-color");
+      } catch (e) {}
+      scheduleSave();
+    }
+  }
+  (function buildSwatches(){
+    var box = $("btnColorSwatches");
+    BTN_SWATCHES.forEach(function(color){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "swatch";
+      b.style.background = color;
+      b.setAttribute("data-color", color);
+      b.setAttribute("aria-pressed", "false");
+      b.setAttribute("aria-label", "下載按鈕用這個顏色 " + color);
+      b.title = color;
+      b.addEventListener("click", function(){ applyBtnColor(color, true); });
+      box.appendChild(b);
+    });
+  })();
+  $("btnColorInput").addEventListener("input", function(){
+    applyBtnColor(this.value, true);
+  });
+  $("btnColorReset").addEventListener("click", function(){
+    applyBtnColor("", true);
+    showOk("下載按鈕已恢復目前風格的預設顏色。");
+  });
+
+  /* ---------- offline use ----------
+     First online visit caches the tool itself (page, icons, manifest,
+     packing library) on this device and registers the service worker
+     shipped in assets/, so the home-screen app opens and renames with
+     no network. Downloads never needed the network in the first
+     place, and the built-in ZIP packer covers the library too. */
+  function updateOnlineStatus(){
+    var online = navigator.onLine !== false;
+    var pill = $("offlinePill");
+    if (pill){
+      pill.classList.toggle("off", !online);
+      $("offlinePillText").textContent = online ? "線上" : "離線可用";
+    }
+    var status = $("offlineStatus");
+    if (status){
+      status.textContent = online
+        ? "已準備好離線使用：加到主畫面後，沒網路也能打開工具改名、壓縮和下載。"
+        : "現在是離線狀態，工具照樣可以改名、壓縮和下載，照片都在這台裝置上處理。";
+    }
+    if (state.lang === "en") scheduleI18n();
+  }
+  window.addEventListener("online", updateOnlineStatus);
+  window.addEventListener("offline", updateOnlineStatus);
+  (function prepareOffline(){
+    updateOnlineStatus();
+    if ("caches" in window){
+      caches.open("photo-rename-offline-v1").then(function(cache){
+        [".", "data:application/octet-stream;base64,eyJiYWNrZ3JvdW5kX2NvbG9yIjoiI2YyZjdmNSIsImRlc2NyaXB0aW9uIjoi5q+PIDUg5by15o+b5LiA5YCL5Li75qqU5ZCN77yM5b6M57a05L6d5bqPIEHjgIFC44CBQ+OAgUTjgIFF77yb5Y+v5aOT57iu44CB6L2J5qC85byP44CB55u05o6l5LiL6LyJ5oiW5omT5YyFIFpJUOOAgiIsImRpc3BsYXkiOiJzdGFuZGFsb25lIiwiaWNvbnMiOlt7InB1cnBvc2UiOiJhbnkiLCJzaXplcyI6IjE5MngxOTIiLCJzcmMiOiJpY29uLTE5Mi5wbmciLCJ0eXBlIjoiaW1hZ2UvcG5nIn0seyJwdXJwb3NlIjoiYW55Iiwic2l6ZXMiOiI1MTJ4NTEyIiwic3JjIjoiaWNvbi01MTIucG5nIiwidHlwZSI6ImltYWdlL3BuZyJ9LHsicHVycG9zZSI6Im1hc2thYmxlIiwic2l6ZXMiOiI1MTJ4NTEyIiwic3JjIjoiaWNvbi1tYXNrYWJsZS01MTIucG5nIiwidHlwZSI6ImltYWdlL3BuZyJ9XSwibGFuZyI6InpoLUhhbnQiLCJuYW1lIjoi54Wn54mH5om55qyh5pS55ZCN5bel5YW3Iiwib3JpZW50YXRpb24iOiJhbnkiLCJzY29wZSI6Ii4uLyIsInNob3J0X25hbWUiOiLnhafniYfmlLnlkI0iLCJzdGFydF91cmwiOiIuLi9pbmRleC5odG1sIiwidGhlbWVfY29sb3IiOiIjMGY3NjZlIn0=", "data:image/png;base64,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",
+         "data:image/png;base64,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", "data:image/png;base64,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",
+         "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"]
+        .forEach(function(url){
+          cache.add(url).catch(function(){ /* one miss must not block the rest */ });
+        });
+      }).catch(function(){});
+    }
+    if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
+      navigator.serviceWorker.register("data:application/javascript;base64,LyogUGhvdG8gQmF0Y2ggUmVuYW1lIFRvb2wg4oCUIG9mZmxpbmUgY2FjaGUuCiAgIENhY2hlLWZpcnN0IGZvciB0aGUgdG9vbCBpdHNlbGYgc28gdGhlIGhvbWUtc2NyZWVuIGFwcCBvcGVucyB3aXRoCiAgIG5vIG5ldHdvcms7IHRoZSBwYWNraW5nIGxpYnJhcnkgaXMgY2FjaGVkIHRvbyAodGhlIHBhZ2UgYWxzbyBoYXMgYQogICBidWlsdC1pbiBaSVAgcGFja2VyLCBzbyBkb3dubG9hZHMgd29yayBldmVuIHdpdGhvdXQgaXQpLiAqLwp2YXIgQ0FDSEUgPSAicGhvdG8tcmVuYW1lLW9mZmxpbmUtdjEiOwp2YXIgQ09SRSA9IFsKICAiLi4vaW5kZXguaHRtbCIsCiAgIi4uLyIsCiAgIi4vbWFuaWZlc3Qud2VibWFuaWZlc3QiLAogICIuL2ljb24tMTkyLnBuZyIsCiAgIi4vaWNvbi01MTIucG5nIiwKICAiLi9pY29uLTE4MC5wbmciLAogICJodHRwczovL2NkbmpzLmNsb3VkZmxhcmUuY29tL2FqYXgvbGlicy9qc3ppcC8zLjEwLjEvanN6aXAubWluLmpzIgpdOwpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImluc3RhbGwiLCBmdW5jdGlvbiAoZXZlbnQpIHsKICBldmVudC53YWl0VW50aWwoCiAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbihmdW5jdGlvbiAoY2FjaGUpIHsKICAgICAgcmV0dXJuIFByb21pc2UuYWxsKENPUkUubWFwKGZ1bmN0aW9uICh1cmwpIHsKICAgICAgICByZXR1cm4gY2FjaGUuYWRkKHVybCkuY2F0Y2goZnVuY3Rpb24gKCkgeyAvKiBvbmUgbWlzcyBpcyBmaW5lICovIH0pOwogICAgICB9KSk7CiAgICB9KS50aGVuKGZ1bmN0aW9uICgpIHsgcmV0dXJuIHNlbGYuc2tpcFdhaXRpbmcoKTsgfSkKICApOwp9KTsKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJhY3RpdmF0ZSIsIGZ1bmN0aW9uIChldmVudCkgewogIGV2ZW50LndhaXRVbnRpbCgKICAgIGNhY2hlcy5rZXlzKCkudGhlbihmdW5jdGlvbiAoa2V5cykgewogICAgICByZXR1cm4gUHJvbWlzZS5hbGwoa2V5cy5tYXAoZnVuY3Rpb24gKGtleSkgewogICAgICAgIHJldHVybiBrZXkgPT09IENBQ0hFID8gbnVsbCA6IGNhY2hlcy5kZWxldGUoa2V5KTsKICAgICAgfSkpOwogICAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLmNsaWVudHMuY2xhaW0oKTsgfSkKICApOwp9KTsKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJmZXRjaCIsIGZ1bmN0aW9uIChldmVudCkgewogIGlmIChldmVudC5yZXF1ZXN0Lm1ldGhvZCAhPT0gIkdFVCIpIHJldHVybjsKICBldmVudC5yZXNwb25kV2l0aCgKICAgIGNhY2hlcy5tYXRjaChldmVudC5yZXF1ZXN0LCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KS50aGVuKGZ1bmN0aW9uIChoaXQpIHsKICAgICAgdmFyIG5ldHdvcmsgPSBmZXRjaChldmVudC5yZXF1ZXN0KS50aGVuKGZ1bmN0aW9uIChyZXMpIHsKICAgICAgICBpZiAocmVzICYmIChyZXMub2sgfHwgcmVzLnR5cGUgPT09ICJvcGFxdWUiKSkgewogICAgICAgICAgdmFyIGNvcHkgPSByZXMuY2xvbmUoKTsKICAgICAgICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKGZ1bmN0aW9uIChjYWNoZSkgewogICAgICAgICAgICBjYWNoZS5wdXQoZXZlbnQucmVxdWVzdCwgY29weSkuY2F0Y2goZnVuY3Rpb24gKCkge30pOwogICAgICAgICAgfSk7CiAgICAgICAgfQogICAgICAgIHJldHVybiByZXM7CiAgICAgIH0pLmNhdGNoKGZ1bmN0aW9uICgpIHsgcmV0dXJuIGhpdDsgfSk7CiAgICAgIC8vIFBhZ2UgbmF2aWdhdGlvbnM6IGZyZXNoIGNvcHkgd2hlbiBvbmxpbmUsIGNhY2hlIHdoZW4gb2ZmbGluZS4KICAgICAgaWYgKGV2ZW50LnJlcXVlc3QubW9kZSA9PT0gIm5hdmlnYXRlIikgewogICAgICAgIHJldHVybiBuZXR3b3JrLnRoZW4oZnVuY3Rpb24gKHJlcykgewogICAgICAgICAgcmV0dXJuIHJlcyB8fCBjYWNoZXMubWF0Y2goIi4uL2luZGV4Lmh0bWwiLCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KTsKICAgICAgICB9KTsKICAgICAgfQogICAgICByZXR1cm4gaGl0IHx8IG5ldHdvcms7CiAgICB9KQogICk7Cn0pOwo=", { scope: "./" })
+        .catch(function(){
+          return navigator.serviceWorker.register("data:application/javascript;base64,LyogUGhvdG8gQmF0Y2ggUmVuYW1lIFRvb2wg4oCUIG9mZmxpbmUgY2FjaGUuCiAgIENhY2hlLWZpcnN0IGZvciB0aGUgdG9vbCBpdHNlbGYgc28gdGhlIGhvbWUtc2NyZWVuIGFwcCBvcGVucyB3aXRoCiAgIG5vIG5ldHdvcms7IHRoZSBwYWNraW5nIGxpYnJhcnkgaXMgY2FjaGVkIHRvbyAodGhlIHBhZ2UgYWxzbyBoYXMgYQogICBidWlsdC1pbiBaSVAgcGFja2VyLCBzbyBkb3dubG9hZHMgd29yayBldmVuIHdpdGhvdXQgaXQpLiAqLwp2YXIgQ0FDSEUgPSAicGhvdG8tcmVuYW1lLW9mZmxpbmUtdjEiOwp2YXIgQ09SRSA9IFsKICAiLi4vaW5kZXguaHRtbCIsCiAgIi4uLyIsCiAgIi4vbWFuaWZlc3Qud2VibWFuaWZlc3QiLAogICIuL2ljb24tMTkyLnBuZyIsCiAgIi4vaWNvbi01MTIucG5nIiwKICAiLi9pY29uLTE4MC5wbmciLAogICJodHRwczovL2NkbmpzLmNsb3VkZmxhcmUuY29tL2FqYXgvbGlicy9qc3ppcC8zLjEwLjEvanN6aXAubWluLmpzIgpdOwpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImluc3RhbGwiLCBmdW5jdGlvbiAoZXZlbnQpIHsKICBldmVudC53YWl0VW50aWwoCiAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbihmdW5jdGlvbiAoY2FjaGUpIHsKICAgICAgcmV0dXJuIFByb21pc2UuYWxsKENPUkUubWFwKGZ1bmN0aW9uICh1cmwpIHsKICAgICAgICByZXR1cm4gY2FjaGUuYWRkKHVybCkuY2F0Y2goZnVuY3Rpb24gKCkgeyAvKiBvbmUgbWlzcyBpcyBmaW5lICovIH0pOwogICAgICB9KSk7CiAgICB9KS50aGVuKGZ1bmN0aW9uICgpIHsgcmV0dXJuIHNlbGYuc2tpcFdhaXRpbmcoKTsgfSkKICApOwp9KTsKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJhY3RpdmF0ZSIsIGZ1bmN0aW9uIChldmVudCkgewogIGV2ZW50LndhaXRVbnRpbCgKICAgIGNhY2hlcy5rZXlzKCkudGhlbihmdW5jdGlvbiAoa2V5cykgewogICAgICByZXR1cm4gUHJvbWlzZS5hbGwoa2V5cy5tYXAoZnVuY3Rpb24gKGtleSkgewogICAgICAgIHJldHVybiBrZXkgPT09IENBQ0hFID8gbnVsbCA6IGNhY2hlcy5kZWxldGUoa2V5KTsKICAgICAgfSkpOwogICAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLmNsaWVudHMuY2xhaW0oKTsgfSkKICApOwp9KTsKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJmZXRjaCIsIGZ1bmN0aW9uIChldmVudCkgewogIGlmIChldmVudC5yZXF1ZXN0Lm1ldGhvZCAhPT0gIkdFVCIpIHJldHVybjsKICBldmVudC5yZXNwb25kV2l0aCgKICAgIGNhY2hlcy5tYXRjaChldmVudC5yZXF1ZXN0LCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KS50aGVuKGZ1bmN0aW9uIChoaXQpIHsKICAgICAgdmFyIG5ldHdvcmsgPSBmZXRjaChldmVudC5yZXF1ZXN0KS50aGVuKGZ1bmN0aW9uIChyZXMpIHsKICAgICAgICBpZiAocmVzICYmIChyZXMub2sgfHwgcmVzLnR5cGUgPT09ICJvcGFxdWUiKSkgewogICAgICAgICAgdmFyIGNvcHkgPSByZXMuY2xvbmUoKTsKICAgICAgICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKGZ1bmN0aW9uIChjYWNoZSkgewogICAgICAgICAgICBjYWNoZS5wdXQoZXZlbnQucmVxdWVzdCwgY29weSkuY2F0Y2goZnVuY3Rpb24gKCkge30pOwogICAgICAgICAgfSk7CiAgICAgICAgfQogICAgICAgIHJldHVybiByZXM7CiAgICAgIH0pLmNhdGNoKGZ1bmN0aW9uICgpIHsgcmV0dXJuIGhpdDsgfSk7CiAgICAgIC8vIFBhZ2UgbmF2aWdhdGlvbnM6IGZyZXNoIGNvcHkgd2hlbiBvbmxpbmUsIGNhY2hlIHdoZW4gb2ZmbGluZS4KICAgICAgaWYgKGV2ZW50LnJlcXVlc3QubW9kZSA9PT0gIm5hdmlnYXRlIikgewogICAgICAgIHJldHVybiBuZXR3b3JrLnRoZW4oZnVuY3Rpb24gKHJlcykgewogICAgICAgICAgcmV0dXJuIHJlcyB8fCBjYWNoZXMubWF0Y2goIi4uL2luZGV4Lmh0bWwiLCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KTsKICAgICAgICB9KTsKICAgICAgfQogICAgICByZXR1cm4gaGl0IHx8IG5ldHdvcms7CiAgICB9KQogICk7Cn0pOwo=");
+        })
+        .catch(function(){ /* cache above + built-in packer still cover offline */ });
+    }
+  })();
+
+  /* ---------- opening animation: prints developing ---------- */
+  (function openingAnimation(){
+    if (fxReduced) return;
+    var anim = $("introAnim");
+    if (!anim) return;
+    requestAnimationFrame(function(){ anim.classList.add("play"); });
+    var hide = function(){ anim.classList.remove("play"); };
+    anim.addEventListener("click", hide);
+    setTimeout(hide, 2050);
+  })();
+
+  /* ---------- English / Chinese toggle ----------
+     The page is authored in Chinese; English mode translates the
+     visible text in place (exact strings first, then patterns for
+     sentences with numbers). Filenames, typed names and other user
+     content (.mono, inputs) are never touched. Switching back
+     restores the original text exactly. */
+  var EN_EXACT = {
+    "每 5 張換一個主檔名，後綴依序 A、B、C、D、E": "A new main name every 5 photos, suffixes A, B, C, D, E",
+    "風格": "Style",
+    "新手教學": "Tutorial",
+    "線上": "Online",
+    "離線可用": "Offline ready",
+    "☆ 釘選風格": "☆ Pin style",
+    "★ 已釘選": "★ Pinned",
+    "清新淺色": "Fresh light",
+    "深色夜間": "Dark night",
+    "工程藍圖": "Blueprint",
+    "暖陽橘": "Warm orange",
+    "極簡黑白": "Minimal B/W",
+    "底片膠卷（動畫）": "Film strip (animated)",
+    "櫻花飄落（動畫）": "Falling sakura (animated)",
+    "流星夜空（動畫）": "Meteor sky (animated)",
+    "海浪（動畫）": "Ocean waves (animated)",
+    "極光＋螢火蟲＋煙火（動畫）": "Aurora + fireflies + fireworks (animated)",
+    "極光（動畫）": "Aurora (animated)",
+    "螢火蟲（動畫）": "Fireflies (animated)",
+    "煙火夜空（動畫）": "Fireworks sky (animated)",
+    "海底氣泡（動畫）": "Underwater bubbles (animated)",
+    "下雨（動畫）": "Rain (animated)",
+    "加入照片": "Add photos",
+    "設定主檔名": "Set main names",
+    "預覽確認": "Preview",
+    "一鍵下載": "Download",
+    "1. 加入照片": "1. Add photos",
+    "可以分批加入，不用一次選完。後加的照片會接在清單最後面，照加入順序改名，之後還能刪除或上下調整順序。": "Add in batches — you don't have to pick everything at once. Later photos are appended to the list and renamed in the order added; you can delete or reorder them afterwards.",
+    "把照片拖到這裡": "Drop photos here",
+    "或按下面的按鈕選取（可多選，可分批重複加入）": "or use the button below (multi-select, repeatable)",
+    "＋ 加入照片": "＋ Add photos",
+    "2. 設定主檔名": "2. Set main names",
+    "每一組共用一個主檔名，組內再用 A、B、C… 區分。": "Each group shares one main name; A, B, C… tell photos apart inside the group.",
+    "自己填清單": "Type a list",
+    "自動編號": "Auto-number",
+    "主檔名清單（一行一個）": "Main names (one per line)",
+    "第 1 行給第 1 組、第 2 行給第 2 組，依此類推。某一行留白（或沒填到那一組），該組就不加主檔名，檔名只會有 A、B、C…，例如 A.jpg、B.jpg。": "Line 1 goes to group 1, line 2 to group 2, and so on. A blank line (or a group with no line) gets no main name — filenames are just A.jpg, B.jpg…",
+    "填入範例 aaa / bbb / ccc": "Fill example aaa / bbb / ccc",
+    "開頭文字": "Prefix",
+    "起始編號": "Start number",
+    "編號位數": "Digits",
+    "例如開頭填 IMG、起始 1、位數 3，主檔名就是 IMG001、IMG002、IMG003…。開頭文字或起始編號留白，該部分就不會出現在檔名上（編號位數留白則不補 0）；兩個都留白，檔名就只剩 A、B、C…。": "Example: prefix IMG, start 1, 3 digits gives IMG001, IMG002, IMG003… Leave the prefix or start number blank and that part is omitted (blank digits = no zero-padding); blank both and filenames are just A, B, C…",
+    "每組幾張": "Photos per group",
+    "預設 5 張；下面的後綴空格數量會跟著這個數字變。": "Default 5; the number of suffix boxes below follows this.",
+    "主檔名與後綴之間": "Between main name and suffix",
+    "無": "None",
+    "後綴（一個空格填一個）": "Suffixes (one per box)",
+    "空格數量跟著「每組幾張」變：每組 5 張就有 5 格、3 張就 3 格、7 張就 7 格，依序對應每組的第 1、2、3…張照片。可以填 A、B、C，或 1、2、3、甲、乙、丙，也可以一格填多個字。某一格留白，那一張就不顯示後綴，也不留分隔符號，例如 aaa.jpg；同組因此同名時會提醒撞名。": "The box count follows “photos per group” (5 → 5 boxes, 3 → 3, 7 → 7), matching each photo's position in its group. Use A, B, C or 1, 2, 3, or several characters per box. A blank box means no suffix and no separator (e.g. aaa.jpg); duplicate names are flagged.",
+    "副檔名（輸出格式，先全部套用）": "Extension (output format, applies to all first)",
+    "保持原格式": "Keep original",
+    "全部轉 JPG": "All to JPG",
+    "全部轉 PNG": "All to PNG",
+    "全部轉 WEBP": "All to WEBP",
+    "這裡選的會先套用到全部照片；之後想混著用（例如第 1、2、3 張 JPG、第 4、5 張 PNG），直接在右邊預覽每一張照片旁邊的「副檔名」選單個別改就好，一次改完、一次下載完，不用分兩次。保持原格式：一組裡有 JPG 也有 PNG 時，各自照原本的副檔名下載（例如 aaa.A.jpg、aaa.B.png）。選 JPG／PNG／WEBP：下載時會真的把照片轉換成那個格式（不是只改副檔名），不用開啟下面的壓縮也會轉，ZIP、直接下載和單張下載都套用每張自己的選擇，主檔名與後綴不變；預覽會即時顯示新副檔名與轉換前後的大小。未開壓縮時以原尺寸轉換（JPG／WEBP 畫質 92%）；PNG 是無損格式，照片轉 PNG 檔案可能變大。透明底轉 JPG 會變白底，GIF 動圖轉格式只保留第一張畫面。灰色的選項表示這個瀏覽器不支援轉出該格式。": "This applies to every photo first; to mix formats (e.g. photos 1–3 as JPG, 4–5 as PNG), change each photo's own Extension menu in the preview — one pass, one download. Keep original: mixed JPG/PNG groups keep their own extensions (aaa.A.jpg, aaa.B.png). JPG/PNG/WEBP really converts the file (not just the name), with or without compression, for ZIP, direct and single downloads; the preview shows the new extension and sizes live. Without compression it converts at original size (JPG/WEBP quality 92%); PNG is lossless and may grow. Transparency becomes white in JPG; animated GIFs keep only the first frame. Greyed options can't be encoded by this browser.",
+    "副檔名大小寫": "Extension case",
+    "小寫 .jpg": "Lowercase .jpg",
+    "保持原樣": "Keep as-is",
+    "改名格式": "Name format",
+    "下載前一鍵壓縮": "One-tap compression before download",
+    "照片太大、傳不出去時，開啟壓縮再下載。原照片不會被更動，壓縮只在下載時套用；ZIP、直接下載和每張旁邊的單張下載，用的都是壓縮後的照片，主檔名與後綴不變。預覽會即時顯示每張壓縮前後的檔案大小。": "When photos are too large to send, turn compression on before downloading. Originals are never changed; compression applies only to downloads (ZIP, direct and single), names unchanged. The preview shows before/after sizes live.",
+    "不壓縮（原圖下載）": "No compression (originals)",
+    "一鍵壓縮": "Compress",
+    "輸出寬度": "Output width",
+    "原尺寸": "Original size",
+    "高度等比例縮小；原圖比設定還小時不會放大。": "Height scales proportionally; smaller originals are never enlarged.",
+    "畫質": "Quality",
+    "80% 通常看不出差別、檔案小很多；60% 適合只傳訊息看。": "80% usually looks identical and is much smaller; 60% suits messaging.",
+    "目標檔案大小（每張）": "Target file size (each)",
+    "不限": "No limit",
+    "2 MB 以下": "Under 2 MB",
+    "1 MB 以下": "Under 1 MB",
+    "500 KB 以下": "Under 500 KB",
+    "200 KB 以下": "Under 200 KB",
+    "選了目標大小，每張會自動再降畫質、縮尺寸，壓到目標以下；真的壓不到時，預覽會顯示實際大小並標示超過目標。已經比目標小的照片不重壓，保留原畫質。": "With a target size, each photo is further reduced in quality/dimensions to fit; if it truly can't, the preview shows the real size marked over target. Photos already under target keep original quality.",
+    "輸出格式照每張照片自己的副檔名選擇（上方「副檔名」先全部套用，預覽裡可逐張改），壓縮會照那張選的格式輸出：保持原格式時 .jpg 還是 .jpg、.png 還是 .png，但 HEIC 等瀏覽器無法原格式壓縮的照片會轉成 JPG；選了 JPG／PNG／WEBP，壓縮後就是那個格式。壓縮（或轉格式）後會移除拍攝資訊（EXIF）；保持原格式時 GIF 動圖與 SVG 不壓縮，直接下載原圖。": "Output follows each photo's own extension choice. Keep original keeps .jpg as .jpg and .png as .png, except formats the browser can't re-encode (HEIC etc.) become JPG. Compression/conversion strips EXIF; animated GIFs and SVGs download as originals when keeping format.",
+    "自動保存（這台裝置）": "Auto-save (this device)",
+    "不小心關掉頁面或重新整理，再開同一個網址，資料會自己回來，不用重新加入。": "Close or refresh by accident? Reopen the same address and everything comes back.",
+    "自動保存準備中…": "Preparing auto-save…",
+    "清除已保存資料": "Clear saved data",
+    "加到主畫面（像 App 一樣）": "Add to home screen (like an app)",
+    "加到手機主畫面後，點圖示就直接打開工具，不用再找網址；打開後跟現在一樣用，自動保存的照片與設定也還在。": "Once on your home screen, tap the icon to open the tool — no hunting for the address. Auto-saved photos and settings are still there.",
+    "正在確認這台裝置的安裝方式…": "Checking how this device installs…",
+    "安裝到主畫面": "Install to home screen",
+    "我的工具箱": "My toolbox",
+    "下載按鈕顏色、成就徽章和離線狀態都在這裡；設定會自動保存在這台裝置。": "Download-button colour, achievement badges and offline status live here; settings auto-save on this device.",
+    "自訂下載按鈕顏色": "Custom download-button colour",
+    "恢復風格預設色": "Reset to style colour",
+    "套用到「直接下載照片」「一鍵下載全部照片（ZIP）」和手機右下角圓形下載按鈕，文字顏色會自動配成看得清楚的黑或白。": "Applies to the direct-download and ZIP buttons and the round phone button; text auto-switches to readable black or white.",
+    "成就小徽章": "Achievement badges",
+    "改名新星": "Rename rookie",
+    "整理高手": "Organising pro",
+    "改名大師": "Rename master",
+    "用直接下載、ZIP 或單張下載完成改名的照片會累計，改滿 100、500、1000 張會跳出小徽章。累計只存在這台裝置。": "Renamed photos downloaded directly, by ZIP or singly add up; badges pop at 100, 500 and 1000. The count lives only on this device.",
+    "離線也能用": "Works offline",
+    "正在準備離線使用…": "Preparing offline use…",
+    "第一次連網打開後，工具會把自己存進這台裝置；之後加到主畫面，沒網路也能打開改名、壓縮和下載（下載本來就在裝置上完成，不用連網）。換裝置或清除瀏覽器資料後，要再連網打開一次重新準備。": "After the first online visit the tool stores itself on this device; added to the home screen it opens, renames, compresses and downloads with no network (downloads happen on-device anyway). On a new device, or after clearing browser data, open it online once to prepare again.",
+    "3. 預覽確認": "3. Preview",
+    "依原檔名排序": "Sort by original name",
+    "依拍攝時間排序": "Sort by capture time",
+    "全部清除": "Clear all",
+    "未勾選：下載全部": "None ticked: download all",
+    "全選": "Select all",
+    "清除勾選": "Clear ticks",
+    "打勾選幾張，下載就只下那幾張；一張都沒勾時下載全部。": "Tick a few and only those download; tick none to download everything.",
+    "＋ 加入更多照片（接在最後面）": "＋ Add more photos (appended at the end)",
+    "還可以繼續分批加入，新的照片會照加入順序排進清單；也可以直接把照片拖到這個清單上。": "Keep adding in batches — new photos join the list in order; or drop photos straight onto this list.",
+    "複製檔名清單": "Copy filename list",
+    "下載對照表": "Download mapping table",
+    "Excel 對照表": "Excel mapping table",
+    "下載 ": "Download ",
+    "直接下載照片": "Download photos directly",
+    "（不用解壓縮）": " (no unzipping)",
+    "一鍵下載全部照片": "Download all photos",
+    "（ZIP）": " (ZIP)",
+    "下載": "Download",
+    "關閉": "Close",
+    "放大": "Zoom in",
+    "縮小": "Zoom out",
+    "⬇ 下載這張": "⬇ Download this one",
+    "✕ 關閉": "✕ Close",
+    "跳過教學": "Skip tutorial",
+    "上一步": "Back",
+    "下一步": "Next",
+    "完成，開始使用": "Done, start using",
+    "副檔名": "Extension",
+    "撞名": "duplicate",
+    "（無主檔名）": "(no main name)",
+    "（檔名空白）": "(blank name)",
+    "留白": "blank",
+    "已加到主畫面": "On home screen",
+    "看加入主畫面步驟": "See home-screen steps",
+    "解鎖成就徽章！": "Achievement unlocked!",
+    "選好照片、填上每一組的主檔名，工具會照順序幫你改名；改好後可以直接一張一張下載照片（不用解壓縮），也可以打包成 ZIP 下載；副檔名可以保持原格式、全部轉成 JPG、PNG 或 WEBP，也可以每張照片自己選（例如第 1、2、3 張 JPG、第 4、5 張 PNG，一次改完、一次下載完）；照片與設定會自動保存在這台裝置的瀏覽器裡，關掉頁面再開還在；照片太大時，下載前還可以一鍵壓縮，自己選要壓到多大。照片只在你的裝置上處理，不會上傳到任何地方。一次加很多張也沒關係，縮圖會先顯示小圖、慢慢載入，不會卡住；點縮圖可以放大看，確認沒選錯張再下載；對照表可以直接下載 Excel 方便對帳；手機還可以把這個工具加到主畫面，點圖示就打開；加到主畫面後離線也能開工具改名下載。右上角可以切換英文版、釘選常用風格，每張照片還可以打勾只下載選中的幾張。": "Pick photos, fill in each group's main name, and the tool renames them in order. Download photos one by one (no unzipping) or packed as a ZIP. Extensions can stay original, all become JPG/PNG/WEBP, or be chosen per photo (1–3 JPG, 4–5 PNG) in one pass. Photos and settings auto-save in this device's browser; large photos can be compressed to a size you choose. Everything is processed on your device, never uploaded. Adding 100+ photos is fine — small thumbnails load gradually. Tap a thumbnail to enlarge and check it; download the mapping table as Excel; add the tool to your home screen and it even works offline. Top-right switches language and pins favourite styles, and each photo can be ticked to download only the selected ones.",
+    "還沒有照片。按上方「＋ 加入照片」開始，可以分批一直加。": "No photos yet. Tap “＋ Add photos” above to start; batches are fine.",
+    "加入後，這裡會即時顯示每一張改名後的檔名。": "Once added, every renamed filename shows here live.",
+    "照片、主檔名、後綴、每張照片的副檔名選擇、風格和壓縮設定，都會自動存在": "Photos, main names, suffixes, per-photo extension choices, style and compression settings auto-save in ",
+    "同一台裝置、同一瀏覽器": "the same device and browser",
+    "裡。照片只存在你自己的裝置裡處理與保存，": ". Photos are processed and stored only on your device and ",
+    "不會上傳到伺服器": "never uploaded to a server",
+    "請注意：": "Please note: ",
+    "換一台裝置或換一個瀏覽器就看不到": "a different device or browser cannot see",
+    "保存的資料；": " the saved data; ",
+    "清除瀏覽器資料（網站資料）時，保存的照片與設定也會一起被清掉": "clearing browser site data deletes saved photos and settings too",
+    "。想主動清掉，按下面的按鈕即可。": ". Use the button below to clear them yourself.",
+    "直接下載照片（不用解壓縮）": "Download photos directly (no unzipping)",
+    "：手機按右下角圓形「下載」按鈕開啟選單（電腦版在下方細下載列），改好名字的照片會一張一張直接下載，不用解壓縮；副檔名照每一張照片旁邊「副檔名」選單的選擇，保持原格式就是原本的 .jpg、.png 等格式，選了 JPG／PNG／WEBP 就會轉成那個格式再下載，所以一組裡混著 JPG 和 PNG 也能一次下載完。第一次這樣下載，瀏覽器可能會跳出「允許下載多個檔案」的提示，請按「允許」，不然可能只下載到第一張。每張照片右邊的 ⬇ 按鈕，可以單張下載那一張改好名字的照片。": ": on a phone, tap the round Download button at bottom-right (on desktop, the slim bar below). Renamed photos download one by one, no unzipping; extensions follow each photo's Extension menu, so mixed JPG/PNG groups finish in one pass. The first time, allow “multiple downloads” if the browser asks, or only the first photo may arrive. The ⬇ button beside a photo downloads just that one.",
+    "每張照片右邊的「副檔名」選單可以自己選保持原格式、JPG、PNG 或 WEBP，預覽的新檔名會即時跟著變；選了轉格式，或開啟「下載前一鍵壓縮」後，這裡每一張都會顯示轉換／壓縮前後的檔案大小；ZIP、直接下載和單張 ⬇ 下載用的都是處理後的照片，主檔名與後綴不變，原照片不會被更動。": "Each photo's Extension menu (keep original / JPG / PNG / WEBP) updates its preview name live. With conversion or compression on, before/after sizes show here; ZIP, direct and single downloads all use the processed photo, names unchanged, originals untouched.",
+    "點縮圖可以放大看": "Tap a thumbnail to enlarge it",
+    "，確認沒選錯張再下載；放大時可以按左右箭頭（或滑動）換上一張／下一張，點照片本身可以再放大，右上角也能直接下載那一張。一次加很多張（例如 100 張以上）時，縮圖會先顯示小圖、慢慢載入，捲到哪裡載到哪裡，不會卡住。": " and check it's the right one before downloading; use arrows or swipe to move between photos, tap the photo to zoom further, and download it from the top-right. With 100+ photos, small thumbnails load gradually as you scroll, without freezing.",
+    "對照表下載 Excel": "Mapping table as Excel",
+    "：下載選單裡的「下載 Excel 對照表」會直接下載 .xlsx，內容有原始檔名、新檔名、大小與格式（原始與下載後都有），還有合計，方便對帳；ZIP 裡也會附同一份 Excel 對照表（另外還有 CSV 版）。": ": “Download Excel mapping table” in the download menu saves a real .xlsx with original/new names, sizes and formats plus totals; the ZIP includes the same Excel table (and a CSV).",
+    "下載 ZIP 時會先跳出視窗，讓你選要存到哪個資料夾、存什麼檔名，選好才開始打包下載。": "Downloading the ZIP first asks which folder and filename to save as, then packs it.",
+    "這個瀏覽器不支援下載前選儲存位置，ZIP 會直接存到預設下載資料夾；想每次自己選位置，可在瀏覽器設定開啟「下載前先詢問儲存位置」（Chrome／Edge：設定 → 下載）。": "This browser can't pick a save location first, so the ZIP goes to the default download folder. To choose each time, enable “Ask where to save” in browser settings (Chrome/Edge: Settings → Downloads).",
+    "未開啟：下載的是原圖，檔案大小與副檔名都不變。": "Off: originals download unchanged in size and extension.",
+    "已經加到主畫面了：現在就是從主畫面圖示打開的，點圖示就能直接用這個工具。": "Already on your home screen: this was opened from its icon — just tap it to use the tool.",
+    "這台裝置可以直接安裝：按下面按鈕，確認後主畫面就會出現「照片改名」圖示，點開就是工具。": "This device can install directly: tap below and confirm, and a “照片改名” icon appears on your home screen.",
+    "iPhone／iPad 用 Safari 的分享選單加入主畫面，照下面步驟做一次就好，之後點圖示就打開。": "On iPhone/iPad, add via Safari's Share menu once, then tap the icon to open.",
+    "按下面按鈕試著安裝；如果沒有跳出安裝視窗，照下面步驟用瀏覽器選單加入主畫面也可以。": "Try the button below; if no install sheet appears, use the browser-menu steps below instead.",
+    "按「": "Tap “",
+    "」": "”",
+    "在跳出的視窗按「": "In the sheet, tap “",
+    "安裝": "Install",
+    "」或「": "” or “",
+    "新增": "Add",
+    "回到主畫面，點「": "Back on the home screen, tap the “",
+    "照片改名": "照片改名",
+    "」圖示就能打開": "” icon to open",
+    "在 Safari 按下方（或上方）的「": "In Safari, tap “",
+    "分享": "Share",
+    "」按鈕（方框加向上箭頭）": "” (box with up arrow)",
+    "向下滑，點「": "Scroll down and tap “",
+    "加入主畫面": "Add to Home Screen",
+    "名稱保持「照片改名」，按右上角「": "Keep the name “照片改名” and tap “",
+    "檔名清單已複製，可以貼到 LINE 或記事本。": "Filename list copied — paste it into LINE or notes.",
+    "複製失敗，請改用「下載對照表」。": "Copy failed; use “Download mapping table” instead.",
+    "對照表已下載（CSV，可用 Excel 開啟，含壓縮前後大小）。": "Mapping table downloaded (CSV, opens in Excel, with before/after sizes).",
+    "Excel 對照表已下載（.xlsx）：原始檔名、新檔名、大小與格式都在裡面，還有合計，方便對帳。": "Excel mapping table downloaded (.xlsx) with original/new names, sizes, formats and totals.",
+    "Excel 產生失敗，改為下載 CSV 對照表（可用 Excel 開啟，內容相同）。": "Excel generation failed; downloaded the CSV table instead (same content).",
+    "已取消釘選這個風格，選單回到原本順序。": "Style unpinned; the menu is back to its original order.",
+    "已釘選目前的風格，下次打開選單它會排在最前面（★），不用滑很久。": "Style pinned — next time it sits at the front of the menu (★), no long scrolling.",
+    "下載按鈕已恢復目前風格的預設顏色。": "Download buttons are back to the style's default colour.",
+    "已加到主畫面！之後點主畫面的「照片改名」圖示，就能直接打開這個工具。": "Added to home screen! Tap the “照片改名” icon to open the tool.",
+    "安裝中…完成後主畫面會出現「照片改名」圖示，點開就是工具。": "Installing… the “照片改名” icon will appear on your home screen.",
+    "已取消安裝。想加到主畫面時，再按一次「安裝到主畫面」就好。": "Install cancelled. Tap “Install to home screen” again whenever you're ready.",
+    "已清除已保存資料，目前照片與設定也已清空。": "Saved data cleared; current photos and settings are empty too.",
+    "確定清除？已保存資料、目前照片與設定都會清空": "Really clear? Saved data, current photos and settings will all be emptied",
+  };
+  var EN_PATTERNS = [
+    [/^★ (.+)$/, function(m, rest){ return "★ " + (EN_EXACT[rest] || rest); }],
+    [/^共 (\d+) 張 · (\d+) 組$/, "Total $1 photos · $2 groups"],
+    [/^第 (\d+) 組 · (\d+) 張 · $/, "Group $1 · $2 photos · "],
+    [/^第 (\d+) 組 · (.+)$/, "Group $1 · $2"],
+    [/^第 (\d+) 張$/, "Photo $1"],
+    [/^已勾選 (\d+) 張：只下載這 (\d+) 張$/, "Ticked $1: only these $2 will download"],
+    [/^只下載選中的 (\d+) 張$/, "Download only the selected $1"],
+    [/^(\d+) 張 · (\d+) 組，可以下載了（已勾選 (\d+) 張，只下載選中的）$/, "$1 photos · $2 groups, ready to download ($3 ticked, selected only)"],
+    [/^(\d+) 張 · (\d+) 組，可以下載了$/, "$1 photos · $2 groups, ready to download"],
+    [/^(\d+) 張 · (\d+) 組$/, "$1 photos · $2 groups"],
+    [/^尚未選照片$/, "No photos selected yet"],
+    [/^選好照片後，這裡會顯示組數與是否可以下載$/, "Group count and download readiness will show here"],
+    [/^（壓縮後 (.+) → (.+)）$/, " (compressed $1 → $2)"],
+    [/^（轉換後 (.+) → (.+)）$/, " (converted $1 → $2)"],
+    [/^（壓縮計算中 (\d+)\/(\d+)）$/, " (compressing preview $1/$2)"],
+    [/^（轉換計算中 (\d+)\/(\d+)）$/, " (converting preview $1/$2)"],
+    [/^縮圖載入中 (\d+)\/(\d+)（先顯示小圖，不會卡住）$/, "Loading thumbnails $1/$2 (small previews first, no freezing)"],
+    [/^(.+) → 壓縮計算中…$/, "$1 → compressing…"],
+    [/^(.+) → 轉換計算中…$/, "$1 → converting…"],
+    [/^(.+) → 無法壓縮，下載原圖（保持原副檔名）$/, "$1 → cannot compress, original downloads (extension kept)"],
+    [/^(.+) → 無法轉換，下載原圖（保持原副檔名）$/, "$1 → cannot convert, original downloads (extension kept)"],
+    [/^(.+) → 不壓縮，下載原圖$/, "$1 → no compression, original downloads"],
+    [/^(.+) → 已夠小，下載原圖(.*)$/, "$1 → already small, original downloads$2"],
+    [/^(.+) → 已是選的格式，下載原圖(.*)$/, "$1 → already the chosen format, original downloads$2"],
+    [/（省 (\d+)%）/, "(saved $1%)"],
+    [/超過目標$/, "over target"],
+    [/^累計改名下載 (\d+) 張，再 (\d+) 張解鎖「(.+)」徽章（(\d+) 張）。$/,
+      function(m, total, left, name, n){
+        return "Renamed & downloaded " + total + " so far; " + left + " more unlocks the “" +
+               (EN_EXACT[name] || name) + "” badge (" + n + ").";
+      }],
+    [/^累計改名下載 (\d+) 張，三枚徽章全部解鎖，太厲害了！$/,
+      "Renamed & downloaded $1 so far — all three badges unlocked. Amazing!"],
+    [/^累計改名下載 0 張，改滿 100 張解鎖第一枚徽章。$/,
+      "Renamed & downloaded 0 so far; reach 100 for the first badge."],
+    [/^(\d+) 張$/, "$1 photos"],
+    [/^解鎖成就徽章：(.+)！$/,
+      function(m, name){ return "Achievement unlocked: " + (EN_EXACT[name] || name) + "!"; }],
+    [/^累計改名下載滿 (\d+) 張（目前 (\d+) 張），繼續整理下去！$/,
+      "You've renamed & downloaded $1 photos ($2 total). Keep organising!"],
+    [/^已準備好離線使用：加到主畫面後，沒網路也能打開工具改名、壓縮和下載。$/,
+      "Offline-ready: added to your home screen, the tool opens, renames, compresses and downloads with no network."],
+    [/^現在是離線狀態，工具照樣可以改名、壓縮和下載，照片都在這台裝置上處理。$/,
+      "You're offline right now — renaming, compression and downloads still work; photos are processed on this device."],
+    [/^新手教學 · 第 (\d+) \/ (\d+) 步（約 30 秒）$/, "Tutorial · step $1 of $2 (about 30 seconds)"],
+    [/^1\. 先加入照片$/, "1. Add photos first"],
+    [/^2\. 再設定主檔名$/, "2. Set the main names"],
+    [/^3\. 預覽確認$/, "3. Preview and check"],
+    [/^4\. 最後下載$/, "4. Download last"],
+    [/^第 (\d+) \/ (\d+) 張 · 原始檔名 (.+) · (.+)$/, "Photo $1 / $2 · original $3 · $4"],
+    [/ · 副檔名 /, " · extension "],
+    [/ → 下載 /, " → download "],
+
+    [/^目前 (\d+) 張共 (.+)。$/, "Currently $1 photos, $2 total."],
+    [/^目前 (\d+) 張共 (.+)，轉換後共 (.+)。$/, "Currently $1 photos, $2 total; $3 after conversion."],
+    [/^目前 (\d+) 張共 (.+)，轉換預覽計算中 (\d+)\/(\d+) 張。$/, "Currently $1 photos, $2 total; conversion preview $3/$4."],
+    [/^未開啟壓縮，但有照片選了轉格式（(.+)）：下載時會以原尺寸真的轉換成各自選的格式（JPG／WEBP 畫質 92%，PNG 無損、檔案可能變大），想再縮小檔案可開啟一鍵壓縮。$/,
+      "Compression is off, but some photos convert format ($1): they convert at original size (JPG/WEBP quality 92%; PNG lossless, may grow). Turn compression on to shrink further."],
+    [/^已開啟一鍵壓縮：加入照片後會自動算出每張壓縮後的大小，預覽顯示前後對比。$/,
+      "Compression on: add photos and each compressed size is calculated automatically for the preview."],
+    [/^目前設定：寬度 (\d+) px · 畫質 (\d+)% · 每張 (.+) 以下。$/,
+      "Current settings: width $1 px · quality $2% · each under $3."],
+    [/^目前設定：原尺寸 · 畫質 (\d+)% · 不限檔案大小。$/,
+      "Current settings: original size · quality $1% · no size limit."],
+    [/^壓縮預覽計算中… (\d+)\/(\d+) 張$/, "Compression preview… $1/$2 photos"],
+    [/^原照片不會被更動，壓縮只在下載時套用；算好後這裡會顯示總大小對比。$/,
+      "Originals are never changed; totals appear here once calculated."],
+    [/^共 (\d+) 張：(.+) → (.+)，省下 (\d+)%。$/, "$1 photos: $2 → $3, saving $4%."],
+    [/^共 (\d+) 張：(.+) → (.+)。$/, "$1 photos: $2 → $3."],
+    [/^ZIP、直接下載與單張下載用的都是壓縮後的照片，主檔名與後綴不變，副檔名照每張自己的選擇（(.+)）。$/,
+      "ZIP, direct and single downloads use the compressed photos; names unchanged, extensions per photo ($1)."],
+    [/^其中 (\d+) 張無法壓縮，將下載原圖。$/, "$1 of them cannot compress and download as originals."],
+    [/^已自動保存 ([0-9:]+) · (\d+) 張照片與全部設定都在這台裝置的瀏覽器裡，關掉頁面再開同一個網址會自己回來。$/,
+      "Auto-saved $1 · $2 photos and all settings are in this device's browser; reopen the same address and they return."],
+    [/^已還原上次自動保存的資料：(\d+) 張照片與全部設定。之後的變更也會繼續自動保存在這台裝置的瀏覽器裡。$/,
+      "Restored auto-saved data: $1 photos and all settings. Further changes keep auto-saving on this device."],
+    [/^尚未保存：加入照片或更改設定後，會自動保存在這台裝置的瀏覽器裡，關掉頁面再開同一個網址會自己回來。$/,
+      "Nothing saved yet: add photos or change settings and they auto-save on this device."],
+    [/^已還原上次自動保存的 (\d+) 張照片與設定（主檔名、後綴、每張副檔名、風格、壓縮設定都在），可以直接繼續改名下載。$/,
+      "Restored $1 auto-saved photos and settings (main names, suffixes, per-photo extensions, style, compression) — ready to rename and download."],
+    [/^已加入 (\d+) 張，目前共 (\d+) 張。還可以再按「加入照片」繼續分批加。$/,
+      "Added $1 photos, $2 total. Tap “Add photos” to keep adding in batches."],
+    [/^已加入 (\d+) 張，目前共 (\d+) 張，新照片已接在清單最後面（第 (\d+) 張起）。還可以再按「加入照片」繼續分批加。$/,
+      "Added $1 photos, $2 total; new ones start at #$3. Tap “Add photos” to keep adding."],
+    [/^沒有加入：選到的 (\d+) 個檔案都不是照片。$/, "Nothing added: the $1 selected files are not photos."],
+    [/^已送出 (\d+) 張照片逐張下載，不用解壓縮。如果只下載到第一張，表示瀏覽器擋住了多檔案下載：請在瀏覽器跳出的提示按「允許」，或到瀏覽器設定允許這個網站下載多個檔案後，再按一次「直接下載照片（不用解壓縮）」。$/,
+      "Sent $1 photos to download one by one, no unzipping. If only the first arrived, the browser blocked multiple downloads: tap Allow, or permit multiple downloads for this site in browser settings, then try again."],
+    [/^完成！(\d+) 張照片已改名並打包成 ZIP，已下載到瀏覽器預設的下載資料夾，解壓縮後就是新檔名。(.+)$/,
+      "Done! $1 renamed photos packed as ZIP in the default download folder; unzip for the new names."],
+    [/^完成！(\d+) 張照片已改名並打包成 ZIP，已存到你選的位置（(.+)），解壓縮後就是新檔名。$/,
+      "Done! $1 renamed photos packed as ZIP at your chosen location ($2); unzip for the new names."],
+    [/^已下載「(.+)」，不用解壓縮，直接就是改好名字的照片。$/,
+      "Downloaded “$1” — already renamed, no unzipping."],
+    [/^有照片的主檔名和後綴都留白，檔名會是空的，請至少填主檔名或後綴其中一個。$/,
+      "Some photos have both main name and suffix blank, leaving an empty filename. Fill at least one."],
+    [/^有重複的檔名：(.+)。請檢查主檔名或後綴空格是否有重複；後綴空格留白時同組照片會同名，可以把留白的格子填上後綴，或改成每組 1 張。$/,
+      "Duplicate filenames: $1. Check main names / suffix boxes; blank suffixes make group-mates collide — fill them or use 1 photo per group."],
+    [/^下載中… (\d+)\/(\d+)$/, "Downloading… $1/$2"],
+    [/^壓縮中… (\d+)\/(\d+)$/, "Compressing… $1/$2"],
+    [/^轉換中… (\d+)\/(\d+)$/, "Converting… $1/$2"],
+    [/^打包中… (\d+)%$/, "Packing… $1%"],
+    [/^選擇儲存位置…$/, "Choose save location…"],
+    [/^下載中$/, "Downloading"],
+    [/^保持原格式 (\d+) 張$/, "Keep original $1"],
+    [/^JPG (\d+) 張$/, "JPG $1"],
+    [/^PNG (\d+) 張$/, "PNG $1"],
+    [/^WEBP (\d+) 張$/, "WEBP $1"],
+  ];
+  var EN_ATTR_EXACT = {
+    "頁面風格": "Page style",
+    "再看一次 30 秒新手教學": "Replay the 30-second tutorial",
+    "把目前的風格釘選到選單最前面": "Pin the current style to the front of the menu",
+    "取消釘選目前的風格": "Unpin the current style",
+    "主檔名來源": "Main-name source",
+    "分隔符號": "Separator",
+    "副檔名輸出格式": "Extension output format",
+    "副檔名大小寫": "Extension case",
+    "是否壓縮": "Compression on/off",
+    "輸出寬度": "Output width",
+    "畫質": "Quality",
+    "目標檔案大小": "Target file size",
+    "改名預覽": "Rename preview",
+    "開啟下載選單": "Open download menu",
+    "關閉下載選單": "Close download menu",
+    "下載中，開啟下載選單": "Downloading — open download menu",
+    "下載選項": "Download options",
+    "收起下載列": "Collapse download bar",
+    "展開下載列": "Expand download bar",
+    "放大預覽照片": "Enlarged photo preview",
+    "關閉放大預覽": "Close enlarged preview",
+    "上一張": "Previous photo",
+    "下一張": "Next photo",
+    "新手教學": "Tutorial",
+    "選下載按鈕顏色": "Pick the download-button colour",
+    "常用按鈕顏色": "Common button colours",
+    "打勾只下載選中的照片": "Tick to download only selected photos",
+    "點一下放大看，確認沒選錯張": "Tap to enlarge and check",
+    "這一張要存成什麼副檔名": "Extension for this photo",
+    "下載這張（改好名字，不用解壓縮）": "Download this one (renamed, no unzipping)",
+    "往上移": "Move up",
+    "往下移": "Move down",
+    "移除這張": "Remove this photo",
+    "照片改名工具圖示": "Photo rename tool icon",
+    "放大預覽的照片": "Enlarged preview photo"
+  };
+  var EN_ATTR_PATTERNS = [
+    [/^放大預覽第 (\d+) 張照片（(.+)）$/, "Enlarge photo $1 ($2)"],
+    [/^選取第 (\d+) 張照片（(.+)），只下載選中的$/, "Select photo $1 ($2) for selected-only download"],
+    [/^第 (\d+) 張照片的副檔名（目前新檔名 (.+)）$/, "Extension for photo $1 (currently $2)"],
+    [/^第 (\d+) 張照片的後綴$/, "Suffix for photo $1"],
+    [/^下載這張照片（(.+)）$/, "Download this photo ($1)"],
+    [/^放大預覽：(.+)（原始檔名 (.+)）$/, "Enlarged preview: $1 (original $2)"],
+    [/^這個瀏覽器不支援轉出 (.+)$/, "This browser cannot encode $1"],
+    [/^下載按鈕用這個顏色 (.+)$/, "Use this button colour $1"]
+  ];
+  function translateString(text, exact, patterns){
+    var trimmed = text.trim();
+    if (!trimmed) return text;
+    var lead = text.slice(0, text.indexOf(trimmed));
+    var trail = text.slice(lead.length + trimmed.length);
+    if (exact[trimmed]) return lead + exact[trimmed] + trail;
+    for (var i = 0; i < patterns.length; i++){
+      if (patterns[i][0].test(trimmed)){
+        return lead + trimmed.replace(patterns[i][0], patterns[i][1]) + trail;
+      }
+    }
+    return text;
+  }
+  var i18nRegistry = []; // {node, orig, trans} for text nodes
+  var i18nNodeMap = new Map();
+  var i18nAttrRegistry = []; // {el, attr, orig, trans}
+  var i18nAttrMap = new Map();
+  var i18nApplying = false, i18nTimer = null;
+  function i18nSkipNode(node){
+    var el = node.parentElement;
+    if (!el) return true;
+    if (/^(SCRIPT|STYLE|TEXTAREA|INPUT|SELECT)$/.test(el.tagName) &&
+        el.tagName !== "SELECT") return true;
+    if (el.closest && el.closest(".mono, .names .orig, textarea, script, style")) return true;
+    return false;
+  }
+  function applyI18n(){
+    i18nApplying = true;
+    try {
+      if (state.lang !== "en"){
+        i18nRegistry.forEach(function(entry){
+          if (entry.node.isConnected && entry.node.nodeValue === entry.trans){
+            entry.node.nodeValue = entry.orig;
+          }
+        });
+        i18nAttrRegistry.forEach(function(entry){
+          if (entry.el.isConnected && entry.el.getAttribute(entry.attr) === entry.trans){
+            entry.el.setAttribute(entry.attr, entry.orig);
+          }
+        });
+        return;
+      }
+      var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      var node;
+      while ((node = walker.nextNode())){
+        if (i18nSkipNode(node)) continue;
+        var entry = i18nNodeMap.get(node) || null;
+        if (!entry){
+          entry = { node: node, orig: node.nodeValue, trans: node.nodeValue };
+          i18nRegistry.push(entry);
+          i18nNodeMap.set(node, entry);
+        } else if (node.nodeValue !== entry.trans && node.nodeValue !== entry.orig){
+          entry.orig = node.nodeValue; // page updated this text since
+        }
+        var translated = translateString(entry.orig, EN_EXACT, EN_PATTERNS);
+        entry.trans = translated;
+        if (node.nodeValue !== translated) node.nodeValue = translated;
+      }
+      // Prune detached nodes so long sessions stay light.
+      if (i18nRegistry.length > 4000){
+        i18nRegistry = i18nRegistry.filter(function(e){ return e.node.isConnected; });
+        i18nNodeMap = new Map(i18nRegistry.map(function(e){ return [e.node, e]; }));
+      }
+      ["aria-label", "title", "placeholder", "alt"].forEach(function(attr){
+        Array.prototype.forEach.call(
+          document.querySelectorAll("[" + attr + "]"), function(el){
+            if (el.closest && el.closest(".mono")) return;
+            var current = el.getAttribute(attr);
+            var byAttr = i18nAttrMap.get(el);
+            var entry = byAttr ? (byAttr[attr] || null) : null;
+            if (!entry){
+              entry = { el: el, attr: attr, orig: current, trans: current };
+              i18nAttrRegistry.push(entry);
+              if (!byAttr){ byAttr = {}; i18nAttrMap.set(el, byAttr); }
+              byAttr[attr] = entry;
+            } else if (current !== entry.trans && current !== entry.orig){
+              entry.orig = current;
+            }
+            var translated = translateString(entry.orig, EN_ATTR_EXACT, EN_ATTR_PATTERNS);
+            entry.trans = translated;
+            if (current !== translated) el.setAttribute(attr, translated);
+          });
+      });
+    } finally {
+      i18nApplying = false;
+    }
+  }
+  function scheduleI18n(){
+    if (state.lang !== "en" || i18nApplying) return;
+    if (i18nTimer) clearTimeout(i18nTimer);
+    i18nTimer = setTimeout(applyI18n, 40);
+  }
+  if (window.MutationObserver){
+    new MutationObserver(function(){
+      if (!i18nApplying) scheduleI18n();
+    }).observe(document.body, {
+      childList: true, subtree: true, characterData: true,
+      attributes: true, attributeFilter: ["aria-label", "title", "placeholder"]
+    });
+  }
+  function applyLang(lang, save){
+    state.lang = lang === "en" ? "en" : "zh";
+    document.documentElement.lang = state.lang === "en" ? "en" : "zh-Hant";
+    document.title = state.lang === "en"
+      ? "Photo Batch Rename Tool" : "照片批次改名工具";
+    $("langBtn").textContent = state.lang === "en" ? "中文" : "EN";
+    applyI18n();
+    if (save){
+      try { localStorage.setItem("photo-rename-lang", state.lang); } catch (e) {}
+      scheduleSave();
+    }
+  }
+  $("langBtn").addEventListener("click", function(){
+    applyLang(state.lang === "en" ? "zh" : "en", true);
+    showOk(state.lang === "en"
+      ? "Switched to English — share it with friends abroad. Tap 中文 at top-right to switch back."
+      : "已切換回中文版。");
+  });
+
+  reorderThemeOptions();
+  applyBtnColor(state.btnColor, false);
+  updateAchievements();
   applyTheme(state.theme, false);
+  applyLang(state.lang, false);
   render();
   restoreAutosave();
 })();
