@@ -379,6 +379,15 @@
   .btn.small{min-height:38px;padding:5px 12px;font-size:13.5px;border-radius:8px}
   .btn.danger:hover{border-color:var(--danger);color:var(--danger)}
   .btnrow{display:flex;flex-wrap:wrap;gap:8px}
+  /* list helpers: add blank main-name rows / fill an infix range */
+  .list-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+  .list-tools > label{font-size:13.5px;font-weight:900;white-space:nowrap}
+  .mini-select{
+    min-height:38px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    border-radius:8px;padding:5px 8px;font-size:13.5px;font-weight:700;cursor:pointer;
+  }
+  .mini-select:focus{border-color:var(--accent);outline:none}
+  .range-input{flex:1 1 150px;min-width:0;width:auto;min-height:38px;padding:7px 10px}
 
   /* ---------- form controls ---------- */
   .field{margin-top:14px}
@@ -1879,12 +1888,25 @@
             <div class="field">
               <label for="namesInput">主檔名清單（一行一個）</label>
               <textarea id="namesInput" rows="6" class="mono" placeholder="aaa&#10;bbb&#10;ccc" autocomplete="off" spellcheck="false"></textarea>
-              <p class="hint" id="namesHint">第 1 行給第 1 組、第 2 行給第 2 組，依此類推。也可以一次複製貼上很多個：換行、逗號、Tab 或空白分隔都可以，例如一次貼 10 個主檔名，就會自動分到第 1～10 組。某一行留白（或沒填到那一組），該組就不加主檔名，檔名只會有 A、B、C…，例如 A.jpg、B.jpg。</p>
+              <p class="hint" id="namesHint">第 1 行給第 1 組、第 2 行給第 2 組，依此類推。也可以一次複製貼上很多個：換行、逗號、Tab 或空白分隔都可以，例如一次貼 10 個主檔名，就會自動分到第 1～10 組。某一行留白（或沒填到那一組），該組就不加主檔名，檔名只會有 A、B、C…，例如 A.jpg、B.jpg。填好之後也可以在下方選要新增幾行空行（例如 1、5、10 行），按「加到清單後面」，清單最後就會加上那麼多行空行讓你繼續填。</p>
             </div>
             <div class="btnrow" style="margin-top:10px">
               <button class="btn small primary" type="button" id="pasteNamesBtn">從剪貼簿一次貼上主檔名</button>
               <button class="btn small" type="button" id="exampleBtn">填入範例 aaa / bbb / ccc</button>
               <span class="paste-status" id="pasteStatus" role="status"></span>
+            </div>
+            <div class="list-tools">
+              <label for="addNameRowsCount">新增空行</label>
+              <select class="mini-select" id="addNameRowsCount" aria-label="選擇要新增幾行主檔名空行">
+                <option value="1">新增 1 行</option>
+                <option value="2">新增 2 行</option>
+                <option value="3">新增 3 行</option>
+                <option value="5" selected>新增 5 行</option>
+                <option value="10">新增 10 行</option>
+                <option value="20">新增 20 行</option>
+              </select>
+              <button class="btn small" type="button" id="addNameRowsBtn">＋ 加到清單後面</button>
+              <span class="paste-status" id="addNameRowsStatus" role="status"></span>
             </div>
           </div>
 
@@ -1926,7 +1948,12 @@
           <div class="field">
             <label for="infixesInput">自訂中綴清單（一行一個）</label>
             <textarea id="infixesInput" rows="4" class="mono" placeholder="1&#10;2&#10;3" autocomplete="off" spellcheck="false"></textarea>
-            <p class="hint" id="infixesHint">中綴是一組一個，放在主檔名和後綴中間：第 1 行給第 1 組、第 2 行給第 2 組，依此類推，同一組的照片共用同一個中綴。也可以一次複製貼上很多個：換行、逗號、Tab 或空白分隔都可以，會自動分到各組。例如主檔名 aaa、第 1 行中綴 2024、後綴 A／B，分隔符選 _ 時第 1 組就是 aaa_2024_A.jpg、aaa_2024_B.jpg；中間的分隔符跟上面選的一樣（. / _ / - / 無）。某一行留白（或沒填到那一組），那一組就沒有中綴，也不留多餘分隔符號，例如第 2 組留白時就是 bbb_A.jpg。</p>
+            <p class="hint" id="infixesHint">中綴是一組一個，放在主檔名和後綴中間：第 1 行給第 1 組、第 2 行給第 2 組，依此類推，同一組的照片共用同一個中綴。也可以一次複製貼上很多個：換行、逗號、Tab 或空白分隔都可以，會自動分到各組。例如主檔名 aaa、第 1 行中綴 2024、後綴 A／B，分隔符選 _ 時第 1 組就是 aaa_2024_A.jpg、aaa_2024_B.jpg；中間的分隔符跟上面選的一樣（. / _ / - / 無）。某一行留白（或沒填到那一組），那一組就沒有中綴，也不留多餘分隔符號，例如第 2 組留白時就是 bbb_A.jpg。也可以填一個範圍：在下方輸入 1～5 按「填入範圍」，清單就會直接出現 1、2、3、4、5（一行一個），自動填到第 1～5 組；輸入 10～12 就會出現 10、11、12。直接在清單裡打 1～5 也會自動展開。</p>
+            <div class="list-tools">
+              <label for="infixRangeInput">範圍中綴</label>
+              <input type="text" class="range-input mono" id="infixRangeInput" placeholder="例如 1～5 或 10～12" autocomplete="off" spellcheck="false" aria-label="輸入中綴範圍，例如 1～5">
+              <button class="btn small primary" type="button" id="applyInfixRangeBtn">填入範圍</button>
+            </div>
             <div class="btnrow" style="margin-top:10px">
               <button class="btn small primary" type="button" id="pasteInfixesBtn">從剪貼簿一次貼上中綴</button>
               <span class="paste-status" id="pasteInfixStatus" role="status"></span>
@@ -2127,7 +2154,7 @@
           <button class="btn small" type="button" id="facApplyAllBtn">套用到全部組</button>
           <button class="btn small primary" type="button" id="pointXlsxBtn">下載實測點位 Excel</button>
         </div>
-        <p class="hint">在上方選好設施類型，會自動套用到全部組；也可以在下方每一組的標題旁邊自己選設施類型，選完類別碼會自動帶出。匯出時：<b>編號</b>＝主檔名、<b>ID</b>＝主檔名-中綴（例如 ZS-DN300-1，中綴留白就只有主檔名）、<b>施測方式</b>自動填「衛星定位儀」、<b>測量日期</b>用每組第 1 張照片的拍攝／截圖日期（西元/月/日）、<b>遠照／近照／測量坐標讀數</b>＝每組第 1／2／3 張改名後的檔名；點號順序保留範本公式、由 Excel 自動算；X(E)、Y(N)、Z(H)、測量紀錄、標案名稱留空，匯出後在 Excel 裡填。</p>
+        <p class="hint">在上方選好設施類型，會自動套用到全部組；也可以在下方每一組的標題旁邊自己選設施類型，選完類別碼會自動帶出。匯出時：<b>編號</b>＝主檔名、<b>ID</b>＝主檔名-中綴（例如 ZS-DN300-1，中綴留白就只有主檔名）、<b>施測方式</b>自動填「衛星定位儀」、<b>測量日期</b>用每組第 1 張照片的拍攝／截圖日期（西元/月/日）、<b>遠照／近照／測量坐標讀數</b>＝每組第 1／2／3 張改名後的檔名；點號順序保留範本公式；所有公式欄位都寫入快取值，Excel 2010 開啟也能完整呈現每一欄，不重算也看得到。X(E)、Y(N)、Z(H)、測量紀錄、標案名稱留空，匯出後在 Excel 裡填。</p>
         <span class="paste-status" id="facStatus" role="status"></span>
       </div>
       <p class="drag-hint" id="dragHint" hidden><b>拖曳換組：</b>按住每張照片左邊的 ⠿ 拖（電腦也可以直接拖整列），拖到另一組的組別標題或照片上放開，主檔名就跟著換成那一組的；被擠到的照片會依序往後排。</p>
@@ -3306,8 +3333,51 @@
   // to group 1, line 2 to group 2, ... A blank line (or a group the
   // list has not reached) means that whole group gets no infix and
   // no extra separator.
+  // A range fills many groups at once: "1～5" becomes 1, 2, 3, 4, 5
+  // (one per line, groups 1-5), "10～12" becomes 10, 11, 12. A
+  // leading-zero range keeps its width (01～05 -> 01, 02, ...), a
+  // reversed range counts down, and an optional shared prefix is
+  // kept (CE1～CE5). Returns the list of values, [] when the range
+  // is too large to fill safely, or null when the text is not a
+  // range at all. A hyphen only counts as the range mark in the
+  // dedicated 範圍中綴 box (allowHyphen), never inside the list
+  // itself, where "1-5" may be a literal infix.
+  var INFIX_RANGE_MAX = 500;
+  function expandInfixRange(token, allowHyphen){
+    var s = String(token || "").trim().replace(/[０-９]/g, function(ch){
+      return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0);
+    });
+    var m = /^([^\d～〜~]*?)(\d{1,9})\s*(?:～|〜|~|\.\.|至|到)\s*([^\d～〜~]*?)(\d{1,9})$/.exec(s);
+    if (!m && allowHyphen){
+      m = /^([^\d-]*?)(\d{1,9})\s*-\s*([^\d-]*?)(\d{1,9})$/.exec(s);
+    }
+    if (!m) return null;
+    var prefix = m[1].trim(), prefix2 = m[3].trim();
+    if (prefix2 && prefix2 !== prefix) return null;
+    var start = parseInt(m[2], 10), end = parseInt(m[4], 10);
+    var count = Math.abs(end - start) + 1;
+    if (count > INFIX_RANGE_MAX) return [];
+    var width = 0;
+    if ((m[2].length > 1 && m[2].charAt(0) === "0") ||
+        (m[4].length > 1 && m[4].charAt(0) === "0")){
+      width = Math.max(m[2].length, m[4].length);
+    }
+    var step = end >= start ? 1 : -1, values = [];
+    for (var i = 0; i < count; i++){
+      var num = String(start + i * step);
+      while (num.length < width) num = "0" + num;
+      values.push(cleanSuffixToken(prefix + num));
+    }
+    return values;
+  }
   function manualInfixes(){
-    var lines = $("infixesInput").value.split(/\r?\n/).map(cleanSuffixToken);
+    var raw = $("infixesInput").value.split(/\r?\n/);
+    var lines = [];
+    raw.forEach(function(line){
+      var range = expandInfixRange(line, false);
+      if (range && range.length) lines = lines.concat(range);
+      else lines.push(cleanSuffixToken(line));
+    });
     while (lines.length && lines[lines.length - 1] === "") lines.pop();
     return lines;
   }
@@ -4649,26 +4719,38 @@
      becomes one entry per line, so entry 1 goes to group 1, entry 2
      to group 2, ... Pasting 10 fills 10 groups in one go. Infixes
      paste exactly the same way, one per group. */
-  function parsePastedList(text, clean){
+  function parsePastedList(text, clean, expandRanges){
     var raw = String(text || "").replace(/\u00a0/g, " ");
     if (!raw.trim()) return [];
     function tidy(token){
       return clean(String(token)
         .replace(/^\s*(?:[-*\u2022\u00b7]\s+|\d+\s*[.\u3001)]\s+)/, ""));
     }
+    // Pasted infixes may contain a range ("1～5"): expand it into
+    // one entry per group, exactly like typing it in the list.
+    function finish(entries){
+      if (!expandRanges) return entries;
+      var out = [];
+      entries.forEach(function(entry){
+        var range = expandInfixRange(entry, false);
+        if (range && range.length) out = out.concat(range);
+        else out.push(entry);
+      });
+      return out;
+    }
     if (/[\t,\uff0c;\uff1b\u3001|]/.test(raw)){
-      return raw.split(/[\r\n\t,\uff0c;\uff1b\u3001|]+/).map(tidy)
-        .filter(function(n){ return n !== ""; });
+      return finish(raw.split(/[\r\n\t,\uff0c;\uff1b\u3001|]+/).map(tidy)
+        .filter(function(n){ return n !== ""; }));
     }
     var lines = raw.split(/\r?\n/);
     if (lines.length === 1){
-      return lines[0].trim().split(/\s+/).map(tidy)
-        .filter(function(n){ return n !== ""; });
+      return finish(lines[0].trim().split(/\s+/).map(tidy)
+        .filter(function(n){ return n !== ""; }));
     }
     var entries = lines.map(tidy);
     while (entries.length && entries[entries.length - 1] === "") entries.pop();
     while (entries.length && entries[0] === "") entries.shift();
-    return entries;
+    return finish(entries);
   }
   function wirePasteList(cfg){
     function status(msg){ $(cfg.statusId).textContent = msg; }
@@ -4695,13 +4777,13 @@
       }
       if (navigator.clipboard && navigator.clipboard.readText){
         navigator.clipboard.readText().then(function(text){
-          if (!applyPasted(parsePastedList(text, cfg.clean), 1)) fallback();
+          if (!applyPasted(parsePastedList(text, cfg.clean, cfg.expandRanges), 1)) fallback();
         }, fallback);
       } else fallback();
     });
     $(cfg.inputId).addEventListener("paste", function(e){
       var text = e.clipboardData ? e.clipboardData.getData("text") : "";
-      var entries = parsePastedList(text, cfg.clean);
+      var entries = parsePastedList(text, cfg.clean, cfg.expandRanges);
       if (entries.length < 2) return;
       e.preventDefault();
       var ta = $(cfg.inputId);
@@ -4725,7 +4807,124 @@
     switchToManual: true });
   wirePasteList({ inputId: "infixesInput", buttonId: "pasteInfixesBtn",
     statusId: "pasteInfixStatus", noun: "中綴", clean: cleanSuffixToken,
-    switchToManual: false });
+    switchToManual: false, expandRanges: true });
+
+  /* Add blank rows to the end of the main-name list: pick how many
+     (1, 5, 10, ...), press the button, and that many empty lines
+     appear after the last line, ready to keep typing. The cursor
+     lands on the first new empty line. */
+  $("addNameRowsBtn").addEventListener("click", function(){
+    var n = parseInt($("addNameRowsCount").value, 10);
+    if (!isFinite(n) || n < 1) n = 1;
+    if (n > 100) n = 100;
+    var ta = $("namesInput");
+    var before = ta.value;
+    ta.value = before + new Array(n + 1).join("\n");
+    ta.rows = Math.min(15, Math.max(6, ta.value.split("\n").length));
+    markUserInteracted();
+    render();
+    $("addNameRowsStatus").textContent =
+      "已在主檔名清單後面新增 " + n + " 行空行，可以直接往下填。";
+    ta.focus();
+    var cursor = before.length ? before.length + 1 : 0;
+    try { ta.setSelectionRange(cursor, cursor); } catch (e) {}
+    ta.scrollTop = ta.scrollHeight;
+  });
+
+  /* Fill an infix range: type 1～5 (or 10～12) in the 範圍中綴 box
+     and the list itself shows 1, 2, 3, 4, 5, one per line, filling
+     groups 1-5; lines already below the filled range are kept.
+     Typing a range on a line of the list expands it in place too,
+     so a range typed on line 3 starts at group 3. */
+  function applyInfixRange(){
+    var input = $("infixRangeInput");
+    var raw = input.value.trim();
+    var values = expandInfixRange(raw, true);
+    if (!values){
+      $("pasteInfixStatus").textContent =
+        "請輸入一個範圍，例如 1～5 或 10～12，再按「填入範圍」。";
+      input.focus();
+      return;
+    }
+    if (!values.length){
+      $("pasteInfixStatus").textContent =
+        "這個範圍太大了，一次最多填 " + INFIX_RANGE_MAX + " 個中綴，請分段填。";
+      input.focus();
+      return;
+    }
+    var ta = $("infixesInput");
+    var existing = ta.value ? ta.value.split(/\r?\n/) : [];
+    var lines = values.concat(existing.slice(values.length));
+    ta.value = lines.join("\n");
+    ta.rows = Math.min(15, Math.max(4, lines.length));
+    markUserInteracted();
+    render();
+    var msg = "已把 " + raw + " 展開成 " + values.join("、") +
+      "，一行一個，填到第 1～" + values.length + " 組。";
+    $("pasteInfixStatus").textContent = msg;
+    showOk(msg);
+    ta.focus();
+    var cursor = values.join("\n").length;
+    try { ta.setSelectionRange(cursor, cursor); } catch (e) {}
+    ta.scrollTop = 0;
+  }
+  $("applyInfixRangeBtn").addEventListener("click", applyInfixRange);
+  $("infixRangeInput").addEventListener("keydown", function(e){
+    if (e.key === "Enter"){ e.preventDefault(); applyInfixRange(); }
+  });
+  var expandingInfixRange = false;
+  var infixRangeTimer = null;
+  function expandInfixRangesInList(){
+    if (expandingInfixRange) return;
+    var ta = $("infixesInput");
+    var lines = ta.value.split(/\r?\n/);
+    var changed = false, tooLarge = false, out = [], firstAt = -1, firstRaw = "";
+    lines.forEach(function(line){
+      var values = expandInfixRange(line, false);
+      if (values && values.length){
+        if (firstAt < 0){ firstAt = out.length; firstRaw = line.trim(); }
+        out = out.concat(values);
+        changed = true;
+      } else {
+        if (values && !values.length) tooLarge = true;
+        out.push(line);
+      }
+    });
+    if (tooLarge && !changed){
+      $("pasteInfixStatus").textContent =
+        "這個範圍太大了，一次最多填 " + INFIX_RANGE_MAX + " 個中綴，請分段填。";
+      return;
+    }
+    if (!changed) return;
+    var cursorLine = ta.value.slice(0, ta.selectionStart || 0).split(/\r?\n/).length - 1;
+    expandingInfixRange = true;
+    ta.value = out.join("\n");
+    ta.rows = Math.min(15, Math.max(4, out.length));
+    expandingInfixRange = false;
+    markUserInteracted();
+    render();
+    var values = expandInfixRange(firstRaw, false) || [];
+    $("pasteInfixStatus").textContent = "已把 " + firstRaw + " 展開成 " +
+      values.join("、") + "，一行一個，填到第 " + (firstAt + 1) + "～" +
+      (firstAt + values.length) + " 組。";
+    // Keep the cursor at the end of the block just expanded when
+    // the range was typed on the cursor's own line.
+    if (cursorLine >= firstAt && cursorLine < firstAt + values.length){
+      var cursor = out.slice(0, firstAt + values.length).join("\n").length;
+      try { ta.setSelectionRange(cursor, cursor); } catch (e) {}
+    }
+  }
+  // Expand shortly after typing stops (and on leaving the list),
+  // not on every keystroke: "10～12" passes through "10～1" on the
+  // way, and that must not expand into 10, 9, 8, ... first.
+  $("infixesInput").addEventListener("input", function(){
+    if (infixRangeTimer) clearTimeout(infixRangeTimer);
+    infixRangeTimer = setTimeout(expandInfixRangesInList, 900);
+  });
+  $("infixesInput").addEventListener("change", function(){
+    if (infixRangeTimer) clearTimeout(infixRangeTimer);
+    expandInfixRangesInList();
+  });
 
   /* ---------- 實測點位：設施類型一鍵套用 ----------
      Pick once in the 實測點位 Excel bar (keyword search + dropdown)
@@ -6422,14 +6621,18 @@
      X(E), Y(N), Z(H), 測量紀錄 and 標案名稱 stay blank.
      點號順序 keeps the template's own formula
      (=IF([@是管線]=1,[@管線序]&"."&TEXT([@點序],REPT("0",LEN([@點數]))),""))
-     in every row, and its calculated-column formula is kept too,
-     so Excel calculates it on open (fullCalcOnLoad).
+     in every row, and its calculated-column formula is kept too.
      ID / 遠照 / 近照 / 讀數 are written as the values
      above instead of the template's auto formulas for those four
      columns (their calculated-column formulas are removed so Excel
-     does not overwrite them); every other formula — 類別碼, 點號順序, 檢查,
-     the hidden output columns and 實測點位資料表's FILTER — is
-     preserved and recalculates on open. */
+     does not overwrite them); every other formula — 類別碼, 點號順序,
+     檢查 and the hidden output columns — is preserved.
+     Excel 2010 presents the whole file: every formula cell also
+     carries its computed cached value (see computePointCached),
+     so all columns show fully even without recalculation, and
+     實測點位資料表's FILTER dynamic array (unknown to Excel 2010,
+     opens as #NAME?) is replaced by equivalent INDEX/SMALL/IF
+     array formulas with cached values, same rows, same format. */
   var POINT_TEMPLATE_B64 =
     "UEsDBBQAAAAIAFg/kl0isC11fAEAALMHAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbM2V227CMAyG7yftHarcojbADpomChc73G1D" +
     "GnsA07i0ok2ixDB4+7mFTdPEqBCdxk2j1vb//U1aezBalUWwROdzo2PRi7oiQJ0YletZLN4mj+GNCDyBVlAYjbFYoxej4fnZYLK2" +
@@ -6786,6 +6989,99 @@
     if (!m) return null;
     return Math.round(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000) + 25569;
   }
+  /* Cached results for every formula column of 輸入表, computed
+     here exactly as the template's formulas would: 類別碼 (D),
+     點號順序 (K), 檢查 (O), the hidden pipeline helpers (P-U) and
+     the hidden output columns (V-AI) that feed 實測點位資料表.
+     Writing these as each cell's cached value (the <v> Excel
+     itself saves next to a formula) is what lets Excel 2010 show
+     every column fully on open, even before/without
+     recalculating; the formulas stay in the cells and still
+     govern once the file is edited. X/Y/Z, 測量紀錄 and 標案名稱
+     are blank on export, so 檢查 reports 缺坐標 for filled rows
+     until coordinates are typed in, just as the formula would. */
+  function computePointCached(rows){
+    var codes = rows.map(function(r){ return facilityCode(r.facility); });
+    function countWhere(fn){
+      var n = 0;
+      rows.forEach(function(r, i){ if (fn(r, i)) n++; });
+      return n;
+    }
+    var isPipe = rows.map(function(r, i){
+      return !!(r.main && codes[i].slice(5, 7) === "01");
+    });
+    var firstFlag = rows.map(function(r, i){
+      return isPipe[i] && countWhere(function(r2, i2){
+        return i2 <= i && r2.main === r.main;
+      }) === 1 ? 1 : 0;
+    });
+    var today = ymdOf(new Date());
+    var carriedDate = "";
+    return rows.map(function(r, i){
+      var code = codes[i];
+      var firstIdx = -1;
+      rows.forEach(function(r2, i2){
+        if (firstIdx < 0 && r2.main === r.main) firstIdx = i2;
+      });
+      var pipeSeq = "", pointSeq = "", pointCount = "", pointOrder = "";
+      if (isPipe[i]){
+        pipeSeq = 0;
+        for (var j = 0; j <= firstIdx; j++) pipeSeq += firstFlag[j];
+        pointSeq = countWhere(function(r2, i2){
+          return i2 <= i && r2.main === r.main;
+        });
+        pointCount = countWhere(function(r2){ return r2.main === r.main; });
+        var padded = String(pointSeq);
+        while (padded.length < String(pointCount).length) padded = "0" + padded;
+        pointOrder = pipeSeq + "." + padded;
+      }
+      if (r.dateStr) carriedDate = r.dateStr;
+      var carrySerial = carriedDate ? excelDateSerial(carriedDate) : null;
+      // 檢查 (O): same checks, same order, same wording as the
+      // template formula, for the values export writes.
+      var check = "";
+      if (r.main){
+        if (/[!@#$%^&*+:"<>?=\u0020\u3000]/.test(r.main)) check += "編號含特殊符號或空白；";
+        if (/[０-９（）－＿ＡＢＣＤ]/.test(r.main)) check += "編號含全形字元；";
+        if (countWhere(function(r2){ return r2.id === r.id; }) > 1) check += "ID 重複；";
+        check += "缺坐標；"; // X/Y/Z are blank on export
+        if (!r.facility) check += "缺設施類型；";
+        else if (!code) check += "設施類型不在清單 (請用下拉選單)；";
+        if (code && countWhere(function(r2, i2){
+          return r2.main === r.main && codes[i2] && codes[i2] !== code;
+        }) > 0) check += "同一編號的設施類型不一致；";
+        if (isPipe[i] && pointCount === 1) check += "管線只有1點；";
+        if (isPipe[i] && pointSeq > 1 && rows[i - 1].main !== r.main){
+          check += "同一條管線的點沒有寫在一起；";
+        }
+        if (r.dateStr && r.dateStr > today) check += "測量日期晚於今天；";
+        if (!carriedDate) check += "缺測量日期；";
+      }
+      var out = {};
+      out.D = code ? parseInt(code, 10) : "";
+      out.K = pointOrder;
+      out.O = check;
+      out.P = isPipe[i] ? 1 : 0;
+      out.Q = firstFlag[i];
+      out.R = pipeSeq;
+      out.S = pointSeq;
+      out.T = pointCount;
+      out.U = carrySerial === null ? "" : carrySerial;
+      out.V = r.main ? r.id : "";
+      out.W = r.main && code ? parseInt(code, 10) : "";
+      out.X = ""; out.Y = ""; out.Z = "";
+      out.AA = r.main ? r.far : "";
+      out.AB = r.main ? r.near : "";
+      out.AC = r.main ? r.read : "";
+      out.AD = "";
+      out.AE = r.main ? "衛星定位儀" : "";
+      out.AF = "";
+      out.AG = "";
+      out.AH = r.main && carriedDate ? carriedDate : "";
+      out.AI = r.main ? pointOrder : "";
+      return out;
+    });
+  }
   function buildPointXlsxBlob(rows){
     return unzipParts(pointTemplateBytes()).then(function(unzipped){
       var order = unzipped.order, parts = unzipped.parts;
@@ -6832,43 +7128,54 @@
       function formulaCell(col, row, cached){
         var cell = formulaCells[col];
         if (!cell) return "";
-        cell = cell.replace('r="' + col + '2"', 'r="' + col + row + '"');
         if (col === "U"){ // 日期沿用： =IF(J2<>"",J2,IF(ROW()>2,U1,""))
+          // Rewrite the formula's row references before the cell's
+          // own r="U2": doing it after would also rewrite the r
+          // attribute itself (r="U10" -> r="U90") and lose the cell.
           cell = cell.replace(/J2/g, "J" + row).replace(/U1/g, "U" + (row - 1));
         }
-        if (cached){
+        cell = cell.replace('r="' + col + '2"', 'r="' + col + row + '"');
+        if (cached !== undefined){
           // Fill in the formula's result as the cached value (what
           // Excel itself writes on save), so the cell already shows
-          // its value in older Excel versions that open the file
-          // without recalculating the structured-reference formula.
-          // The formula itself is kept verbatim and still governs.
-          cell = cell.replace(' t="str"', "")
-                     .replace("<v/>", "<v>" + cached + "</v>");
+          // its value in Excel 2010 even before/without
+          // recalculating. Numbers cache as numbers, text and
+          // blank results as t="str". The formula itself is kept
+          // verbatim and still governs once the file is edited.
+          var isNum = typeof cached === "number";
+          cell = cell.replace(/^<c([^>]*)>/, function(_, attrs){
+            attrs = attrs.replace(/\s+t="[^"]*"/, "");
+            return "<c" + attrs + (isNum ? "" : ' t="str"') + ">";
+          });
+          cell = cell.replace(/<v\/>|<v>[\s\S]*?<\/v>/,
+            "<v>" + escXml(String(cached)) + "</v>");
         }
         return cell;
       }
       var FORMULA_COLS = ["D","O","P","Q","R","S","T","U","V","W","X","Y","Z",
                           "AA","AB","AC","AD","AE","AF","AG","AH","AI"];
+      var cachedRows = computePointCached(rows);
       var dataRows = rows.map(function(r, i){
-        var row = i + 2, cells = [];
+        var row = i + 2, cells = [], cached = cachedRows[i];
         cells.push(textCell("A" + row, r.main));       // 編號 = 主檔名
         cells.push(textCell("B" + row, r.id));         // ID = 主檔名-中綴
         cells.push(textCell("C" + row, r.facility));   // 設施類型
-        // 類別碼： template VLOOKUP formula, with its result cached
-        // so it shows even before/without recalculation.
-        cells.push(formulaCell("D", row, facilityCode(r.facility)));
+        // 類別碼： template VLOOKUP formula, result cached.
+        cells.push(formulaCell("D", row, cached.D));
         // E/F/G X(E)/Y(N)/Z(H) and I 測量紀錄 stay blank.
         cells.push(textCell("H" + row, "衛星定位儀"));  // 施測方式
         var serial = excelDateSerial(r.dateStr);       // 測量日期
         if (serial !== null){
           cells.push('<c r="J' + row + '" s="10"><v>' + serial + "</v></c>");
         }
-        cells.push(formulaCell("K", row));             // 點號順序：範本公式，Excel 自動算
+        // 點號順序：範本公式保留，快取值一併寫入，Excel 2010 開檔
+        // 不重算也看得到。
+        cells.push(formulaCell("K", row, cached.K));
         cells.push(textCell("L" + row, r.far));        // 遠照 (photo 1)
         cells.push(textCell("M" + row, r.near));       // 近照 (photo 2)
         cells.push(textCell("N" + row, r.read));       // 測量坐標讀數A (photo 3)
         FORMULA_COLS.slice(1).forEach(function(col){
-          cells.push(formulaCell(col, row));
+          cells.push(formulaCell(col, row, cached[col]));
         });
         return '<row r="' + row + '" spans="1:35" x14ac:dyDescent="0.3">' +
           cells.join("") + "</row>";
@@ -6893,6 +7200,71 @@
         table = table.replace(re, "$1");
       });
       setPartText("xl/tables/table1.xml", table);
+
+      // 專案設定 check totals: cached counts next to the template's
+      // COUNTIF formulas, so they read correctly in Excel 2010 too.
+      var settings = partText("xl/worksheets/sheet2.xml");
+      var filledCount = rows.filter(function(r){ return !!r.main; }).length;
+      var problemCount = cachedRows.filter(function(c){ return !!c.O; }).length;
+      settings = settings
+        .replace(/(<c r="B11"><f>[\s\S]*?<\/f><v>)[^<]*(<\/v>)/,
+          "$1" + filledCount + "$2")
+        .replace(/(<c r="B12"><f[^>]*>[\s\S]*?<\/f><v>)[^<]*(<\/v>)/,
+          "$1" + problemCount + "$2");
+      setPartText("xl/worksheets/sheet2.xml", settings);
+
+      /* 實測點位資料表： the template's single FILTER(...) dynamic
+         array does not exist in Excel 2010 (it opens as #NAME?
+         with nothing below it), so each output cell gets the
+         Excel-2010-compatible equivalent instead: an INDEX/SMALL/
+         IF array formula picking the k-th 輸入表 row whose 編號 is
+         filled, reading that row's hidden output columns V-AI —
+         exactly the rows and values FILTER would spill, in the
+         same order and format. Every cell also carries its cached
+         value, so the sheet is fully readable before/without
+         recalculation, and editing 輸入表 (coordinates, dates,
+         facility types) still flows through on recalc. */
+      var outCols = ["V","W","X","Y","Z","AA","AB","AC","AD","AE","AF","AG","AH","AI"];
+      var sheetCols = ["A","B","C","D","E","F","G","H","I","J","K","L","M","N"];
+      var outRows = [];
+      rows.forEach(function(r, i){ if (r.main) outRows.push(cachedRows[i]); });
+      if (!outRows.length) outRows.push(null);
+      var outSheet = partText("xl/worksheets/sheet5.xml");
+      var outHeader = (/<row r="1"[^>]*>[\s\S]*?<\/row>/.exec(outSheet) || [])[0];
+      var outDataRows = outRows.map(function(cached, k){
+        var row = k + 2, cells = [];
+        outCols.forEach(function(col, c){
+          var ref = sheetCols[c] + row;
+          var pick = "INDEX(輸入表!" + col + "$2:" + col + "$" + lastRow +
+            ",SMALL(IF(輸入表!$A$2:$A$" + lastRow + '<>"",ROW(輸入表!$A$2:$A$' +
+            lastRow + ")-ROW(輸入表!$A$2)+1),ROW()-1))";
+          var formula = 'IFERROR(IF(' + pick + '="","",' + pick + '),"")';
+          var value = cached ? cached[col] : "";
+          var isNum = typeof value === "number";
+          cells.push('<c r="' + ref + '"' + (isNum ? "" : ' t="str"') +
+            '><f t="array" ref="' + ref + '">' + escXml(formula) +
+            "</f><v>" + escXml(String(value)) + "</v></c>");
+        });
+        return '<row r="' + row + '" spans="1:14" x14ac:dyDescent="0.3">' +
+          cells.join("") + "</row>";
+      });
+      outSheet = outSheet.replace(/<sheetData>[\s\S]*?<\/sheetData>/,
+        "<sheetData>" + outHeader + outDataRows.join("") + "</sheetData>");
+      outSheet = outSheet.replace(/<dimension ref="[^"]*"\/>/,
+        '<dimension ref="A1:N' + (outRows.length + 1) + '"/>');
+      setPartText("xl/worksheets/sheet5.xml", outSheet);
+
+      // The dynamic-array metadata only described the old FILTER
+      // cell; drop the part (and its references) so Excel 2010
+      // never has to interpret a feature it does not know.
+      order = order.filter(function(name){ return name !== "xl/metadata.xml"; });
+      delete parts["xl/metadata.xml"];
+      setPartText("[Content_Types].xml",
+        partText("[Content_Types].xml").replace(
+          /<Override PartName="\/xl\/metadata\.xml"[^>]*\/>/, ""));
+      setPartText("xl/_rels/workbook.xml.rels",
+        partText("xl/_rels/workbook.xml.rels").replace(
+          /<Relationship[^>]*Target="metadata\.xml"[^>]*\/>/, ""));
 
       if (appended.length){
         ss = ss.replace("</sst>", appended.map(function(text){
@@ -6996,7 +7368,7 @@
       if (selectedIndices().length) notes.push("實測點位 Excel 以全部組匯出，不看勾選");
       showOk("實測點位 Excel 已下載（.xlsx）：共 " + groups +
         " 組、每一組在「輸入表」是一列，編號、ID、設施類型、類別碼、施測方式、測量日期與遠照／近照／讀數檔名都填好了；" +
-        "點號順序保留範本公式、由 Excel 自動算；X、Y、Z 坐標、測量紀錄、標案名稱留空，開啟 Excel 後再填。" +
+        "點號順序保留範本公式、所有公式欄位都寫入快取值，Excel 2010 開啟也能完整呈現；X、Y、Z 坐標、測量紀錄、標案名稱留空，開啟 Excel 後再填。" +
         (notes.length ? "注意：" + notes.join("；") + "。" : ""));
     }).catch(function(){
       state.busy = false; render();
@@ -11537,7 +11909,7 @@ loadAdminData();
     "自己填清單": "Type a list",
     "自動編號": "Auto-number",
     "主檔名清單（一行一個）": "Main names (one per line)",
-    "第 1 行給第 1 組、第 2 行給第 2 組，依此類推。某一行留白（或沒填到那一組），該組就不加主檔名，檔名只會有 A、B、C…，例如 A.jpg、B.jpg。": "Line 1 goes to group 1, line 2 to group 2, and so on. A blank line (or a group with no line) gets no main name — filenames are just A.jpg, B.jpg…",
+    "第 1 行給第 1 組、第 2 行給第 2 組，依此類推。某一行留白（或沒填到那一組），該組就不加主檔名，檔名只會有 A、B、C…，例如 A.jpg、B.jpg。填好之後也可以在下方選要新增幾行空行（例如 1、5、10 行），按「加到清單後面」，清單最後就會加上那麼多行空行讓你繼續填。": "Line 1 goes to group 1, line 2 to group 2, and so on. A blank line (or a group with no line) gets no main name — filenames are just A.jpg, B.jpg…",
     "填入範例 aaa / bbb / ccc": "Fill example aaa / bbb / ccc",
     "開頭文字": "Prefix",
     "起始編號": "Start number",
@@ -11547,7 +11919,7 @@ loadAdminData();
     "預設 5 張；下面的後綴空格數量會跟著這個數字變。": "Default 5; the number of suffix boxes below follows this.",
     "主檔名、中綴與後綴之間": "Between main name, infix and suffix",
     "自訂中綴清單（一行一個）": "Custom infixes (one per line)",
-    "中綴是一組一個，放在主檔名和後綴中間：第 1 行給第 1 組、第 2 行給第 2 組，依此類推，同一組的照片共用同一個中綴。也可以一次複製貼上很多個：換行、逗號、Tab 或空白分隔都可以，會自動分到各組。例如主檔名 aaa、第 1 行中綴 2024、後綴 A／B，分隔符選 _ 時第 1 組就是 aaa_2024_A.jpg、aaa_2024_B.jpg；中間的分隔符跟上面選的一樣（. / _ / - / 無）。某一行留白（或沒填到那一組），那一組就沒有中綴，也不留多餘分隔符號，例如第 2 組留白時就是 bbb_A.jpg。": "One infix per group, between the main name and the suffix: line 1 goes to group 1, line 2 to group 2, and so on — photos in a group share its infix. You can also paste many at once (line breaks, commas, tabs or spaces) and they split across groups automatically. Example: main name aaa, line 1 infix 2024, suffixes A/B, with _ as the separator makes group 1 aaa_2024_A.jpg, aaa_2024_B.jpg. The separator is the one chosen above (. / _ / - / none). A blank line (or a group you have not reached) gets no infix and no extra separator — e.g. group 2 blank makes bbb_A.jpg.",
+    "中綴是一組一個，放在主檔名和後綴中間：第 1 行給第 1 組、第 2 行給第 2 組，依此類推，同一組的照片共用同一個中綴。也可以一次複製貼上很多個：換行、逗號、Tab 或空白分隔都可以，會自動分到各組。例如主檔名 aaa、第 1 行中綴 2024、後綴 A／B，分隔符選 _ 時第 1 組就是 aaa_2024_A.jpg、aaa_2024_B.jpg；中間的分隔符跟上面選的一樣（. / _ / - / 無）。某一行留白（或沒填到那一組），那一組就沒有中綴，也不留多餘分隔符號，例如第 2 組留白時就是 bbb_A.jpg。也可以填一個範圍：在下方輸入 1～5 按「填入範圍」，清單就會直接出現 1、2、3、4、5（一行一個），自動填到第 1～5 組；輸入 10～12 就會出現 10、11、12。直接在清單裡打 1～5 也會自動展開。": "One infix per group, between the main name and the suffix: line 1 goes to group 1, line 2 to group 2, and so on — photos in a group share its infix. You can also paste many at once (line breaks, commas, tabs or spaces) and they split across groups automatically. Example: main name aaa, line 1 infix 2024, suffixes A/B, with _ as the separator makes group 1 aaa_2024_A.jpg, aaa_2024_B.jpg. The separator is the one chosen above (. / _ / - / none). A blank line (or a group you have not reached) gets no infix and no extra separator — e.g. group 2 blank makes bbb_A.jpg. You can also fill a range: type 1～5 below and tap “Fill range” and the list shows 1, 2, 3, 4, 5, one per line, filling groups 1-5; 10～12 gives 10, 11, 12. Typing 1～5 directly in the list expands it too.",
     "無": "None",
     "後綴（一個空格填一個）": "Suffixes (one per box)",
     "空格數量跟著「每組幾張」變：每組 5 張就有 5 格、3 張就 3 格、7 張就 7 格，依序對應每組的第 1、2、3…張照片。可以填 A、B、C，或 1、2、3、甲、乙、丙，也可以一格填多個字。某一格留白，那一張就不顯示後綴，也不留分隔符號，例如 aaa.jpg；同組因此同名時會提醒撞名。": "The box count follows “photos per group” (5 → 5 boxes, 3 → 3, 7 → 7), matching each photo's position in its group. Use A, B, C or 1, 2, 3, or several characters per box. A blank box means no suffix and no separator (e.g. aaa.jpg); duplicate names are flagged.",
@@ -11720,7 +12092,12 @@ loadAdminData();
     "對照表（CSV）已另外下載。也可以分批處理後再試一次 ZIP。": "The mapping table (CSV) downloaded separately. You can also split the batch and try ZIP again.",
     "從剪貼簿一次貼上主檔名": "Paste main names from clipboard",
     "從剪貼簿一次貼上中綴": "Paste infixes from clipboard",
-    "第 1 行給第 1 組、第 2 行給第 2 組，依此類推。也可以一次複製貼上很多個：換行、逗號、Tab 或空白分隔都可以，例如一次貼 10 個主檔名，就會自動分到第 1～10 組。某一行留白（或沒填到那一組），該組就不加主檔名，檔名只會有 A、B、C…，例如 A.jpg、B.jpg。": "Line 1 goes to group 1, line 2 to group 2, and so on. You can also paste many at once — separated by line breaks, commas, tabs or spaces; paste 10 names and they fill groups 1-10 automatically. A blank line (or a group you have not reached) gets no main name, just A, B, C… (e.g. A.jpg, B.jpg).",
+    "新增空行": "Add blank lines",
+    "＋ 加到清單後面": "＋ Add to end of list",
+    "範圍中綴": "Infix range",
+    "填入範圍": "Fill range",
+    "請輸入一個範圍，例如 1～5 或 10～12，再按「填入範圍」。": "Type a range first, e.g. 1～5 or 10～12, then tap “Fill range”.",
+    "第 1 行給第 1 組、第 2 行給第 2 組，依此類推。也可以一次複製貼上很多個：換行、逗號、Tab 或空白分隔都可以，例如一次貼 10 個主檔名，就會自動分到第 1～10 組。某一行留白（或沒填到那一組），該組就不加主檔名，檔名只會有 A、B、C…，例如 A.jpg、B.jpg。填好之後也可以在下方選要新增幾行空行（例如 1、5、10 行），按「加到清單後面」，清單最後就會加上那麼多行空行讓你繼續填。": "Line 1 goes to group 1, line 2 to group 2, and so on. You can also paste many at once — separated by line breaks, commas, tabs or spaces; paste 10 names and they fill groups 1-10 automatically. A blank line (or a group you have not reached) gets no main name, just A, B, C… (e.g. A.jpg, B.jpg). After filling names in, you can also pick how many blank lines to add below (e.g. 1, 5 or 10) and tap “Add to end of list” — that many empty lines appear at the end of the list so you can keep typing.",
     "拖曳換組：": "Drag between groups: ",
     "按住每張照片左邊的 ⠿ 拖（電腦也可以直接拖整列），拖到另一組的組別標題或照片上放開，主檔名就跟著換成那一組的；被擠到的照片會依序往後排。": "hold the ⠿ handle at the left of a photo and drag (on desktop you can drag the whole row); drop it on another group's heading or photo and its main name follows that group. Photos pushed past the boundary shift into the next group in order.",
     "拖到這裡換到這一組": "drop here to move into this group",
@@ -11740,7 +12117,7 @@ loadAdminData();
     "測量日期": "Survey date",
     "用每組第 1 張照片的拍攝／截圖日期（西元/月/日）、": " uses each group's first photo's taken/screenshot date (yyyy/mm/dd), ",
     "遠照／近照／測量坐標讀數": "far / near / reading photos",
-    "＝每組第 1／2／3 張改名後的檔名；點號順序保留範本公式、由 Excel 自動算；X(E)、Y(N)、Z(H)、測量紀錄、標案名稱留空，匯出後在 Excel 裡填。": " are the renamed filenames of photos 1/2/3 in each group; point order keeps the template formula and is calculated by Excel; X(E), Y(N), Z(H), survey record and project name stay blank to fill in Excel.",
+    "＝每組第 1／2／3 張改名後的檔名；點號順序保留範本公式；所有公式欄位都寫入快取值，Excel 2010 開啟也能完整呈現每一欄，不重算也看得到。X(E)、Y(N)、Z(H)、測量紀錄、標案名稱留空，匯出後在 Excel 裡填。": " are the renamed filenames of photos 1/2/3 in each group; point order keeps the template formula, and every formula column carries its cached value so Excel 2010 shows all columns fully even without recalculating. X(E), Y(N), Z(H), survey record and project name stay blank to fill in Excel.",
     "：預覽上方「實測點位 Excel」可以一鍵把設施類型套用到全部組，每一組標題旁邊也能自己搜尋、選擇設施類型（類別碼自動帶出）；按「下載實測點位 Excel」會照範本匯出 .xlsx（使用說明、專案設定、類別碼總表、輸入表、實測點位資料表都在，原公式保留），每一組照片在「輸入表」是一列，編號、ID、設施類型、施測方式、測量日期與遠照／近照／讀數檔名都自動填好，坐標等留空的欄位匯出後再填。": ": in the preview, apply one facility type to all groups at once, or search and pick per group beside its heading (category code follows automatically). “Download survey-point Excel” exports the template .xlsx (all 5 sheets, original formulas kept), one input-sheet row per group with number, ID, facility type, survey method, date and far/near/reading filenames filled in; coordinates and other blanks are filled afterwards in Excel.",
     "先在下拉選單選一個設施類型，再按「套用到全部組」。": "Pick a facility type in the dropdown first, then tap “Apply to all groups”.",
     "實測點位 Excel 下載失敗（已自動重試 3 次），請再按一次「下載實測點位 Excel」。": "Survey-point Excel download failed (retried 3 times automatically) — tap “Download survey-point Excel” again.",
@@ -12049,12 +12426,16 @@ loadAdminData();
     [/^已一次貼上 (\d+) 個中綴，自動分到第 (\d+)～(\d+) 組，預覽已更新。$/, "Pasted $1 infixes at once, split across groups $2-$3 automatically; preview updated."],
     [/^已把照片從第 (\d+) 組移到第 (\d+) 組，主檔名跟著換成「(.+)」，新檔名是 (.+)。$/, "Moved the photo from group $1 to group $2; its main name is now “$3” and the new filename is $4."],
     [/^已把照片從第 (\d+) 組移到第 (\d+) 組，主檔名跟著換成（無主檔名），新檔名是 (.+)。$/, "Moved the photo from group $1 to group $2; it now has no main name and the new filename is $3."],
+    [/^新增 (\d+) 行$/, "Add $1 line(s)"],
+    [/^已在主檔名清單後面新增 (\d+) 行空行，可以直接往下填。$/, "Added $1 blank line(s) to the end of the main-name list — keep typing there."],
+    [/^已把 (.+) 展開成 (.+)，一行一個，填到第 (\d+)～(\d+) 組。$/, "Expanded $1 into $2, one per line, filling groups $3-$4."],
+    [/^這個範圍太大了，一次最多填 (\d+) 個中綴，請分段填。$/, "That range is too large — at most $1 infixes at a time; fill it in parts."],
     [/^類別碼 (.+)$/, "Code $1"],
     [/^測量日期 (.+)$/, "Date $1"],
     [/^已把「(.+)」（類別碼 (\d+)）套用到全部 (\d+) 組。$/, "Applied “$1” (code $2) to all $3 groups."],
     [/^已把設施類型「(.+)」（類別碼 (\d+)）套用到全部 (\d+) 組，每一組旁邊還可以自己改。$/, "Facility type “$1” (code $2) applied to all $3 groups; each group can still be changed beside its heading."],
-    [/^實測點位 Excel 已下載（\.xlsx）：共 (\d+) 組、每一組在「輸入表」是一列，編號、ID、設施類型、類別碼、施測方式、測量日期與遠照／近照／讀數檔名都填好了；點號順序保留範本公式、由 Excel 自動算；X、Y、Z 坐標、測量紀錄、標案名稱留空，開啟 Excel 後再填。(.*)$/,
-      "Survey-point Excel downloaded (.xlsx): $1 groups, one input-sheet row each, with number, ID, facility type, code, survey method, date and far/near/reading filenames filled in; point order keeps the template formula and is calculated by Excel; X/Y/Z, survey record and project name stay blank to fill in Excel. $2"],
+    [/^實測點位 Excel 已下載（\.xlsx）：共 (\d+) 組、每一組在「輸入表」是一列，編號、ID、設施類型、類別碼、施測方式、測量日期與遠照／近照／讀數檔名都填好了；點號順序保留範本公式、所有公式欄位都寫入快取值，Excel 2010 開啟也能完整呈現；X、Y、Z 坐標、測量紀錄、標案名稱留空，開啟 Excel 後再填。(.*)$/,
+      "Survey-point Excel downloaded (.xlsx): $1 groups, one input-sheet row each, with number, ID, facility type, code, survey method, date and far/near/reading filenames filled in; point order keeps the template formula and every formula column carries its cached value, so Excel 2010 shows the whole file; X/Y/Z, survey record and project name stay blank to fill in Excel. $2"],
   ];
   var EN_ATTR_EXACT = {
     "留白": "blank",
@@ -12103,6 +12484,9 @@ loadAdminData();
     "留言板與使用人數": "Message board and usage count",
     "使用人數與留言統計": "User count and comment statistics",
     "按住拖曳換組": "Hold and drag to change group",
+    "選擇要新增幾行主檔名空行": "Choose how many blank main-name lines to add",
+    "例如 1～5 或 10～12": "e.g. 1～5 or 10～12",
+    "輸入中綴範圍，例如 1～5": "Type an infix range, e.g. 1～5",
     "搜尋關鍵字或類別碼": "Search keyword or code",
     "搜尋設施類型（套用到全部組）": "Search facility types (apply to all groups)",
     "設施類型（套用到全部組）": "Facility type (apply to all groups)",
