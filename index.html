@@ -2127,7 +2127,7 @@
           <button class="btn small" type="button" id="facApplyAllBtn">套用到全部組</button>
           <button class="btn small primary" type="button" id="pointXlsxBtn">下載實測點位 Excel</button>
         </div>
-        <p class="hint">也可以在下方每一組的標題旁邊自己選設施類型，選完類別碼會自動帶出。匯出時：<b>編號</b>＝主檔名、<b>ID</b>＝主檔名-中綴（例如 ZS-DN300-1，中綴留白就只有主檔名）、<b>施測方式</b>自動填「衛星定位儀」、<b>測量日期</b>用每組第 1 張照片的拍攝／截圖日期（西元/月/日）、<b>遠照／近照／測量坐標讀數</b>＝每組第 1／2／3 張改名後的檔名；X(E)、Y(N)、Z(H)、測量紀錄、標案名稱、點號順序留空，匯出後在 Excel 裡填。</p>
+        <p class="hint">也可以在下方每一組的標題旁邊自己選設施類型，選完類別碼會自動帶出。匯出時：<b>編號</b>＝主檔名、<b>ID</b>＝主檔名-中綴（例如 ZS-DN300-1，中綴留白就只有主檔名）、<b>施測方式</b>自動填「衛星定位儀」、<b>測量日期</b>用每組第 1 張照片的拍攝／截圖日期（西元/月/日）、<b>遠照／近照／測量坐標讀數</b>＝每組第 1／2／3 張改名後的檔名；點號順序保留範本公式、由 Excel 自動算；X(E)、Y(N)、Z(H)、測量紀錄、標案名稱留空，匯出後在 Excel 裡填。</p>
         <span class="paste-status" id="facStatus" role="status"></span>
       </div>
       <p class="drag-hint" id="dragHint" hidden><b>拖曳換組：</b>按住每張照片左邊的 ⠿ 拖（電腦也可以直接拖整列），拖到另一組的組別標題或照片上放開，主檔名就跟著換成那一組的；被擠到的照片會依序往後排。</p>
@@ -6401,11 +6401,15 @@
        （類別碼 follows by the template's own VLOOKUP formula),
        施測方式 = 衛星定位儀, 測量日期 = first photo's 拍攝／截圖日期,
        遠照/近照/測量坐標讀數A = renamed filenames of photos 1/2/3.
-     X(E), Y(N), Z(H), 測量紀錄, 標案名稱 and 點號順序 stay blank.
-     ID / 遠照 / 近照 / 讀數 / 點號順序 are written as the values
-     above instead of the template's auto formulas for those five
+     X(E), Y(N), Z(H), 測量紀錄 and 標案名稱 stay blank.
+     點號順序 keeps the template's own formula
+     (=IF([@是管線]=1,[@管線序]&"."&TEXT([@點序],REPT("0",LEN([@點數]))),""))
+     in every row, and its calculated-column formula is kept too,
+     so Excel calculates it on open (fullCalcOnLoad).
+     ID / 遠照 / 近照 / 讀數 are written as the values
+     above instead of the template's auto formulas for those four
      columns (their calculated-column formulas are removed so Excel
-     does not overwrite them); every other formula — 類別碼, 檢查,
+     does not overwrite them); every other formula — 類別碼, 點號順序, 檢查,
      the hidden output columns and 實測點位資料表's FILTER — is
      preserved and recalculates on open. */
   var POINT_TEMPLATE_B64 =
@@ -6830,7 +6834,7 @@
         if (serial !== null){
           cells.push('<c r="J' + row + '" s="10"><v>' + serial + "</v></c>");
         }
-        // K 點號順序 stays blank.
+        cells.push(formulaCell("K", row));             // 點號順序：範本公式，Excel 自動算
         cells.push(textCell("L" + row, r.far));        // 遠照 (photo 1)
         cells.push(textCell("M" + row, r.near));       // 近照 (photo 2)
         cells.push(textCell("N" + row, r.read));       // 測量坐標讀數A (photo 3)
@@ -6848,12 +6852,13 @@
         '<dimension ref="A1:AI' + lastRow + '"/>');
       setPartText("xl/worksheets/sheet4.xml", sheet);
 
-      // Table range follows the group count; the five columns filled
+      // Table range follows the group count; the four columns filled
       // with values above lose their calculated-column formulas so
       // Excel keeps the filled values instead of recalculating them.
+      // 點號順序 is deliberately not in this list: its formula stays.
       var table = partText("xl/tables/table1.xml");
       table = table.replace(/ ref="A1:AI\d+"/, ' ref="A1:AI' + lastRow + '"');
-      ["ID", "點號順序", "遠照", "近照", "測量坐標讀數A"].forEach(function(name){
+      ["ID", "遠照", "近照", "測量坐標讀數A"].forEach(function(name){
         var re = new RegExp('(<tableColumn[^>]*name="' + name +
           '"[^>]*>)<calculatedColumnFormula>[\\s\\S]*?<\\/calculatedColumnFormula>');
         table = table.replace(re, "$1");
@@ -6939,7 +6944,7 @@
       if (selectedIndices().length) notes.push("實測點位 Excel 以全部組匯出，不看勾選");
       showOk("實測點位 Excel 已下載（.xlsx）：共 " + groups +
         " 組、每一組在「輸入表」是一列，編號、ID、設施類型、類別碼、施測方式、測量日期與遠照／近照／讀數檔名都填好了；" +
-        "X、Y、Z 坐標、測量紀錄、標案名稱、點號順序留空，開啟 Excel 後再填。" +
+        "點號順序保留範本公式、由 Excel 自動算；X、Y、Z 坐標、測量紀錄、標案名稱留空，開啟 Excel 後再填。" +
         (notes.length ? "注意：" + notes.join("；") + "。" : ""));
     }).catch(function(){
       state.busy = false; render();
@@ -11683,7 +11688,7 @@ loadAdminData();
     "測量日期": "Survey date",
     "用每組第 1 張照片的拍攝／截圖日期（西元/月/日）、": " uses each group's first photo's taken/screenshot date (yyyy/mm/dd), ",
     "遠照／近照／測量坐標讀數": "far / near / reading photos",
-    "＝每組第 1／2／3 張改名後的檔名；X(E)、Y(N)、Z(H)、測量紀錄、標案名稱、點號順序留空，匯出後在 Excel 裡填。": " are the renamed filenames of photos 1/2/3 in each group; X(E), Y(N), Z(H), survey record, project name and point order stay blank to fill in Excel.",
+    "＝每組第 1／2／3 張改名後的檔名；點號順序保留範本公式、由 Excel 自動算；X(E)、Y(N)、Z(H)、測量紀錄、標案名稱留空，匯出後在 Excel 裡填。": " are the renamed filenames of photos 1/2/3 in each group; point order keeps the template formula and is calculated by Excel; X(E), Y(N), Z(H), survey record and project name stay blank to fill in Excel.",
     "：預覽上方「實測點位 Excel」可以一鍵把設施類型套用到全部組，每一組標題旁邊也能自己搜尋、選擇設施類型（類別碼自動帶出）；按「下載實測點位 Excel」會照範本匯出 .xlsx（使用說明、專案設定、類別碼總表、輸入表、實測點位資料表都在，原公式保留），每一組照片在「輸入表」是一列，編號、ID、設施類型、施測方式、測量日期與遠照／近照／讀數檔名都自動填好，坐標等留空的欄位匯出後再填。": ": in the preview, apply one facility type to all groups at once, or search and pick per group beside its heading (category code follows automatically). “Download survey-point Excel” exports the template .xlsx (all 5 sheets, original formulas kept), one input-sheet row per group with number, ID, facility type, survey method, date and far/near/reading filenames filled in; coordinates and other blanks are filled afterwards in Excel.",
     "先在下拉選單選一個設施類型，再按「套用到全部組」。": "Pick a facility type in the dropdown first, then tap “Apply to all groups”.",
     "實測點位 Excel 下載失敗（已自動重試 3 次），請再按一次「下載實測點位 Excel」。": "Survey-point Excel download failed (retried 3 times automatically) — tap “Download survey-point Excel” again.",
@@ -11996,8 +12001,8 @@ loadAdminData();
     [/^測量日期 (.+)$/, "Date $1"],
     [/^已把「(.+)」（類別碼 (\d+)）套用到全部 (\d+) 組。$/, "Applied “$1” (code $2) to all $3 groups."],
     [/^已把設施類型「(.+)」（類別碼 (\d+)）套用到全部 (\d+) 組，每一組旁邊還可以自己改。$/, "Facility type “$1” (code $2) applied to all $3 groups; each group can still be changed beside its heading."],
-    [/^實測點位 Excel 已下載（\.xlsx）：共 (\d+) 組、每一組在「輸入表」是一列，編號、ID、設施類型、類別碼、施測方式、測量日期與遠照／近照／讀數檔名都填好了；X、Y、Z 坐標、測量紀錄、標案名稱、點號順序留空，開啟 Excel 後再填。(.*)$/,
-      "Survey-point Excel downloaded (.xlsx): $1 groups, one input-sheet row each, with number, ID, facility type, code, survey method, date and far/near/reading filenames filled in; X/Y/Z, survey record, project name and point order stay blank to fill in Excel. $2"],
+    [/^實測點位 Excel 已下載（\.xlsx）：共 (\d+) 組、每一組在「輸入表」是一列，編號、ID、設施類型、類別碼、施測方式、測量日期與遠照／近照／讀數檔名都填好了；點號順序保留範本公式、由 Excel 自動算；X、Y、Z 坐標、測量紀錄、標案名稱留空，開啟 Excel 後再填。(.*)$/,
+      "Survey-point Excel downloaded (.xlsx): $1 groups, one input-sheet row each, with number, ID, facility type, code, survey method, date and far/near/reading filenames filled in; point order keeps the template formula and is calculated by Excel; X/Y/Z, survey record and project name stay blank to fill in Excel. $2"],
   ];
   var EN_ATTR_EXACT = {
     "留白": "blank",
