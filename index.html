@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant" data-theme="fresh">
+<html lang="zh-Hant" data-theme="fresh" data-desktop-tab="rename">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -16,20 +16,20 @@
             "d7511e7d-c84e-4114-b3f4-cc4672abc2f2") ok.push("ultraman");
       if (ok.indexOf(t) >= 0) document.documentElement.setAttribute("data-theme", t);
     }catch(e){}
-    // Restore the desktop settings-column collapse state before first
-    // paint, so a collapsed column does not flash open on reload.
-    try{
-      if (localStorage.getItem("photo-rename-sidebar-collapsed") === "1")
-        document.documentElement.setAttribute("data-sidebar-collapsed", "1");
-    }catch(e){}
     // One-code-per-device access: a bound device goes straight in
     // (even offline); everyone else meets the invite-code gate first.
-    // ?admin=1 opens the hidden management screen instead.
+    // ?admin=1 opens the hidden management screen instead. A
+    // ?temp= temporary link on an unbound device shows a verifying
+    // gate until the link is checked online; a bound device ignores
+    // the temp link entirely and is never affected by it.
     try{
       var binding = JSON.parse(localStorage.getItem("photo-rename-binding-v1") || "null");
       var dev = localStorage.getItem("photo-rename-device-id-v1") || "";
       var bound = !!(binding && binding.deviceId && binding.deviceId === dev && binding.name);
-      document.documentElement.setAttribute("data-access", bound ? "bound" : "locked");
+      var hasTemp = /[?&]temp=[^&]+/.test(location.search) &&
+        !/[?&]admin=1(?:&|$)/.test(location.search);
+      document.documentElement.setAttribute("data-access",
+        bound ? "bound" : (hasTemp ? "temp-pending" : "locked"));
       if (/[?&]admin=1(?:&|$)/.test(location.search)){
         document.documentElement.setAttribute("data-admin", "1");
         // Admin screen needs biometric / password first; a verified
@@ -254,64 +254,95 @@
   }
 
   /* ---------- layout ---------- */
-  .layout{display:grid;grid-template-columns:360px 1fr;gap:16px;align-items:start}
-  @media (max-width:860px){.layout{grid-template-columns:1fr}}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
 
-  /* ---------- collapsible settings column (desktop only) ----------
-     The arrow folds the left column down to a 48px icon rail so the
-     photo preview gets the width; clicking a rail icon reopens the
-     column at that section. Phones (<=860px, single column) never
-     see the bar or the rail, and their layout is unchanged. */
-  .sidebar-bar{display:none}
+  /* ---------- desktop top tab toolbar ----------
+     Desktop (>=861px) has no left settings column: a sticky tab bar
+     （改名 / 壓縮 / 格式 / 風格） sits above the settings, only the
+     selected group shows below it, and the photo preview is always
+     full width underneath. Phones (<=860px) never see the tab bar and
+     keep the original single-column stack, card for card. */
+  .desktop-tabs{display:none}
+  .desktop-extra{display:none}
+  #styleCard{display:none}
   @media (min-width:861px){
-    .layout{transition:grid-template-columns .28s ease}
-    .settings-col{min-width:0;align-self:stretch}
-    .settings-col > .card{scroll-margin-top:66px}
-    .sidebar-bar{
-      display:flex;align-items:center;gap:8px;
+    .desktop-tabs{
+      display:flex;gap:4px;position:sticky;top:12px;z-index:15;
       background:var(--panel-solid);border:1px solid var(--line);
       border-radius:var(--radius);box-shadow:var(--shadow);
-      padding:4px 4px 4px 14px;margin-bottom:12px;
-      position:sticky;top:12px;z-index:15;
+      padding:5px;margin:0 0 16px;
     }
-    .sidebar-title{
-      flex:1;min-width:0;white-space:nowrap;overflow:hidden;
-      font-size:13.5px;font-weight:900;color:var(--muted);
+    .desktop-tabs button{
+      flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+      min-height:46px;padding:8px 10px;border:1px solid transparent;border-radius:10px;
+      background:transparent;color:var(--muted);font-weight:900;font-size:15.5px;
+      transition:background-color .15s ease,color .15s ease;
     }
-    .sidebar-toggle{
-      flex:none;width:34px;height:34px;min-height:34px;padding:0;
-      display:inline-flex;align-items:center;justify-content:center;
-      border:1px solid var(--line);border-radius:9px;
-      background:var(--panel2);color:var(--muted);
+    .desktop-tabs button svg{width:19px;height:19px;flex:none}
+    .desktop-tabs button:hover{color:var(--accent);background:var(--accent-soft)}
+    .desktop-tabs button[aria-selected="true"]{
+      background:var(--accent);border-color:var(--accent);color:var(--accent-ink);
     }
-    .sidebar-toggle:hover{color:var(--accent);border-color:var(--accent)}
-    .sidebar-toggle:focus-visible,.sidebar-rail button:focus-visible{
-      outline:2px solid var(--accent);outline-offset:2px;
+    .desktop-tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+    .settings-col{
+      display:grid;grid-template-columns:minmax(0,1fr);gap:16px;
+      align-items:start;min-width:0;
     }
-    .sidebar-toggle svg{width:18px;height:18px;transition:transform .28s ease}
-    .sidebar-rail{display:none}
-    html[data-sidebar-collapsed="1"] .layout{grid-template-columns:48px minmax(0,1fr)}
-    html[data-sidebar-collapsed="1"] .settings-col > .card{display:none}
-    html[data-sidebar-collapsed="1"] .sidebar-bar{
-      flex-direction:column;padding:6px;margin-bottom:0;
+    .settings-col > .card{margin-top:0;scroll-margin-top:84px}
+    /* Secondary cards live in a row below the preview on desktop
+       (moved there by script); they never sit in the tab panels. */
+    .settings-col > #saveCard,.settings-col > #installCard,
+    .settings-col > #myCard{display:none}
+    .desktop-extra{
+      display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;
+      align-items:start;margin-top:16px;
     }
-    html[data-sidebar-collapsed="1"] .sidebar-title{display:none}
-    html[data-sidebar-collapsed="1"] .sidebar-toggle svg{transform:rotate(180deg)}
-    html[data-sidebar-collapsed="1"] .sidebar-rail{
-      display:flex;flex-direction:column;gap:4px;width:100%;
-      margin-top:6px;padding-top:8px;border-top:1px solid var(--line);
+    .desktop-extra > .card{margin-top:0}
+    /* 改名：加入照片 + 設定主檔名 side by side above the preview. */
+    html[data-desktop-tab="rename"] .settings-col{
+      grid-template-columns:340px minmax(0,1fr);
     }
-    .sidebar-rail button{
-      width:100%;height:36px;min-height:36px;padding:0;
-      display:flex;align-items:center;justify-content:center;
-      border:1px solid transparent;border-radius:9px;
-      background:transparent;color:var(--muted);
+    html[data-desktop-tab="rename"] #compCard,
+    html[data-desktop-tab="rename"] #styleCard,
+    html[data-desktop-tab="rename"] #nameCard .fmt-field{display:none}
+    /* 壓縮：only the compression card, options in three columns. */
+    html[data-desktop-tab="compress"] #addCard,
+    html[data-desktop-tab="compress"] #nameCard,
+    html[data-desktop-tab="compress"] #styleCard{display:none}
+    #compCard .sub{max-width:62em}
+    #compToggle{max-width:560px}
+    #compOptions:not([hidden]){
+      display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:0 24px;align-items:start;
     }
-    .sidebar-rail button:hover{color:var(--accent);background:var(--accent-soft)}
-    .sidebar-rail svg{width:20px;height:20px;flex:none}
+    #compOptions > p.hint{grid-column:1/-1}
+    /* 格式：only the extension fields of the name card. */
+    html[data-desktop-tab="format"] #addCard,
+    html[data-desktop-tab="format"] #compCard,
+    html[data-desktop-tab="format"] #styleCard{display:none}
+    html[data-desktop-tab="format"] #nameCard .card-body{
+      display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);
+      gap:4px 28px;align-items:start;
+    }
+    html[data-desktop-tab="format"] #nameCard .card-body > *:not(.fmt-field):not(.livefmt){
+      display:none;
+    }
+    html[data-desktop-tab="format"] #nameCard .fmt-field{margin-top:2px}
+    html[data-desktop-tab="format"] #nameCard .livefmt{grid-column:1/-1}
+    /* 風格：only the style card (theme picker + pin live inside it). */
+    html[data-desktop-tab="style"] #addCard,
+    html[data-desktop-tab="style"] #nameCard,
+    html[data-desktop-tab="style"] #compCard{display:none}
+    html[data-desktop-tab="style"] #styleCard{display:block}
+    .style-slot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px}
+    .style-slot .theme-picker{margin-left:0}
+  }
+  @media (min-width:861px) and (max-width:1080px){
+    .desktop-extra{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .desktop-extra > #myCard{grid-column:1/-1}
   }
   @media (min-width:861px) and (prefers-reduced-motion:reduce){
-    .layout,.sidebar-toggle svg{transition:none}
+    .desktop-tabs button{transition:none}
   }
   .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
   .card + .card{margin-top:16px}
@@ -1232,14 +1263,17 @@
   }
 
   /* ---------- invite-code gate (one code per device) ---------- */
-  html[data-access="locked"] body{overflow:hidden}
+  html[data-access="locked"] body,html[data-access="temp-pending"] body{overflow:hidden}
   .access-gate{
     position:fixed;inset:0;z-index:120;background:var(--bg);color:var(--ink);
     overflow-y:auto;overscroll-behavior:contain;
     display:flex;align-items:center;justify-content:center;
     padding:20px 16px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   }
-  html[data-access="bound"] .access-gate{display:none}
+  html[data-access="bound"] .access-gate,html[data-access="temp"] .access-gate{display:none}
+  html[data-access="temp-pending"] .gate-form,
+  html[data-access="temp-pending"] .gate-steps,
+  html[data-access="temp-pending"] .gate-note{display:none}
   .gate-card{
     width:min(440px,100%);background:var(--panel-solid);border:1px solid var(--line);
     border-radius:18px;box-shadow:var(--shadow);padding:26px 24px 22px;text-align:center;
@@ -1279,6 +1313,44 @@
     font-size:13.5px;padding:8px 4px;margin-top:6px;text-decoration:underline;
   }
   .gate-note{color:var(--muted);font-size:12.5px;line-height:1.7;margin:16px 0 0;text-align:left}
+
+  /* ---------- temporary link (?temp=) ---------- */
+  .temp-bar{
+    display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;
+    background:var(--amber-soft);border:1px solid var(--amber);color:var(--ink);
+    border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:10px 14px;margin:0 0 16px;font-size:14px;line-height:1.6;
+    position:sticky;top:8px;z-index:16;
+  }
+  .temp-bar[hidden]{display:none}
+  .temp-bar b{color:var(--amber);font-weight:900;white-space:nowrap}
+  .temp-bar .temp-remaining{font-size:17px;font-weight:900;color:var(--amber);white-space:nowrap}
+  .temp-bar .temp-expiry{color:var(--muted);font-size:13px}
+  .temp-bar.calm{background:var(--accent-soft);border-color:var(--accent)}
+  .temp-bar.calm b,.temp-bar.calm .temp-remaining{color:var(--accent)}
+  .temp-bar.warn{border-width:2px}
+  @media (min-width:861px){
+    html[data-access="temp"] .desktop-tabs{top:68px}
+  }
+  .temp-warn-back{
+    position:fixed;inset:0;z-index:125;background:rgba(5,15,20,.58);
+    display:none;align-items:center;justify-content:center;padding:20px 16px;
+  }
+  .temp-warn-back.show{display:flex}
+  .temp-warn{
+    width:min(420px,100%);background:var(--panel-solid);color:var(--ink);
+    border:2px solid var(--amber);border-radius:18px;box-shadow:var(--shadow);
+    padding:24px 22px 20px;text-align:center;
+  }
+  .temp-warn .icon{font-size:40px;line-height:1.2}
+  .temp-warn h2{font-size:20px;font-weight:900;margin:8px 0;line-height:1.45;color:var(--amber)}
+  .temp-warn p{color:var(--muted);font-size:14.5px;line-height:1.75;margin:0 0 16px}
+  .temp-warn .btn{width:100%;min-height:50px;font-size:16px;border-radius:12px}
+  .admin-temp-link{
+    font-size:15px;font-weight:700;color:var(--accent);
+    word-break:break-all;line-height:1.65;
+  }
+  .admin-gen-row input[type="number"]{flex:0 1 150px}
 
   /* ---------- admin screen (?admin=1) ---------- */
   .admin-panel{
@@ -1639,6 +1711,13 @@
 <div class="shutter-flash" id="shutterFlash" aria-hidden="true"></div>
 <div class="wrap">
 
+  <div class="temp-bar" id="tempBar" role="status" hidden>
+    <b id="tempBarLabel">⏳ 臨時連結使用中</b>
+    <span id="tempRemainingLabel">剩餘時間</span>
+    <span class="temp-remaining mono" id="tempRemaining">--:--</span>
+    <span class="temp-expiry" id="tempExpiryNote"></span>
+  </div>
+
   <header class="intro">
     <div class="intro-top">
       <h1>每 5 張換一個主檔名，後綴依序 A、B、C、D、E</h1>
@@ -1670,7 +1749,7 @@
       <button class="btn small" type="button" id="tourBtn" title="再看一次 30 秒新手教學">新手教學</button>
       </div>
     </div>
-    <p>選好照片、填上每一組的主檔名，工具會照順序幫你改名；改好後可以直接一張一張下載照片（不用解壓縮），也可以打包成 ZIP 下載；副檔名可以保持原格式、全部轉成 JPG、PNG 或 WEBP，也可以每張照片自己選（例如第 1、2、3 張 JPG、第 4、5 張 PNG，一次改完、一次下載完）；照片與設定會自動保存在這台裝置的瀏覽器裡，關掉頁面再開還在；照片太大時，下載前還可以一鍵壓縮，自己選要壓到多大。照片只在你的裝置上處理，不會上傳到任何地方。一次加很多張也沒關係，縮圖會先顯示小圖、慢慢載入，不會卡住；點縮圖可以放大看，確認沒選錯張再下載；對照表可以直接下載 Excel 方便對帳；手機還可以把這個工具加到主畫面，點圖示就打開；加到主畫面後離線也能開工具改名下載。右上角可以切換英文版、釘選常用風格，每張照片還可以打勾只下載選中的幾張。下載列會先顯示預估時間（例如 100 張直接下載約 36 秒、ZIP 約幾秒），有一張沒下到會自動重試，不用整批重下；下載完會跳出完成清單，顯示下了幾張、總共多大、有沒有哪張失敗；改了 50 張還沒下載時，會提醒你先下載備份再關掉頁面。照片可以用拖的換組，主檔名可以一次貼上很多個自動分組；頁面下方有留言板與今天的使用人數，留言會即時同步給所有打開工具的人。</p>
+    <p>選好照片、填上每一組的主檔名，工具會照順序幫你改名；改好後可以直接一張一張下載照片（不用解壓縮），也可以打包成 ZIP 下載；副檔名可以保持原格式、全部轉成 JPG、PNG 或 WEBP，也可以每張照片自己選（例如第 1、2、3 張 JPG、第 4、5 張 PNG，一次改完、一次下載完）；照片與設定會自動保存在這台裝置的瀏覽器裡，關掉頁面再開還在；照片太大時，下載前還可以一鍵壓縮，自己選要壓到多大。照片只在你的裝置上處理，不會上傳到任何地方。一次加很多張也沒關係，縮圖會先顯示小圖、慢慢載入，不會卡住；點縮圖可以放大看，確認沒選錯張再下載；對照表可以直接下載 Excel 方便對帳；手機還可以把這個工具加到主畫面，點圖示就打開；加到主畫面後離線也能開工具改名下載。右上角可以切換英文版，電腦版上方分頁可以切換壓縮、格式與風格（手機的風格在右上角），也能釘選常用風格，每張照片還可以打勾只下載選中的幾張。下載列會先顯示預估時間（例如 100 張直接下載約 36 秒、ZIP 約幾秒），有一張沒下到會自動重試，不用整批重下；下載完會跳出完成清單，顯示下了幾張、總共多大、有沒有哪張失敗；改了 50 張還沒下載時，會提醒你先下載備份再關掉頁面。照片可以用拖的換組，主檔名可以一次貼上很多個自動分組；頁面下方有留言板與今天的使用人數，留言會即時同步給所有打開工具的人。</p>
     <div class="pattern mono" aria-hidden="true">
       <span class="chip">aaa.<b>A</b>.jpg</span><span class="chip">aaa.<b>B</b>.jpg</span><span class="chip">aaa.<b>C</b>.jpg</span><span class="chip">aaa.<b>D</b>.jpg</span><span class="chip">aaa.<b>E</b>.jpg</span>
       <span class="dots">→</span>
@@ -1684,35 +1763,29 @@
     </div>
   </header>
 
+  <!-- Desktop only: top tab toolbar (hidden on phones). -->
+  <div class="desktop-tabs" role="tablist" aria-label="設定分頁">
+    <button type="button" role="tab" id="tab-rename" data-desktop-tab="rename" aria-selected="true" aria-controls="settingsCol" tabindex="0">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.6 2.6 21.4 11.4a2 2 0 0 1 0 2.8l-7.2 7.2a2 2 0 0 1-2.8 0L2.6 12.6A2 2 0 0 1 2 11.2V4a2 2 0 0 1 2-2h7.2a2 2 0 0 1 1.4.6Z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>
+      <span>改名</span>
+    </button>
+    <button type="button" role="tab" id="tab-compress" data-desktop-tab="compress" aria-selected="false" aria-controls="settingsCol" tabindex="-1">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>
+      <span>壓縮</span>
+    </button>
+    <button type="button" role="tab" id="tab-format" data-desktop-tab="format" aria-selected="false" aria-controls="settingsCol" tabindex="-1">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/></svg>
+      <span>格式</span>
+    </button>
+    <button type="button" role="tab" id="tab-style" data-desktop-tab="style" aria-selected="false" aria-controls="settingsCol" tabindex="-1">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8.2" cy="10" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="7.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.8" cy="10" r="1.1" fill="currentColor" stroke="none"/><path d="M12 21a2.4 2.4 0 0 1 0-4.8h1.6a3.4 3.4 0 0 0 3.4-3.4"/></svg>
+      <span>風格</span>
+    </button>
+  </div>
+
   <div class="layout">
-    <!-- ===== left: settings (collapsible on desktop) ===== -->
-    <div class="settings-col" id="settingsCol">
-      <div class="sidebar-bar">
-        <span class="sidebar-title">設定欄</span>
-        <button class="sidebar-toggle" id="sidebarToggleBtn" type="button" aria-expanded="true" aria-controls="settingsCol" aria-label="收合設定欄" title="收合設定欄">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg>
-        </button>
-        <nav class="sidebar-rail" aria-label="設定欄捷徑">
-          <button type="button" data-target="addCard" aria-label="展開並前往：加入照片" title="加入照片">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>
-          </button>
-          <button type="button" data-target="nameCard" aria-label="展開並前往：設定主檔名" title="設定主檔名">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.6 2.6 21.4 11.4a2 2 0 0 1 0 2.8l-7.2 7.2a2 2 0 0 1-2.8 0L2.6 12.6A2 2 0 0 1 2 11.2V4a2 2 0 0 1 2-2h7.2a2 2 0 0 1 1.4.6Z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>
-          </button>
-          <button type="button" data-target="compCard" aria-label="展開並前往：下載前一鍵壓縮" title="下載前一鍵壓縮">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>
-          </button>
-          <button type="button" data-target="saveCard" aria-label="展開並前往：自動保存（這台裝置）" title="自動保存">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
-          </button>
-          <button type="button" data-target="installCard" aria-label="展開並前往：加到主畫面（像 App 一樣）" title="加到主畫面">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/></svg>
-          </button>
-          <button type="button" data-target="myCard" aria-label="展開並前往：我的工具箱" title="我的工具箱">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>
-          </button>
-        </nav>
-      </div>
+    <!-- ===== settings: desktop tab panels / phone stack ===== -->
+    <div class="settings-col" id="settingsCol" role="tabpanel" aria-labelledby="tab-rename">
       <section class="card" id="addCard">
         <div class="card-body">
           <h2>1. 加入照片</h2>
@@ -1791,7 +1864,7 @@
             <p class="hint">空格數量跟著「每組幾張」變：每組 5 張就有 5 格、3 張就 3 格、7 張就 7 格，依序對應每組的第 1、2、3…張照片。可以填 A、B、C，或 1、2、3、甲、乙、丙，也可以一格填多個字。某一格留白，那一張就不顯示後綴，也不留分隔符號，例如 aaa.jpg；同組因此同名時會提醒撞名。</p>
           </div>
 
-          <div class="field">
+          <div class="field fmt-field">
             <label>副檔名（輸出格式，先全部套用）</label>
             <div class="chipgroup fmt" role="group" aria-label="副檔名輸出格式" id="formatSeg">
               <button type="button" data-f="keep" aria-pressed="true">保持原格式</button>
@@ -1799,10 +1872,10 @@
               <button type="button" data-f="png" aria-pressed="false">全部轉 PNG</button>
               <button type="button" data-f="webp" aria-pressed="false">全部轉 WEBP</button>
             </div>
-            <p class="hint">這裡選的會先套用到全部照片；之後想混著用（例如第 1、2、3 張 JPG、第 4、5 張 PNG），直接在右邊預覽每一張照片旁邊的「副檔名」選單個別改就好，一次改完、一次下載完，不用分兩次。保持原格式：一組裡有 JPG 也有 PNG 時，各自照原本的副檔名下載（例如 aaa.A.jpg、aaa.B.png）。選 JPG／PNG／WEBP：下載時會真的把照片轉換成那個格式（不是只改副檔名），不用開啟下面的壓縮也會轉，ZIP、直接下載和單張下載都套用每張自己的選擇，主檔名與後綴不變；預覽會即時顯示新副檔名與轉換前後的大小。未開壓縮時以原尺寸轉換（JPG／WEBP 畫質 92%）；PNG 是無損格式，照片轉 PNG 檔案可能變大。透明底轉 JPG 會變白底，GIF 動圖轉格式只保留第一張畫面。灰色的選項表示這個瀏覽器不支援轉出該格式。</p>
+            <p class="hint">這裡選的會先套用到全部照片；之後想混著用（例如第 1、2、3 張 JPG、第 4、5 張 PNG），直接在下方預覽每一張照片旁邊的「副檔名」選單個別改就好，一次改完、一次下載完，不用分兩次。保持原格式：一組裡有 JPG 也有 PNG 時，各自照原本的副檔名下載（例如 aaa.A.jpg、aaa.B.png）。選 JPG／PNG／WEBP：下載時會真的把照片轉換成那個格式（不是只改副檔名），不用開啟壓縮也會轉，ZIP、直接下載和單張下載都套用每張自己的選擇，主檔名與後綴不變；預覽會即時顯示新副檔名與轉換前後的大小。未開壓縮時以原尺寸轉換（JPG／WEBP 畫質 92%）；PNG 是無損格式，照片轉 PNG 檔案可能變大。透明底轉 JPG 會變白底，GIF 動圖轉格式只保留第一張畫面。灰色的選項表示這個瀏覽器不支援轉出該格式。</p>
           </div>
 
-          <div class="field">
+          <div class="field fmt-field">
             <label>副檔名大小寫</label>
             <div class="seg" role="group" aria-label="副檔名大小寫" id="extSeg">
               <button type="button" data-ext="lower" aria-pressed="true">小寫 .jpg</button>
@@ -1864,10 +1937,18 @@
               <p class="hint">選了目標大小，每張會自動再降畫質、縮尺寸，壓到目標以下；真的壓不到時，預覽會顯示實際大小並標示超過目標。已經比目標小的照片不重壓，保留原畫質。</p>
             </div>
 
-            <p class="hint" style="margin-top:14px">輸出格式照每張照片自己的副檔名選擇（上方「副檔名」先全部套用，預覽裡可逐張改），壓縮會照那張選的格式輸出：保持原格式時 .jpg 還是 .jpg、.png 還是 .png，但 HEIC 等瀏覽器無法原格式壓縮的照片會轉成 JPG；選了 JPG／PNG／WEBP，壓縮後就是那個格式。壓縮（或轉格式）後會移除拍攝資訊（EXIF）；保持原格式時 GIF 動圖與 SVG 不壓縮，直接下載原圖。</p>
+            <p class="hint" style="margin-top:14px">輸出格式照每張照片自己的副檔名選擇（「格式」分頁先全部套用，預覽裡可逐張改），壓縮會照那張選的格式輸出：保持原格式時 .jpg 還是 .jpg、.png 還是 .png，但 HEIC 等瀏覽器無法原格式壓縮的照片會轉成 JPG；選了 JPG／PNG／WEBP，壓縮後就是那個格式。壓縮（或轉格式）後會移除拍攝資訊（EXIF）；保持原格式時 GIF 動圖與 SVG 不壓縮，直接下載原圖。</p>
           </div>
 
           <div class="comp-status" id="compStatus" role="status"></div>
+        </div>
+      </section>
+
+      <section class="card" id="styleCard">
+        <div class="card-body">
+          <h2>風格</h2>
+          <p class="sub">選一個頁面風格，馬上套用；釘選後會排在選單最前面，下次不用滑很久。</p>
+          <div class="style-slot" id="styleSlot"></div>
         </div>
       </section>
 
@@ -1940,7 +2021,7 @@
       </section>
     </div>
 
-    <!-- ===== right: preview ===== -->
+    <!-- ===== preview: full width on desktop, below settings ===== -->
     <section class="card" id="previewCard" aria-label="改名預覽">
       <div class="list-head">
         <h2>3. 預覽確認</h2>
@@ -1986,6 +2067,49 @@
       </div>
     </section>
   </div>
+
+  <!-- Desktop only: secondary cards in a row below the preview.
+       On phones this stays empty and the cards keep their original
+       place in the settings stack. -->
+  <div class="desktop-extra" id="desktopExtra"></div>
+<script>
+  /* Desktop tab layout, applied before first paint of the cards
+     below: on desktop the style picker + pin button move into the
+     風格 tab panel and the secondary cards （自動保存 / 加到主畫面 /
+     我的工具箱） move below the preview; on phones everything is
+     restored to its original place, so the phone layout is exactly
+     as before. Moving nodes keeps ids and event listeners intact,
+     including the one-device-only Ultraman style option. */
+  function applyDesktopLayout(){
+    var desktop = !!(window.matchMedia &&
+      window.matchMedia("(min-width: 861px)").matches);
+    var picker = document.querySelector(".theme-picker");
+    var pin = document.getElementById("pinThemeBtn");
+    var slot = document.getElementById("styleSlot");
+    var extra = document.getElementById("desktopExtra");
+    var settings = document.getElementById("settingsCol");
+    var tour = document.getElementById("tourBtn");
+    if (!picker || !pin || !slot || !extra || !settings || !tour) return;
+    var secondary = ["saveCard", "installCard", "myCard"];
+    var i, card;
+    if (desktop){
+      slot.appendChild(picker);
+      slot.appendChild(pin);
+      for (i = 0; i < secondary.length; i++){
+        card = document.getElementById(secondary[i]);
+        if (card) extra.appendChild(card);
+      }
+    } else {
+      tour.parentNode.insertBefore(picker, tour);
+      tour.parentNode.insertBefore(pin, tour);
+      for (i = 0; i < secondary.length; i++){
+        card = document.getElementById(secondary[i]);
+        if (card) settings.appendChild(card);
+      }
+    }
+  }
+  applyDesktopLayout();
+</script>
 
   <section class="card community-card" id="communityCard" aria-label="留言板與使用人數">
     <div class="card-body">
@@ -2138,6 +2262,16 @@
     </form>
     <div class="gate-status" id="gateStatus" role="alert"></div>
     <p class="gate-note">還沒有邀請碼？請向管理員索取一組屬於你的邀請碼。換手機、換瀏覽器或清除瀏覽器資料後，這台裝置會被當成新裝置，需要一組新的邀請碼重新綁定。</p>
+  </div>
+</div>
+
+<!-- Temporary-link warning: pops up once when 10 minutes remain -->
+<div class="temp-warn-back" id="tempWarnBack">
+  <div class="temp-warn" role="alertdialog" aria-modal="true" aria-labelledby="tempWarnTitle">
+    <div class="icon" aria-hidden="true">⏳</div>
+    <h2 id="tempWarnTitle">再 10 分鐘就到期了，尚未下載的照片盡快下載存檔</h2>
+    <p id="tempWarnBody"></p>
+    <button class="btn primary" type="button" id="tempWarnOkBtn">知道了，先下載存檔</button>
   </div>
 </div>
 
@@ -2312,6 +2446,32 @@
       </div>
     </section>
 
+    <section class="admin-card" id="adminTempCard" aria-label="產生臨時連結">
+      <h2>產生臨時連結</h2>
+      <p class="sub">給對方一組不用邀請碼、時間到就失效的連結（像 https://wayne00329.github.io/easy-work/?temp=XXXXXX）。拿到連結的人打開就能臨時使用，頁面會顯示剩餘時間，剩 10 分鐘會跳窗提醒他先下載存檔，時間一到連結直接失效、頁面跳回邀請碼畫面，再點同一個連結也進不去。臨時連結不會綁定對方的裝置，也不影響已綁定的裝置（已綁定的裝置打開臨時連結會照常使用、不顯示倒數，要測試請用未綁定的裝置或無痕視窗）。連結只在產生當下顯示一次，請馬上複製傳給對方。</p>
+      <div class="admin-gen-row">
+        <input type="text" id="adminTempLabel" placeholder="這組連結給誰？例如：阿明試用（可留白）" autocomplete="off" maxlength="24">
+        <select id="adminTempDuration" aria-label="臨時連結時間長度">
+          <option value="30" selected>30 分鐘</option>
+          <option value="60">1 小時</option>
+          <option value="180">3 小時</option>
+          <option value="1440">1 天</option>
+          <option value="custom">自訂分鐘數</option>
+        </select>
+        <input type="number" id="adminTempCustom" placeholder="幾分鐘？" min="1" max="10080" step="1" aria-label="自訂分鐘數" hidden>
+        <button class="btn primary" type="button" id="adminTempGenBtn">產生臨時連結</button>
+      </div>
+      <div class="admin-gen-result" id="adminTempResult">
+        <div class="admin-temp-link mono" id="adminTempLink"></div>
+        <p id="adminTempNote"></p>
+        <button class="btn primary" type="button" id="adminTempCopyBtn">複製臨時連結</button>
+      </div>
+      <h2 style="margin-top:18px">臨時連結列表</h2>
+      <p class="sub">還能用的排在前面，剩餘時間會即時更新；誰用了、用了幾台裝置、打開幾次都看得到。按「提前停用」這組連結馬上失效，正在用的人會立刻被跳回邀請碼畫面。</p>
+      <ul class="admin-list" id="adminTempList"></ul>
+      <div class="admin-empty" id="adminTempEmpty" hidden>還沒有臨時連結，先在上面產生一組給要臨時使用的人。</div>
+    </section>
+
     <section class="admin-card" id="adminCodesCard" aria-label="邀請碼列表">
       <h2>邀請碼</h2>
       <p class="sub">還能用的排在前面，快到期（剩不到 1 天）會用黃色提醒，已過期用灰色標示。已使用的會顯示被誰用掉、什麼時候用的、綁在哪台裝置。按「停用」這組碼就不能再用來綁定。</p>
@@ -2383,7 +2543,7 @@
 
     <section class="admin-card" id="adminBackupCard" aria-label="備份與還原">
       <h2>備份 / 還原</h2>
-      <p class="sub">一鍵把邀請碼、綁定裝置、留言、重複試用紀錄（連同黑名單、使用統計與每日人數）全部匯出成一個備份檔（JSON），存到你的手機或電腦。需要還原時上傳備份檔，會完整覆蓋現有資料、回到備份當下狀態（備份後新增的資料會被刪除）；還原前會先跳確認視窗。建議定期備份一份留底。</p>
+      <p class="sub">一鍵把邀請碼、臨時連結、綁定裝置、留言、重複試用紀錄（連同黑名單、使用統計與每日人數）全部匯出成一個備份檔（JSON），存到你的手機或電腦。需要還原時上傳備份檔，會完整覆蓋現有資料、回到備份當下狀態（備份後新增的資料會被刪除）；還原前會先跳確認視窗。建議定期備份一份留底。</p>
       <div class="admin-form-row">
         <button class="btn primary" type="button" id="adminBackupBtn">匯出備份檔（JSON）</button>
         <label class="admin-file-label">
@@ -2505,46 +2665,63 @@
   var fxReduced = !!(window.matchMedia &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
-  /* ---------- collapsible settings column (desktop) ----------
-     The arrow folds the left column to a 48px icon rail; the choice
-     is remembered on this device. On phones the bar is hidden by CSS
-     and the single-column layout is untouched, whatever is stored. */
-  var sidebarCollapsed =
-    document.documentElement.getAttribute("data-sidebar-collapsed") === "1";
-  function applySidebar(){
-    if (sidebarCollapsed)
-      document.documentElement.setAttribute("data-sidebar-collapsed", "1");
-    else
-      document.documentElement.removeAttribute("data-sidebar-collapsed");
-    var btn = $("sidebarToggleBtn");
-    btn.setAttribute("aria-expanded", sidebarCollapsed ? "false" : "true");
-    btn.setAttribute("aria-label", sidebarCollapsed ? "展開設定欄" : "收合設定欄");
-    btn.title = sidebarCollapsed ? "展開設定欄" : "收合設定欄";
+  /* ---------- desktop top tab toolbar ----------
+     改名 / 壓縮 / 格式 / 風格：clicking a tab shows only that group
+     of settings below the toolbar; the photo preview underneath is
+     always full width. The tab bar is CSS-hidden on phones, where
+     every card keeps its original stacked place. Crossing the
+     861px boundary (resize / rotate) re-homes the moved nodes via
+     applyDesktopLayout() from the inline script above. */
+  var DESKTOP_TABS = ["rename", "compress", "format", "style"];
+  function setDesktopTab(name, focus){
+    if (DESKTOP_TABS.indexOf(name) < 0) name = "rename";
+    document.documentElement.setAttribute("data-desktop-tab", name);
+    Array.prototype.forEach.call(
+      document.querySelectorAll(".desktop-tabs button[data-desktop-tab]"),
+      function(btn){
+        var active = btn.getAttribute("data-desktop-tab") === name;
+        btn.setAttribute("aria-selected", active ? "true" : "false");
+        btn.tabIndex = active ? 0 : -1;
+        if (active && focus) btn.focus();
+      });
+    var panel = $("settingsCol");
+    if (panel) panel.setAttribute("aria-labelledby", "tab-" + name);
   }
-  function setSidebarCollapsed(collapsed, save){
-    sidebarCollapsed = !!collapsed;
-    applySidebar();
-    if (save){
-      try {
-        localStorage.setItem("photo-rename-sidebar-collapsed",
-          sidebarCollapsed ? "1" : "0");
-      } catch (e) {}
-    }
-  }
-  $("sidebarToggleBtn").addEventListener("click", function(){
-    setSidebarCollapsed(!sidebarCollapsed, true);
-  });
   Array.prototype.forEach.call(
-    document.querySelectorAll(".sidebar-rail button"), function(btn){
+    document.querySelectorAll(".desktop-tabs button[data-desktop-tab]"),
+    function(btn){
       btn.addEventListener("click", function(){
-        setSidebarCollapsed(false, true);
-        var target = $(btn.getAttribute("data-target"));
-        if (target) target.scrollIntoView({
-          behavior: fxReduced ? "auto" : "smooth", block: "start"
-        });
+        setDesktopTab(btn.getAttribute("data-desktop-tab"), false);
       });
     });
-  applySidebar();
+  var desktopTabList = document.querySelector(".desktop-tabs");
+  if (desktopTabList){
+    desktopTabList.addEventListener("keydown", function(e){
+      var current = DESKTOP_TABS.indexOf(
+        document.documentElement.getAttribute("data-desktop-tab"));
+      var next = null;
+      if (e.key === "ArrowRight") next = (current + 1) % DESKTOP_TABS.length;
+      else if (e.key === "ArrowLeft")
+        next = (current - 1 + DESKTOP_TABS.length) % DESKTOP_TABS.length;
+      else if (e.key === "Home") next = 0;
+      else if (e.key === "End") next = DESKTOP_TABS.length - 1;
+      if (next === null) return;
+      e.preventDefault();
+      setDesktopTab(DESKTOP_TABS[next], true);
+    });
+  }
+  if (window.matchMedia){
+    var desktopMq = window.matchMedia("(min-width: 861px)");
+    var onDesktopMqChange = function(){
+      if (typeof applyDesktopLayout === "function") applyDesktopLayout();
+    };
+    if (desktopMq.addEventListener)
+      desktopMq.addEventListener("change", onDesktopMqChange);
+    else if (desktopMq.addListener) desktopMq.addListener(onDesktopMqChange);
+  }
+  setDesktopTab(
+    document.documentElement.getAttribute("data-desktop-tab"), false);
+  if (typeof applyDesktopLayout === "function") applyDesktopLayout();
   var fx = {
     canvas: $("fxCanvas"), ctx: null, raf: 0, w: 0, h: 0, groundY: 0,
     flies: [], bubbles: [], drops: [], ripples: [],
@@ -4996,7 +5173,7 @@
       localStorage.removeItem("photo-rename-usage-v1");
       localStorage.removeItem("photo-rename-sidebar-collapsed");
     } catch (e) {}
-    setSidebarCollapsed(false, false);
+    setDesktopTab("rename", false);
     if (typeof resetCommunity === "function") resetCommunity();
     state.lang = "zh"; state.favThemes = []; state.btnColor = "";
     renamedTotal = 0; updateAchievements();
@@ -5726,14 +5903,16 @@
     setTimeout(function(){
       // Never pop the tour over the invite-code gate; it runs after binding.
       if (!tourOpen && lbIndex < 0 && !state.files.length &&
-          document.documentElement.getAttribute("data-access") === "bound" &&
+          (document.documentElement.getAttribute("data-access") === "bound" ||
+           document.documentElement.getAttribute("data-access") === "temp") &&
           document.documentElement.getAttribute("data-admin") !== "1") startTour();
     }, fxReduced ? 700 : 2300); // let the opening print animation finish first
   }
   function startTour(){
-    // The tour points at cards in the settings column; make sure the
-    // desktop column is expanded so the highlight has something to show.
-    if (sidebarCollapsed) setSidebarCollapsed(false, true);
+    // The tour points at the add-photos and main-name cards; make
+    // sure the desktop 改名 tab is showing so the highlight has
+    // something to point at. (Phones ignore the tab attribute.)
+    setDesktopTab("rename", false);
     tourOpen = true;
     var tour = $("tour");
     tour.hidden = false;
@@ -6438,16 +6617,19 @@
   });
   }
   function registerVisitor(){
-  /* Only bound devices count as today's users; a device still at
-  the invite-code gate has not started using the tool yet. */
+  /* Only bound devices (and valid temporary-link users) count as
+  today's users; a device still at the invite-code gate has not
+  started using the tool yet. */
   var binding = getBinding();
-  if (!firebaseDb || visitorRegistered || !binding) return;
+  var temp = (typeof tempSession !== "undefined" && tempSession) ? tempSession : null;
+  if (!firebaseDb || visitorRegistered || (!binding && !temp)) return;
   visitorRegistered = true;
   firebaseDb.collection("daily_visitors").doc(todayKey() + "_" + deviceId).set({
   date: todayKey(),
   deviceId: deviceId,
-  name: binding.name || "",
-  code: binding.code || "",
+  name: binding ? (binding.name || "")
+    : (temp.label ? temp.label + "（臨時連結）" : "臨時連結使用者"),
+  code: binding ? (binding.code || "") : "temp",
   lastSeen: firebase.firestore.FieldValue.serverTimestamp()
   }, { merge: true}).catch(function(){ visitorRegistered = false;});
   }
@@ -6725,7 +6907,8 @@
     return document.documentElement.getAttribute("data-admin") === "1";
   }
   function refreshInert(){
-    var locked = document.documentElement.getAttribute("data-access") !== "bound";
+    var access = document.documentElement.getAttribute("data-access");
+    var locked = access !== "bound" && access !== "temp";
     var block = locked || isAdminMode() ||
       (maintenanceOn && !isAdminMode());
     [document.querySelector(".wrap"), $("actionbar"), $("downloadFab"), $("tour")]
@@ -6753,8 +6936,21 @@
         (binding.tier === "general"
           ? "，今天已下載 " + todayDownloadedPhotos() + " / " + DAILY_LIMIT + " 張"
           : "") +
+        (bindingExpiresMs(binding)
+          ? "，你的使用期限還剩 " +
+            fmtRemainingText(bindingExpiresMs(binding) - Date.now()) +
+            "（到期時間 " + fmtAdminTime(bindingExpiresMs(binding)) + "）"
+          : "") +
         "。這台裝置之後打開直接進，不用再輸邀請碼。";
       if (!$("commentName").value) $("commentName").value = binding.name;
+    } else if (typeof tempSession !== "undefined" && tempSession){
+      el.textContent = "臨時連結使用中" +
+        (tempSession.label ? "（給「" + tempSession.label + "」）" : "") +
+        "，剩餘時間 " + fmtRemainingText(tempSession.expiresMs - Date.now()) +
+        "，到期時間 " + fmtAdminTime(tempSession.expiresMs) +
+        "。臨時連結不會綁定這台裝置，時間一到就會回到邀請碼畫面，請先下載存檔。";
+      if (tempSession.label && !$("commentName").value)
+        $("commentName").value = tempSession.label;
     } else {
       el.textContent = "這台裝置還沒有綁定。第一次打開時輸入管理員給的邀請碼、填名字，就會綁定這台裝置。";
     }
@@ -6764,6 +6960,7 @@
     refreshInert();
     updateBindingUI();
     startPresence();
+    if (typeof startBoundExpiryWatch === "function") startBoundExpiryWatch();
   }
   function lockTool(msg){
     try { localStorage.removeItem(BINDING_KEY); } catch (e) {}
@@ -6951,13 +7148,15 @@
   var presenceTimer = null, presenceOpenedMs = 0;
   function sendPresence(){
     var binding = getBinding();
-    if (!firebaseDb || !binding) return;
+    var temp = (typeof tempSession !== "undefined" && tempSession) ? tempSession : null;
+    if (!firebaseDb || (!binding && !temp)) return;
     if (!presenceOpenedMs) presenceOpenedMs = Date.now();
     firebaseDb.collection("presence").doc(deviceId).set({
       deviceId: deviceId,
-      name: binding.name || "",
-      code: binding.code || "",
-      tier: binding.tier || "",
+      name: binding ? (binding.name || "")
+        : (temp.label ? temp.label + "（臨時連結）" : "臨時連結使用者"),
+      code: binding ? (binding.code || "") : "temp",
+      tier: binding ? (binding.tier || "") : "",
       openedAtMillis: presenceOpenedMs,
       lastSeen: firebase.firestore.FieldValue.serverTimestamp(),
       lastSeenMillis: Date.now(),
@@ -6965,12 +7164,13 @@
     }, { merge: true }).catch(function(){});
   }
   function startPresence(){
-    if (presenceTimer || !getBinding()) return;
+    if (presenceTimer ||
+        (!getBinding() && !(typeof tempSession !== "undefined" && tempSession))) return;
     sendPresence();
     presenceTimer = setInterval(sendPresence, 30000);
   }
   window.addEventListener("beforeunload", function(){
-    if (firebaseDb && getBinding() && presenceOpenedMs){
+    if (firebaseDb && presenceOpenedMs){
       try { firebaseDb.collection("presence").doc(deviceId).delete(); } catch (e) {}
     }
   });
@@ -7000,6 +7200,349 @@
   }
   setInterval(checkMaintenance, 60000);
   window.addEventListener("online", checkMaintenance);
+
+  /* ----- temporary links (?temp=TOKEN) -----
+  The admin generates a link that works without an invite code
+  until it expires (or the admin revokes it early). Links live in
+  the existing Firestore "invite_codes" collection (the rules only
+  open the 12 known collections) as docs with type "temp_link";
+  the doc id is "temp_" + SHA-256(token), so the token itself is
+  never stored and cannot be harvested by listing the collection.
+  A bound device ignores temp links completely. An unbound device
+  validates the link online, then uses the tool with a countdown
+  bar; at 10 minutes left a warning pops up once, and at expiry
+  (or the moment the admin revokes it, via a snapshot listener)
+  the page drops back to the invite-code gate. The link never
+  binds the device, so re-clicking it after expiry cannot enter. */
+  var TEMP_LINK_BASE = "https://wayne00329.github.io/easy-work/";
+  var tempSession = null, tempWaitingOnline = false;
+  function tempTokenFromUrl(){
+    try {
+      return new URLSearchParams(location.search).get("temp") || "";
+    } catch (e) {
+      var m = location.search.match(/[?&]temp=([^&]+)/);
+      return m ? decodeURIComponent(m[1]) : "";
+    }
+  }
+  function sha256Hex(text){
+    if (window.crypto && crypto.subtle && crypto.subtle.digest &&
+        window.TextEncoder){
+      return crypto.subtle.digest("SHA-256", new TextEncoder().encode(text))
+        .then(function(buf){
+          return Array.prototype.map.call(new Uint8Array(buf), function(b){
+            return (b < 16 ? "0" : "") + b.toString(16);
+          }).join("");
+        });
+    }
+    /* Non-secure-context fallback (the published site is HTTPS, so
+    admin and visitor both take the SHA-256 path above). */
+    var h1 = 0xdeadbeef, h2 = 0x41c6ce57, out = "";
+    for (var round = 0; round < 4; round++){
+      for (var i = 0; i < text.length; i++){
+        var ch = text.charCodeAt(i) + round;
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      out += ("0000000" + (h2 >>> 0).toString(16)).slice(-8) +
+             ("0000000" + (h1 >>> 0).toString(16)).slice(-8);
+    }
+    return Promise.resolve(out);
+  }
+  function tempDocId(token){
+    return sha256Hex("photo-rename-temp:" + token).then(function(h){
+      return "temp_" + h;
+    });
+  }
+  function fmtCountdown(ms){
+    var sec = Math.max(0, Math.ceil(ms / 1000));
+    var d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600),
+        m = Math.floor(sec % 3600 / 60), s = sec % 60;
+    var pad = function(n){ return (n < 10 ? "0" : "") + n; };
+    if (d > 0) return d + " 天 " + h + ":" + pad(m) + ":" + pad(s);
+    if (h > 0) return h + ":" + pad(m) + ":" + pad(s);
+    return m + ":" + pad(s);
+  }
+  function fmtRemainingText(ms){
+    if (ms <= 0) return "已到期";
+    var sec = Math.ceil(ms / 1000);
+    var d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600),
+        m = Math.floor(sec % 3600 / 60), s = sec % 60;
+    if (d > 0) return d + " 天" + (h ? " " + h + " 小時" : "");
+    if (h > 0) return h + " 小時" + (m ? " " + m + " 分鐘" : "");
+    if (m > 0) return m + " 分鐘" + (s ? " " + s + " 秒" : "");
+    return s + " 秒";
+  }
+  function tempGateDefault(){
+    $("gateTitle").textContent = "輸入邀請碼進入工具";
+    document.querySelector(".gate-sub").innerHTML =
+      "這個工具採<b>一人一碼</b>：輸入管理員給你的邀請碼、填上名字，" +
+      "就會綁定這台裝置。綁定後之後打開直接進，不用再輸邀請碼，離線也能用。" +
+      "邀請碼只能用一次，用過就失效，請不要轉傳給別人。";
+  }
+  function failTempLink(msg, waitingOnline){
+    tempSession = null;
+    tempWaitingOnline = !!waitingOnline;
+    document.documentElement.setAttribute("data-access", "locked");
+    tempGateDefault();
+    setGateStep(false);
+    refreshInert();
+    updateBindingUI();
+    setGateStatus(msg, "err");
+  }
+  function kickTempLink(msg){
+    if (tempSession){
+      if (tempSession.timer) clearInterval(tempSession.timer);
+      if (tempSession.unsub) try { tempSession.unsub(); } catch (e) {}
+    }
+    tempSession = null;
+    tempWaitingOnline = false;
+    $("tempBar").hidden = true;
+    $("tempWarnBack").className = "temp-warn-back";
+    if (firebaseDb && presenceOpenedMs){
+      try { firebaseDb.collection("presence").doc(deviceId).delete(); } catch (e) {}
+      presenceOpenedMs = 0;
+    }
+    /* Drop ?temp= from the address bar so a reload does not retry
+    the dead link; clicking the original link again still fails
+    validation (expired / revoked), as it should. */
+    try {
+      var params = new URLSearchParams(location.search);
+      params.delete("temp");
+      var qs = params.toString();
+      history.replaceState(null, "",
+        location.pathname + (qs ? "?" + qs : "") + location.hash);
+    } catch (e) {}
+    document.documentElement.setAttribute("data-access", "locked");
+    tempGateDefault();
+    setGateStep(false);
+    refreshInert();
+    updateBindingUI();
+    setGateStatus(msg, "err");
+  }
+  function tickTempLink(){
+    if (!tempSession) return;
+    var remaining = tempSession.expiresMs - Date.now();
+    if (remaining <= 0){
+      kickTempLink("臨時連結已到期（到期時間 " +
+        fmtAdminTime(tempSession.expiresMs) +
+        "），這組連結已經失效，再點同一個連結也進不去。" +
+        "想繼續使用，請向管理員要一組新的臨時連結或邀請碼。");
+      return;
+    }
+    $("tempRemaining").textContent = fmtCountdown(remaining);
+    $("tempExpiryNote").textContent = "到期時間 " +
+      fmtAdminTime(tempSession.expiresMs) +
+      "，時間一到會回到邀請碼畫面，請先下載存檔";
+    if (remaining <= 10 * 60 * 1000 && !tempSession.warned){
+      tempSession.warned = true;
+      $("tempWarnBody").textContent = "目前剩餘時間 " +
+        fmtRemainingText(remaining) + "，到期時間 " +
+        fmtAdminTime(tempSession.expiresMs) +
+        "。時間一到這組臨時連結就失效，頁面會跳回邀請碼畫面，" +
+        "還沒下載的照片請現在先下載存檔。";
+      $("tempWarnBack").className = "temp-warn-back show";
+      $("tempWarnOkBtn").focus();
+    }
+  }
+  function startTempSession(docId, d){
+    tempSession = {
+      docId: docId,
+      label: String(d.label || d.issuedTo || ""),
+      expiresMs: pickTime(d, ["expiresAtMillis", "expiresAt"]),
+      createdMs: pickTime(d, ["createdAtMillis", "createdAt"]),
+      durationMinutes: typeof d.durationMinutes === "number" ? d.durationMinutes : 0,
+      warned: false, timer: null, unsub: null
+    };
+    tempWaitingOnline = false;
+    document.documentElement.setAttribute("data-access", "temp");
+    tempGateDefault();
+    setGateStatus("", "");
+    refreshInert();
+    updateBindingUI();
+    $("tempBarLabel").textContent = "⏳ 臨時連結使用中";
+    $("tempRemainingLabel").hidden = false;
+    $("tempBar").className = "temp-bar warn";
+    $("tempBar").hidden = false;
+    tickTempLink();
+    if (!tempSession) return; /* already expired in the same tick */
+    tempSession.timer = setInterval(tickTempLink, 1000);
+    /* Record who used this link: device, open count, first/last. */
+    var now = Date.now();
+    var usage = {
+      openCount: firebase.firestore.FieldValue.increment(1),
+      devices: firebase.firestore.FieldValue.arrayUnion(deviceId),
+      lastDeviceId: deviceId,
+      lastUsedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      lastUsedAtMillis: now
+    };
+    if (!pickTime(d, ["firstUsedAtMillis", "firstUsedAt"])){
+      usage.firstUsedAt = firebase.firestore.FieldValue.serverTimestamp();
+      usage.firstUsedAtMillis = now;
+    }
+    firebaseDb.collection("invite_codes").doc(docId).update(usage)
+      .catch(function(){ /* usage log must never block entry */ });
+    /* Revoke / delete / expiry changes land instantly. */
+    tempSession.unsub = firebaseDb.collection("invite_codes").doc(docId)
+      .onSnapshot(function(doc){
+        if (!tempSession) return;
+        if (!doc.exists){
+          kickTempLink("這組臨時連結已被管理員停用，已經失效。" +
+            "想繼續使用，請向管理員要一組新的臨時連結或邀請碼。");
+          return;
+        }
+        var nd = doc.data() || {};
+        if (nd.status === "revoked" || nd.status === "disabled"){
+          kickTempLink("這組臨時連結已被管理員提前停用，已經失效，" +
+            "再點同一個連結也進不去。" +
+            "想繼續使用，請向管理員要一組新的臨時連結或邀請碼。");
+          return;
+        }
+        var exp = pickTime(nd, ["expiresAtMillis", "expiresAt"]);
+        if (exp && exp !== tempSession.expiresMs){
+          tempSession.expiresMs = exp;
+          updateBindingUI();
+          tickTempLink();
+        }
+      }, function(){ /* offline: the local countdown still applies */ });
+    registerVisitor();
+    startPresence();
+    showOk("臨時連結驗證成功，剩餘時間 " +
+      fmtRemainingText(tempSession.expiresMs - Date.now()) +
+      "。不用邀請碼就能使用，時間一到會回到邀請碼畫面，請在到期前下載存檔。");
+    maybeShowTour(state.files.length > 0, false);
+  }
+  function initTempLink(){
+    var token = tempTokenFromUrl();
+    if (!token || isAdminMode() || getBinding() || tempSession) return;
+    document.documentElement.setAttribute("data-access", "temp-pending");
+    refreshInert();
+    $("gateTitle").textContent = "臨時連結驗證中";
+    document.querySelector(".gate-sub").textContent =
+      "正在確認這組臨時連結還能不能用，請稍等一下。";
+    setGateStatus("臨時連結驗證中…", "info");
+    if (!navigator.onLine || !firebaseDb){
+      failTempLink("需要連線驗證臨時連結：目前連不上驗證服務，" +
+        "請確認網路連線後重新整理再試。", true);
+      return;
+    }
+    checkBlacklisted("").then(function(blocked){
+      if (blocked){
+        failTempLink(BLACKLIST_MSG, false);
+        return null;
+      }
+      return tempDocId(token);
+    }).then(function(docId){
+      if (!docId) return null;
+      return withTimeout(
+        firebaseDb.collection("invite_codes").doc(docId).get({ source: "server" }),
+        15000
+      ).then(function(doc){ return { docId: docId, doc: doc }; });
+    }).then(function(r){
+      if (!r) return;
+      if (!r.doc.exists){
+        failTempLink("這組臨時連結不存在或已經失效，請確認連結有沒有複製完整，" +
+          "或向管理員要一組新的臨時連結。", false);
+        return;
+      }
+      var d = r.doc.data() || {};
+      if (d.type !== "temp_link"){
+        failTempLink("這組臨時連結不存在或已經失效，請向管理員要一組新的臨時連結。", false);
+        return;
+      }
+      if (d.status === "revoked" || d.status === "disabled"){
+        failTempLink("這組臨時連結已被管理員停用，已經失效，再點同一個連結也進不去。" +
+          "想繼續使用，請向管理員要一組新的臨時連結或邀請碼。", false);
+        return;
+      }
+      var exp = pickTime(d, ["expiresAtMillis", "expiresAt"]);
+      if (!exp || exp <= Date.now()){
+        failTempLink("臨時連結已到期" +
+          (exp ? "（到期時間 " + fmtAdminTime(exp) + "）" : "") +
+          "，這組連結已經失效，再點同一個連結也進不去。" +
+          "想繼續使用，請向管理員要一組新的臨時連結或邀請碼。", false);
+        return;
+      }
+      startTempSession(r.docId, d);
+    }).catch(function(err){
+      failTempLink(err && err.code === "permission-denied"
+        ? "臨時連結驗證失敗（權限未開放），請聯絡管理員處理後再試。"
+        : "需要連線驗證臨時連結：目前連不上驗證服務，請確認網路後重新整理再試。",
+        !(err && err.code === "permission-denied"));
+    });
+  }
+  $("tempWarnOkBtn").addEventListener("click", function(){
+    $("tempWarnBack").className = "temp-warn-back";
+  });
+
+  /* ----- bound-device usage expiry (invite code with a deadline) -----
+  If the invite code this device bound with had an expiry, the top
+  bar shows 你的使用期限還剩 X 天 X 小時 (from that code's expiry),
+  turns yellow within the last day, pops the same 10-minute
+  warning, and at expiry the device locks back to the gate.
+  Codes without an expiry show nothing. The expiry is stored on
+  the binding (and device_bindings) at bind time; older bindings
+  learn it from their invite-code doc on the online check. */
+  var boundExpiry = null;
+  function bindingExpiresMs(binding){
+    return binding && typeof binding.expiresMs === "number" && binding.expiresMs > 0
+      ? binding.expiresMs : 0;
+  }
+  function expireBoundDevice(expiresMs){
+    if (boundExpiry && boundExpiry.timer) clearInterval(boundExpiry.timer);
+    boundExpiry = null;
+    $("tempBar").hidden = true;
+    $("tempWarnBack").className = "temp-warn-back";
+    if (firebaseDb && presenceOpenedMs){
+      try { firebaseDb.collection("presence").doc(deviceId).delete(); } catch (e) {}
+      presenceOpenedMs = 0;
+    }
+    lockTool("你的使用期限已到期（到期時間 " + fmtAdminTime(expiresMs) +
+      "），這台裝置已鎖回邀請碼畫面。" +
+      "想繼續使用，請向管理員要一組新的邀請碼重新綁定。");
+  }
+  function tickBoundExpiry(){
+    if (!boundExpiry) return;
+    var remaining = boundExpiry.expiresMs - Date.now();
+    if (remaining <= 0){
+      expireBoundDevice(boundExpiry.expiresMs);
+      return;
+    }
+    $("tempRemaining").textContent = fmtRemainingText(remaining);
+    $("tempExpiryNote").textContent = "到期時間 " +
+      fmtAdminTime(boundExpiry.expiresMs) +
+      "，時間一到這台裝置會鎖回邀請碼畫面，請先下載存檔";
+    $("tempBar").className = "temp-bar " +
+      (remaining <= 24 * 60 * 60 * 1000 ? "warn" : "calm");
+    if (remaining <= 10 * 60 * 1000 && !boundExpiry.warned){
+      boundExpiry.warned = true;
+      $("tempWarnBody").textContent = "目前剩餘時間 " +
+        fmtRemainingText(remaining) + "，到期時間 " +
+        fmtAdminTime(boundExpiry.expiresMs) +
+        "。時間一到這台裝置就會鎖回邀請碼畫面，" +
+        "還沒下載的照片請現在先下載存檔。";
+      $("tempWarnBack").className = "temp-warn-back show";
+      $("tempWarnOkBtn").focus();
+    }
+  }
+  function startBoundExpiryWatch(){
+    if (boundExpiry && boundExpiry.timer) clearInterval(boundExpiry.timer);
+    boundExpiry = null;
+    if (tempSession) return; /* temp bar belongs to the temp session */
+    var expiresMs = bindingExpiresMs(getBinding());
+    if (!expiresMs){
+      $("tempBar").hidden = true;
+      return;
+    }
+    boundExpiry = { expiresMs: expiresMs, warned: false, timer: null };
+    $("tempBarLabel").textContent = "⏳ 你的使用期限還剩";
+    $("tempRemainingLabel").hidden = true;
+    $("tempBar").hidden = false;
+    tickBoundExpiry();
+    if (!boundExpiry) return; /* expired in the same tick */
+    boundExpiry.timer = setInterval(tickBoundExpiry, 1000);
+  }
 
   /* ----- instant LINE notification from the actor's device -----
   When the admin enables 即時通知， the webhook relay URL is stored
@@ -7151,6 +7694,7 @@
     }
     if (!gateReady()) return;
     var code = pendingCode;
+    var boundExpiresMs = 0;
     gateBusy = true;
     $("gateBindBtn").disabled = true;
     $("gateBindBtn").textContent = "綁定中…";
@@ -7171,6 +7715,7 @@
         if (codeExpired(d)) throw { accessError: "expired", expiresMs: codeExpiryMs(d) };
         if (d.status !== "unused") throw { accessError: "disabled" };
         var now = Date.now();
+        boundExpiresMs = codeExpiryMs(d);
         tx.update(codeRef, {
           status: "used",
           usedBy: name,
@@ -7184,13 +7729,16 @@
           code: code,
           tier: String(d.tier || "general"),
           issuedTo: String(d.issuedTo || ""),
+          expiresAt: boundExpiresMs
+            ? firebase.firestore.Timestamp.fromMillis(boundExpiresMs) : null,
+          expiresAtMillis: boundExpiresMs || null,
           boundAt: firebase.firestore.FieldValue.serverTimestamp(),
           boundAtMillis: now
         });
       });
       }), 20000);
     }).then(function(){
-      var binding = { deviceId: deviceId, name: name, code: code, tier: pendingTier || "general", boundAt: Date.now() };
+      var binding = { deviceId: deviceId, name: name, code: code, tier: pendingTier || "general", boundAt: Date.now(), expiresMs: boundExpiresMs || 0 };
       var saved = true;
       try { localStorage.setItem(BINDING_KEY, JSON.stringify(binding)); }
       catch (e) { saved = false; }
@@ -7250,18 +7798,56 @@
     ).then(function(doc){
       if (!doc.exists){
         lockTool("這台裝置的綁定已被管理員解除，請向管理員要一組新的邀請碼重新綁定。");
-        return;
+        return null;
       }
       var d = doc.data() || {};
+      var changed = false;
       if (d.name && (d.name !== binding.name || (d.code || "") !== (binding.code || "") ||
           (d.tier || "") !== (binding.tier || ""))){
         binding.name = String(d.name);
         binding.code = String(d.code || binding.code || "");
         binding.tier = String(d.tier || "");
+        changed = true;
+      }
+      /* Usage deadline: device_bindings carries it for newer
+      bindings; older ones learn it from their invite-code doc. */
+      var docExpires = pickTime(d, ["expiresAtMillis", "expiresAt"]);
+      if (docExpires && docExpires !== bindingExpiresMs(binding)){
+        binding.expiresMs = docExpires;
+        changed = true;
+      }
+      if (changed){
         try { localStorage.setItem(BINDING_KEY, JSON.stringify(binding)); } catch (e) {}
         updateBindingUI();
+        startBoundExpiryWatch();
       }
-      return checkBlacklisted(binding.name);
+      var codeCheck = binding.code
+        ? withTimeout(
+            firebaseDb.collection("invite_codes").doc(binding.code)
+              .get({ source: "server" }), 10000
+          ).then(function(codeDoc){
+            if (!codeDoc.exists) return;
+            var cd = codeDoc.data() || {};
+            if (cd.type === "temp_link") return;
+            var codeExpires = codeExpiryMs(cd);
+            if (codeExpires !== bindingExpiresMs(binding)){
+              binding.expiresMs = codeExpires;
+              try {
+                localStorage.setItem(BINDING_KEY, JSON.stringify(binding));
+              } catch (e) {}
+              updateBindingUI();
+              startBoundExpiryWatch();
+              firebaseDb.collection("device_bindings").doc(deviceId).set({
+                expiresAt: codeExpires
+                  ? firebase.firestore.Timestamp.fromMillis(codeExpires) : null,
+                expiresAtMillis: codeExpires || null
+              }, { merge: true }).catch(function(){});
+            }
+          }).catch(function(){ /* keep the local expiry */ })
+        : Promise.resolve();
+      return codeCheck.then(function(){
+        return checkBlacklisted(binding.name);
+      });
     }).then(function(blocked){
       if (blocked) lockTool(BLACKLIST_MSG);
     }).catch(function(){ /* offline tolerance: stay in */ });
@@ -7287,10 +7873,14 @@
     this.value = clean.length > 4 ? clean.slice(0, 4) + "-" + clean.slice(4) : clean;
   });
   window.addEventListener("offline", function(){
-    if (!getBinding() && !isAdminMode())
+    if (!getBinding() && !isAdminMode() && !tempTokenFromUrl())
       setGateStatus("需要連線驗證邀請碼：這台裝置還沒有綁定，請連上網路後再輸入邀請碼。", "info");
   });
   window.addEventListener("online", function(){
+    if (tempWaitingOnline && !tempSession && tempTokenFromUrl()){
+      initTempLink();
+      return;
+    }
     if (!getBinding() && $("gateStatus").textContent.indexOf("需要連線驗證邀請碼") === 0)
       setGateStatus("已連上網路，可以輸入邀請碼了。", "ok");
     verifyBindingOnline();
@@ -7335,7 +7925,7 @@
   Everything the admin screen shows is cached here after each load,
   so the LINE Bot simulation and anomaly check can answer instantly. */
   var adminCache = {
-    codes: [], devices: [], attempts: [], messages: [], visitors: [],
+    codes: [], tempLinks: [], devices: [], attempts: [], messages: [], visitors: [],
     blacklist: [], usage: [], usageDaily: [], failures: [], lockouts: [],
     maintenance: false, loaded: false
   };
@@ -7478,6 +8068,13 @@
         "<span class=\"pill unused\">已綁定</span>" + tierPill + "</div>" +
         "<div class=\"admin-meta\">綁定時間：" + esc(fmtAdminTime(d.boundMs)) +
         " · 邀請碼：<span class=\"mono\">" + esc(d.code || "—") + "</span>" +
+        (d.expiresMs
+          ? "<br>使用期限：" + (d.expiresMs > Date.now()
+              ? "還剩 " + esc(fmtRemainingText(d.expiresMs - Date.now())) +
+                "（到期時間 " + esc(fmtAdminTime(d.expiresMs)) + "）"
+              : "<span class=\"expire-over\">已到期（" +
+                esc(fmtAdminTime(d.expiresMs)) + "）</span>")
+          : "") +
         "<br>裝置：<span class=\"mono dev\">" + esc(d.deviceId || "—") + "</span></div>" +
         "<div class=\"admin-item-ops\">" +
         "<label style=\"font-size:13px;font-weight:700;color:var(--muted)\">等級 " +
@@ -7725,6 +8322,7 @@
   }
   function renderAllAdmin(){
     renderAdminCodesDevicesAttempts();
+    renderTempLinks();
     renderTrend();
     renderAdminMessages();
     renderBlacklist();
@@ -7766,7 +8364,31 @@
         if (!r[i].ok){ failed.push(label); return []; }
         return r[i].snap.docs;
       }
-      adminCache.codes = docs(0, "邀請碼").map(function(doc){
+      var codeDocs = docs(0, "邀請碼");
+      adminCache.tempLinks = codeDocs.filter(function(doc){
+        var d = doc.data() || {};
+        return d.type === "temp_link" || doc.id.indexOf("temp_") === 0;
+      }).map(function(doc){
+        var d = doc.data() || {};
+        return {
+          id: doc.id,
+          label: adminField(d, ["label", "issuedTo"]),
+          status: adminField(d, ["status"]) || "active",
+          durationMinutes: typeof d.durationMinutes === "number"
+            ? d.durationMinutes : 0,
+          createdMs: pickTime(d, ["createdAtMillis", "createdAt"]),
+          expiresMs: pickTime(d, ["expiresAtMillis", "expiresAt"]),
+          revokedMs: pickTime(d, ["revokedAtMillis", "revokedAt"]),
+          openCount: typeof d.openCount === "number" ? d.openCount : 0,
+          devices: Array.isArray(d.devices) ? d.devices.map(String) : [],
+          firstUsedMs: pickTime(d, ["firstUsedAtMillis", "firstUsedAt"]),
+          lastUsedMs: pickTime(d, ["lastUsedAtMillis", "lastUsedAt"])
+        };
+      });
+      adminCache.codes = codeDocs.filter(function(doc){
+        var d = doc.data() || {};
+        return d.type !== "temp_link" && doc.id.indexOf("temp_") !== 0;
+      }).map(function(doc){
         var d = doc.data() || {};
         return {
           code: adminField(d, ["code"]) || doc.id,
@@ -7788,7 +8410,8 @@
           name: adminField(d, ["name", "usedBy"]),
           code: adminField(d, ["code", "inviteCode"]),
           tier: adminField(d, ["tier"]),
-          boundMs: pickTime(d, ["boundAtMillis", "boundAt", "createdAtMillis", "createdAt"])
+          boundMs: pickTime(d, ["boundAtMillis", "boundAt", "createdAtMillis", "createdAt"]),
+          expiresMs: pickTime(d, ["expiresAtMillis", "expiresAt"])
         };
       }).sort(function(a, b){ return b.boundMs - a.boundMs; });
       adminCache.attempts = docs(2, "重複試用紀錄").map(function(doc){
@@ -8055,6 +8678,215 @@
     }).then(function(){
       btn.disabled = false;
       btn.textContent = "產生邀請碼";
+    });
+  }
+
+  /* ----- temporary links (admin side) -----
+  Stored in "invite_codes" with type "temp_link" (see the temp
+  session code above for why); the token is only ever shown once,
+  at generation time, because only its hash is stored. */
+  function randomTempToken(){
+    var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", out = "";
+    var buf = new Uint32Array(16);
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(buf);
+    else for (var i = 0; i < 16; i++) buf[i] = Math.floor(Math.random() * 4294967296);
+    for (var j = 0; j < 16; j++) out += chars[buf[j] % chars.length];
+    return out;
+  }
+  function tempLinkState(t){
+    if (t.status === "revoked" || t.status === "disabled") return "revoked";
+    if (!t.expiresMs || t.expiresMs <= Date.now()) return "expired";
+    return "active";
+  }
+  function renderTempLinks(){
+    var list = (adminCache.tempLinks || []).slice().sort(function(a, b){
+      var rank = { active: 0, expired: 1, revoked: 2 };
+      var r = rank[tempLinkState(a)] - rank[tempLinkState(b)];
+      if (r !== 0) return r;
+      return tempLinkState(a) === "active"
+        ? a.expiresMs - b.expiresMs : b.createdMs - a.createdMs;
+    });
+    $("adminTempEmpty").hidden = list.length > 0;
+    $("adminTempList").innerHTML = list.map(function(t){
+      var st = tempLinkState(t);
+      var pill = st === "active"
+        ? (t.openCount > 0
+            ? "<span class=\"pill unused\">使用中</span>"
+            : "<span class=\"pill soon\">尚未使用</span>")
+        : st === "revoked" ? "<span class=\"pill disabled\">已停用</span>"
+        : "<span class=\"pill expired\">已過期</span>";
+      var remain = st === "active"
+        ? "<span class=\"expire-soon\" data-temp-remaining=\"" + t.expiresMs +
+          "\" data-temp-state=\"active\">剩 " +
+          esc(fmtRemainingText(t.expiresMs - Date.now())) + "</span>"
+        : st === "revoked"
+          ? "<span class=\"expire-over\">已停用" +
+            (t.revokedMs ? "（" + esc(fmtAdminTime(t.revokedMs)) + "）" : "") + "</span>"
+          : "<span class=\"expire-over\">已過期</span>";
+      var who = t.openCount > 0
+        ? "誰用了：<b>" + esc(t.label || "未填給誰") + "</b> · 打開 " +
+          t.openCount + " 次 · " + (t.devices.length || 0) + " 台裝置" +
+          "<br>第一次使用：" + esc(fmtAdminTime(t.firstUsedMs)) +
+          " · 最後使用：" + esc(fmtAdminTime(t.lastUsedMs)) +
+          (t.devices.length
+            ? "<br>使用裝置：" + t.devices.map(function(dev){
+                return "<span class=\"mono dev\">" + esc(dev) + "</span>";
+              }).join("、")
+            : "")
+        : "誰用了：還沒有人打開這組連結";
+      var meta = "給誰：<b>" + esc(t.label || "未填") + "</b> · 時間長度：" +
+        (t.durationMinutes >= 1440
+          ? (t.durationMinutes / 1440) + " 天"
+          : t.durationMinutes >= 60
+            ? (t.durationMinutes / 60) + " 小時"
+            : t.durationMinutes + " 分鐘") +
+        "<br>建立：" + esc(fmtAdminTime(t.createdMs)) +
+        " · 到期時間：" + esc(fmtAdminTime(t.expiresMs)) + " · " + remain +
+        "<br>" + who;
+      var ops = "<div class=\"admin-item-ops\">";
+      if (st === "active")
+        ops += "<button class=\"btn small danger\" type=\"button\" " +
+          "data-revoke-temp=\"" + esc(t.id) + "\">提前停用（馬上失效）</button>";
+      else
+        ops += "<button class=\"btn small\" type=\"button\" " +
+          "data-delete-temp=\"" + esc(t.id) + "\">刪除紀錄</button>";
+      ops += "</div>";
+      return "<li class=\"admin-item" + (st === "expired" ? " is-expired" : "") +
+        "\"><div class=\"admin-item-top\">" +
+        "<span class=\"who\">" + esc(t.label || "臨時連結") + "</span>" + pill +
+        "<span class=\"admin-meta mono\" style=\"margin:0\">#" +
+        esc(t.id.slice(5, 11)) + "</span>" +
+        "</div><div class=\"admin-meta\">" + meta + "</div>" + ops + "</li>";
+    }).join("");
+  }
+  /* Tick the remaining-time text once a second while the admin
+  screen is open; re-render once when a link crosses into expired. */
+  setInterval(function(){
+    if (!isAdminMode()) return;
+    var crossed = false;
+    Array.prototype.forEach.call(
+      document.querySelectorAll("[data-temp-remaining]"), function(el){
+        var exp = parseInt(el.getAttribute("data-temp-remaining"), 10) || 0;
+        if (exp - Date.now() <= 0) crossed = true;
+        else el.textContent = "剩 " + fmtRemainingText(exp - Date.now());
+      });
+    if (crossed) renderTempLinks();
+  }, 1000);
+  function createTempLink(label, minutes){
+    var tries = 0;
+    function attempt(){
+      var token = randomTempToken();
+      return tempDocId(token).then(function(docId){
+        var ref = firebaseDb.collection("invite_codes").doc(docId);
+        return withTimeout(ref.get({ source: "server" }), 15000)
+          .then(function(doc){
+            if (doc.exists && ++tries < 6) return attempt();
+            if (doc.exists) throw { accessError: "collision" };
+            var now = Date.now();
+            var expiresMs = now + minutes * 60000;
+            return withTimeout(ref.set({
+              type: "temp_link",
+              code: "",
+              label: label,
+              issuedTo: label,
+              status: "active",
+              durationMinutes: minutes,
+              createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+              createdAtMillis: now,
+              expiresAt: firebase.firestore.Timestamp.fromMillis(expiresMs),
+              expiresAtMillis: expiresMs,
+              openCount: 0,
+              devices: [],
+              firstUsedAt: null,
+              firstUsedAtMillis: null,
+              lastUsedAt: null,
+              lastUsedAtMillis: null,
+              lastDeviceId: "",
+              revokedAt: null,
+              revokedAtMillis: null
+            }), 15000).then(function(){
+              return { token: token, expiresMs: expiresMs };
+            });
+          });
+      });
+    }
+    return attempt();
+  }
+  function generateTempLink(){
+    var label = $("adminTempLabel").value.trim().slice(0, 24);
+    var sel = $("adminTempDuration").value;
+    var minutes = sel === "custom"
+      ? parseInt($("adminTempCustom").value, 10)
+      : parseInt(sel, 10);
+    if (!minutes || minutes < 1 || minutes > 10080){
+      setAdminStatus("自訂分鐘數請填 1 到 10080 之間的整數（最多 7 天）。", "err");
+      $("adminTempCustom").focus();
+      return;
+    }
+    if (!navigator.onLine || !firebaseDb){
+      setAdminStatus("需要連線才能產生臨時連結，請確認網路連線後再試。", "info");
+      return;
+    }
+    var btn = $("adminTempGenBtn");
+    btn.disabled = true;
+    btn.textContent = "產生中…";
+    setAdminStatus("", "");
+    createTempLink(label, minutes).then(function(r){
+      var link = TEMP_LINK_BASE + "?temp=" + r.token;
+      $("adminTempLink").textContent = link;
+      $("adminTempNote").textContent = "這組臨時連結" +
+        (label ? "給「" + label + "」" : "") + "，時間長度 " +
+        fmtRemainingText(minutes * 60000) + "，到期時間 " +
+        fmtAdminTime(r.expiresMs) +
+        "。把連結傳給對方，他不用邀請碼就能用；時間一到連結直接失效。" +
+        "連結只顯示這一次，請馬上複製。";
+      $("adminTempResult").className = "admin-gen-result show";
+      $("adminTempLabel").value = "";
+      loadAdminData();
+    }).catch(function(err){
+      setAdminStatus(err && err.code === "permission-denied"
+        ? "臨時連結產生失敗（權限未開放），請先處理 Firestore 規則後再試。"
+        : "臨時連結產生失敗，請確認網路連線後再試一次。", "err");
+    }).then(function(){
+      btn.disabled = false;
+      btn.textContent = "產生臨時連結";
+    });
+  }
+  function revokeTempLink(docId){
+    var t = (adminCache.tempLinks || []).filter(function(x){
+      return x.id === docId;
+    })[0] || {};
+    adminConfirm("確定提前停用這組臨時連結？",
+      "停用後這組連結馬上失效" +
+      (t.label ? "（給「" + t.label + "」）" : "") +
+      "，正在使用的人會立刻被跳回邀請碼畫面，再點同一個連結也進不去。",
+      "確定停用").then(function(ok){
+      if (!ok) return;
+      withTimeout(firebaseDb.collection("invite_codes").doc(docId).update({
+        status: "revoked",
+        revokedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        revokedAtMillis: Date.now()
+      }), 15000).then(function(){
+        setAdminStatus("臨時連結已提前停用，馬上失效。", "info");
+        loadAdminData();
+      }).catch(function(err){ adminWriteError("停用臨時連結", err); });
+    });
+  }
+  function deleteTempLink(docId){
+    var t = (adminCache.tempLinks || []).filter(function(x){
+      return x.id === docId;
+    })[0] || {};
+    adminConfirm("確定刪除這組臨時連結的紀錄？",
+      "刪除後管理畫面就看不到這組連結" +
+      (t.label ? "（給「" + t.label + "」）" : "") +
+      "的使用紀錄，無法復原。連結本身已經失效，不受影響。",
+      "確定刪除").then(function(ok){
+      if (!ok) return;
+      withTimeout(firebaseDb.collection("invite_codes").doc(docId).delete(), 15000)
+        .then(function(){
+          setAdminStatus("已刪除這組臨時連結的紀錄。", "info");
+          loadAdminData();
+        }).catch(function(err){ adminWriteError("刪除臨時連結紀錄", err); });
     });
   }
 
@@ -8834,6 +9666,26 @@ adminEntered = true;
 
 /* ----- admin event wiring ----- */
 $("adminGenBtn").addEventListener("click", generateInviteCode);
+$("adminTempGenBtn").addEventListener("click", generateTempLink);
+$("adminTempDuration").addEventListener("change", function(){
+$("adminTempCustom").hidden = this.value !== "custom";
+if (this.value === "custom") $("adminTempCustom").focus();
+});
+$("adminTempLabel").addEventListener("keydown", function(e){
+if (e.key === "Enter"){ e.preventDefault(); generateTempLink();}
+});
+$("adminTempCustom").addEventListener("keydown", function(e){
+if (e.key === "Enter"){ e.preventDefault(); generateTempLink();}
+});
+$("adminTempCopyBtn").addEventListener("click", function(){
+var link = $("adminTempLink").textContent;
+if (!link) return;
+copyPlainText(link, function(){
+setAdminStatus("臨時連結已複製，傳給對方就能直接打開使用。", "info");
+}, function(){
+setAdminStatus("複製失敗，請手動選取連結複製：" + link, "err");
+});
+});
 $("adminIssuedTo").addEventListener("keydown", function(e){
 if (e.key === "Enter"){ e.preventDefault(); generateInviteCode();}
 });
@@ -9166,6 +10018,16 @@ setAdminStatus("複製失敗，請手動選取邀請碼 " + code + " 複製。",
 });
 return;
 }
+var revokeTempBtn = closest("[data-revoke-temp]");
+if (revokeTempBtn){
+revokeTempLink(revokeTempBtn.getAttribute("data-revoke-temp"));
+return;
+}
+var deleteTempBtn = closest("[data-delete-temp]");
+if (deleteTempBtn){
+deleteTempLink(deleteTempBtn.getAttribute("data-delete-temp"));
+return;
+}
 var disableCodeBtn = closest("[data-disable-code]");
 if (disableCodeBtn){
 disableInviteCode(disableCodeBtn.getAttribute("data-disable-code"));
@@ -9326,17 +10188,20 @@ loadAdminData();
     if (getBinding()){
       unlockTool();
       verifyBindingOnline();
+    } else if (tempTokenFromUrl() && !isAdminMode()){
+      initTempLink();
     } else if (!navigator.onLine && !isAdminMode()){
       setGateStatus("需要連線驗證邀請碼：這台裝置還沒有綁定，請連上網路後再輸入邀請碼。", "info");
     }
-    if (!getBinding() && lockoutRemainingMs() > 0 && !isAdminMode())
+    if (!getBinding() && !tempTokenFromUrl() &&
+        lockoutRemainingMs() > 0 && !isAdminMode())
       setGateStatus(lockoutMessage(), "err");
     if (isAdminMode()){
       /* Biometric / password first; a verified session (30 min)
       goes straight in. Admin data loads only after auth. */
       if (adminAuthValid()) enterAdmin();
       else initAdminAuthGate();
-    } else if (!getBinding() && window.matchMedia &&
+    } else if (!getBinding() && !tempTokenFromUrl() && window.matchMedia &&
                window.matchMedia("(pointer: fine)").matches){
       setTimeout(function(){ $("gateCodeInput").focus({ preventScroll: true }); }, 60);
     }
@@ -9352,6 +10217,25 @@ loadAdminData();
   var EN_EXACT = {
     "每 5 張換一個主檔名，後綴依序 A、B、C、D、E": "A new main name every 5 photos, suffixes A, B, C, D, E",
     "風格": "Style",
+    "改名": "Rename",
+    "壓縮": "Compress",
+    "格式": "Format",
+    "選一個頁面風格，馬上套用；釘選後會排在選單最前面，下次不用滑很久。": "Pick a page style and it applies at once; pin it and it sits at the front of the menu next time.",
+    "⏳ 臨時連結使用中": "⏳ Temporary link in use",
+    "⏳ 你的使用期限還剩": "⏳ Your access expires in",
+    "剩餘時間": "Time left",
+    "再 10 分鐘就到期了，尚未下載的照片盡快下載存檔": "10 minutes left — download and save your photos now",
+    "知道了，先下載存檔": "Got it, downloading now",
+    "臨時連結驗證中": "Checking temporary link",
+    "臨時連結驗證中…": "Checking temporary link…",
+    "正在確認這組臨時連結還能不能用，請稍等一下。": "Checking whether this temporary link is still valid, one moment.",
+    "需要連線驗證臨時連結：目前連不上驗證服務，請確認網路連線後重新整理再試。": "A connection is needed to verify the temporary link: cannot reach the verification service right now. Check your connection and reload.",
+    "需要連線驗證臨時連結：目前連不上驗證服務，請確認網路後重新整理再試。": "A connection is needed to verify the temporary link: cannot reach the verification service right now. Check your connection and reload.",
+    "這組臨時連結不存在或已經失效，請確認連結有沒有複製完整，或向管理員要一組新的臨時連結。": "This temporary link does not exist or has expired. Check the link was copied in full, or ask the admin for a new one.",
+    "這組臨時連結不存在或已經失效，請向管理員要一組新的臨時連結。": "This temporary link does not exist or has expired. Ask the admin for a new one.",
+    "這組臨時連結已被管理員停用，已經失效，再點同一個連結也進不去。想繼續使用，請向管理員要一組新的臨時連結或邀請碼。": "This temporary link was switched off by the admin and no longer works, even if you open it again. Ask the admin for a new temporary link or an invite code.",
+    "這組臨時連結已被管理員提前停用，已經失效，再點同一個連結也進不去。想繼續使用，請向管理員要一組新的臨時連結或邀請碼。": "This temporary link was switched off early by the admin and no longer works, even if you open it again. Ask the admin for a new temporary link or an invite code.",
+    "這組臨時連結已被管理員停用，已經失效。想繼續使用，請向管理員要一組新的臨時連結或邀請碼。": "This temporary link was switched off by the admin and no longer works. Ask the admin for a new temporary link or an invite code.",
     "新手教學": "Tutorial",
     "線上": "Online",
     "離線可用": "Offline ready",
@@ -9374,7 +10258,6 @@ loadAdminData();
     "下雨（動畫）": "Rain (animated)",
     "奧特曼（動畫）": "Ultraman (animated)",
     "加入照片": "Add photos",
-    "設定欄": "Settings",
     "設定主檔名": "Set main names",
     "預覽確認": "Preview",
     "一鍵下載": "Download",
@@ -9405,7 +10288,7 @@ loadAdminData();
     "全部轉 JPG": "All to JPG",
     "全部轉 PNG": "All to PNG",
     "全部轉 WEBP": "All to WEBP",
-    "這裡選的會先套用到全部照片；之後想混著用（例如第 1、2、3 張 JPG、第 4、5 張 PNG），直接在右邊預覽每一張照片旁邊的「副檔名」選單個別改就好，一次改完、一次下載完，不用分兩次。保持原格式：一組裡有 JPG 也有 PNG 時，各自照原本的副檔名下載（例如 aaa.A.jpg、aaa.B.png）。選 JPG／PNG／WEBP：下載時會真的把照片轉換成那個格式（不是只改副檔名），不用開啟下面的壓縮也會轉，ZIP、直接下載和單張下載都套用每張自己的選擇，主檔名與後綴不變；預覽會即時顯示新副檔名與轉換前後的大小。未開壓縮時以原尺寸轉換（JPG／WEBP 畫質 92%）；PNG 是無損格式，照片轉 PNG 檔案可能變大。透明底轉 JPG 會變白底，GIF 動圖轉格式只保留第一張畫面。灰色的選項表示這個瀏覽器不支援轉出該格式。": "This applies to every photo first; to mix formats (e.g. photos 1–3 as JPG, 4–5 as PNG), change each photo's own Extension menu in the preview — one pass, one download. Keep original: mixed JPG/PNG groups keep their own extensions (aaa.A.jpg, aaa.B.png). JPG/PNG/WEBP really converts the file (not just the name), with or without compression, for ZIP, direct and single downloads; the preview shows the new extension and sizes live. Without compression it converts at original size (JPG/WEBP quality 92%); PNG is lossless and may grow. Transparency becomes white in JPG; animated GIFs keep only the first frame. Greyed options can't be encoded by this browser.",
+    "這裡選的會先套用到全部照片；之後想混著用（例如第 1、2、3 張 JPG、第 4、5 張 PNG），直接在下方預覽每一張照片旁邊的「副檔名」選單個別改就好，一次改完、一次下載完，不用分兩次。保持原格式：一組裡有 JPG 也有 PNG 時，各自照原本的副檔名下載（例如 aaa.A.jpg、aaa.B.png）。選 JPG／PNG／WEBP：下載時會真的把照片轉換成那個格式（不是只改副檔名），不用開啟壓縮也會轉，ZIP、直接下載和單張下載都套用每張自己的選擇，主檔名與後綴不變；預覽會即時顯示新副檔名與轉換前後的大小。未開壓縮時以原尺寸轉換（JPG／WEBP 畫質 92%）；PNG 是無損格式，照片轉 PNG 檔案可能變大。透明底轉 JPG 會變白底，GIF 動圖轉格式只保留第一張畫面。灰色的選項表示這個瀏覽器不支援轉出該格式。": "This applies to every photo first; to mix formats (e.g. photos 1–3 as JPG, 4–5 as PNG), change each photo's own Extension menu in the preview — one pass, one download. Keep original: mixed JPG/PNG groups keep their own extensions (aaa.A.jpg, aaa.B.png). JPG/PNG/WEBP really converts the file (not just the name), with or without compression, for ZIP, direct and single downloads; the preview shows the new extension and sizes live. Without compression it converts at original size (JPG/WEBP quality 92%); PNG is lossless and may grow. Transparency becomes white in JPG; animated GIFs keep only the first frame. Greyed options can't be encoded by this browser.",
     "副檔名大小寫": "Extension case",
     "小寫 .jpg": "Lowercase .jpg",
     "保持原樣": "Keep as-is",
@@ -9426,7 +10309,7 @@ loadAdminData();
     "500 KB 以下": "Under 500 KB",
     "200 KB 以下": "Under 200 KB",
     "選了目標大小，每張會自動再降畫質、縮尺寸，壓到目標以下；真的壓不到時，預覽會顯示實際大小並標示超過目標。已經比目標小的照片不重壓，保留原畫質。": "With a target size, each photo is further reduced in quality/dimensions to fit; if it truly can't, the preview shows the real size marked over target. Photos already under target keep original quality.",
-    "輸出格式照每張照片自己的副檔名選擇（上方「副檔名」先全部套用，預覽裡可逐張改），壓縮會照那張選的格式輸出：保持原格式時 .jpg 還是 .jpg、.png 還是 .png，但 HEIC 等瀏覽器無法原格式壓縮的照片會轉成 JPG；選了 JPG／PNG／WEBP，壓縮後就是那個格式。壓縮（或轉格式）後會移除拍攝資訊（EXIF）；保持原格式時 GIF 動圖與 SVG 不壓縮，直接下載原圖。": "Output follows each photo's own extension choice. Keep original keeps .jpg as .jpg and .png as .png, except formats the browser can't re-encode (HEIC etc.) become JPG. Compression/conversion strips EXIF; animated GIFs and SVGs download as originals when keeping format.",
+    "輸出格式照每張照片自己的副檔名選擇（「格式」分頁先全部套用，預覽裡可逐張改），壓縮會照那張選的格式輸出：保持原格式時 .jpg 還是 .jpg、.png 還是 .png，但 HEIC 等瀏覽器無法原格式壓縮的照片會轉成 JPG；選了 JPG／PNG／WEBP，壓縮後就是那個格式。壓縮（或轉格式）後會移除拍攝資訊（EXIF）；保持原格式時 GIF 動圖與 SVG 不壓縮，直接下載原圖。": "Output follows each photo's own extension choice. Keep original keeps .jpg as .jpg and .png as .png, except formats the browser can't re-encode (HEIC etc.) become JPG. Compression/conversion strips EXIF; animated GIFs and SVGs download as originals when keeping format.",
     "自動保存（這台裝置）": "Auto-save (this device)",
     "不小心關掉頁面或重新整理，再開同一個網址，資料會自己回來，不用重新加入。": "Close or refresh by accident? Reopen the same address and everything comes back.",
     "自動保存準備中…": "Preparing auto-save…",
@@ -9484,7 +10367,7 @@ loadAdminData();
     "已加到主畫面": "On home screen",
     "看加入主畫面步驟": "See home-screen steps",
     "解鎖成就徽章！": "Achievement unlocked!",
-    "選好照片、填上每一組的主檔名，工具會照順序幫你改名；改好後可以直接一張一張下載照片（不用解壓縮），也可以打包成 ZIP 下載；副檔名可以保持原格式、全部轉成 JPG、PNG 或 WEBP，也可以每張照片自己選（例如第 1、2、3 張 JPG、第 4、5 張 PNG，一次改完、一次下載完）；照片與設定會自動保存在這台裝置的瀏覽器裡，關掉頁面再開還在；照片太大時，下載前還可以一鍵壓縮，自己選要壓到多大。照片只在你的裝置上處理，不會上傳到任何地方。一次加很多張也沒關係，縮圖會先顯示小圖、慢慢載入，不會卡住；點縮圖可以放大看，確認沒選錯張再下載；對照表可以直接下載 Excel 方便對帳；手機還可以把這個工具加到主畫面，點圖示就打開；加到主畫面後離線也能開工具改名下載。右上角可以切換英文版、釘選常用風格，每張照片還可以打勾只下載選中的幾張。下載列會先顯示預估時間（例如 100 張直接下載約 36 秒、ZIP 約幾秒），有一張沒下到會自動重試，不用整批重下；下載完會跳出完成清單，顯示下了幾張、總共多大、有沒有哪張失敗；改了 50 張還沒下載時，會提醒你先下載備份再關掉頁面。照片可以用拖的換組，主檔名可以一次貼上很多個自動分組；頁面下方有留言板與今天的使用人數，留言會即時同步給所有打開工具的人。": "Pick photos, fill in each group's main name, and the tool renames them in order. Download photos one by one (no unzipping) or packed as a ZIP. Extensions can stay original, all become JPG/PNG/WEBP, or be chosen per photo (1–3 JPG, 4–5 PNG) in one pass. Photos and settings auto-save in this device's browser; large photos can be compressed to a size you choose. Everything is processed on your device, never uploaded. Adding 100+ photos is fine — small thumbnails load gradually. Tap a thumbnail to enlarge and check it; download the mapping table as Excel; add the tool to your home screen and it even works offline. Top-right switches language and pins favourite styles, and each photo can be ticked to download only the selected ones. The download bar shows an estimated time first (100 photos direct ≈ 36s, ZIP a few seconds); a photo that fails retries automatically instead of redoing the batch; a completion list pops up showing how many downloaded, the total size, and any failures; and at 50 renamed-but-not-downloaded photos it reminds you to download a backup before closing. Photos can be dragged between groups, many main names can be pasted at once and split across groups automatically, and a message board plus today's user count sit at the bottom of the page, with comments syncing live to everyone who opens the tool.",
+    "選好照片、填上每一組的主檔名，工具會照順序幫你改名；改好後可以直接一張一張下載照片（不用解壓縮），也可以打包成 ZIP 下載；副檔名可以保持原格式、全部轉成 JPG、PNG 或 WEBP，也可以每張照片自己選（例如第 1、2、3 張 JPG、第 4、5 張 PNG，一次改完、一次下載完）；照片與設定會自動保存在這台裝置的瀏覽器裡，關掉頁面再開還在；照片太大時，下載前還可以一鍵壓縮，自己選要壓到多大。照片只在你的裝置上處理，不會上傳到任何地方。一次加很多張也沒關係，縮圖會先顯示小圖、慢慢載入，不會卡住；點縮圖可以放大看，確認沒選錯張再下載；對照表可以直接下載 Excel 方便對帳；手機還可以把這個工具加到主畫面，點圖示就打開；加到主畫面後離線也能開工具改名下載。右上角可以切換英文版，電腦版上方分頁可以切換壓縮、格式與風格（手機的風格在右上角），也能釘選常用風格，每張照片還可以打勾只下載選中的幾張。下載列會先顯示預估時間（例如 100 張直接下載約 36 秒、ZIP 約幾秒），有一張沒下到會自動重試，不用整批重下；下載完會跳出完成清單，顯示下了幾張、總共多大、有沒有哪張失敗；改了 50 張還沒下載時，會提醒你先下載備份再關掉頁面。照片可以用拖的換組，主檔名可以一次貼上很多個自動分組；頁面下方有留言板與今天的使用人數，留言會即時同步給所有打開工具的人。": "Pick photos, fill in each group's main name, and the tool renames them in order. Download photos one by one (no unzipping) or packed as a ZIP. Extensions can stay original, all become JPG/PNG/WEBP, or be chosen per photo (1–3 JPG, 4–5 PNG) in one pass. Photos and settings auto-save in this device's browser; large photos can be compressed to a size you choose. Everything is processed on your device, never uploaded. Adding 100+ photos is fine — small thumbnails load gradually. Tap a thumbnail to enlarge and check it; download the mapping table as Excel; add the tool to your home screen and it even works offline. Top-right switches language; on desktop the top tabs switch compression, format and style (on phones the style picker is top-right), and favourite styles can be pinned, and each photo can be ticked to download only the selected ones. The download bar shows an estimated time first (100 photos direct ≈ 36s, ZIP a few seconds); a photo that fails retries automatically instead of redoing the batch; a completion list pops up showing how many downloaded, the total size, and any failures; and at 50 renamed-but-not-downloaded photos it reminds you to download a backup before closing. Photos can be dragged between groups, many main names can be pasted at once and split across groups automatically, and a message board plus today's user count sit at the bottom of the page, with comments syncing live to everyone who opens the tool.",
     "還沒有照片。按上方「＋ 加入照片」開始，可以分批一直加。": "No photos yet. Tap “＋ Add photos” above to start; batches are fine.",
     "加入後，這裡會即時顯示每一張改名後的檔名。": "Once added, every renamed filename shows here live.",
     "照片、主檔名、後綴、每張照片的副檔名選擇、風格和壓縮設定，都會自動存在": "Photos, main names, suffixes, per-photo extension choices, style and compression settings auto-save in ",
@@ -9636,6 +10519,20 @@ loadAdminData();
       .replace(/(\d+) 秒/g, "$1s");
   }
   var EN_PATTERNS = [
+    [/^(\d+) 天 (\d+) 小時$/, "$1d $2h"],
+    [/^(\d+) 天$/, "$1d"],
+    [/^(\d+) 小時 (\d+) 分鐘$/, "$1h $2m"],
+    [/^(\d+) 小時$/, "$1h"],
+    [/^(\d+) 分鐘 (\d+) 秒$/, "$1m $2s"],
+    [/^(\d+) 分鐘$/, "$1m"],
+    [/^你的使用期限已到期（到期時間 (.+)），這台裝置已鎖回邀請碼畫面。想繼續使用，請向管理員要一組新的邀請碼重新綁定。$/,
+      "Your access expired at $1 and this device is back at the invite-code screen. Ask the admin for a new invite code to bind again."],
+    [/^到期時間 (.+)，時間一到這台裝置會鎖回邀請碼畫面，請先下載存檔$/,
+      "Expires $1 — this device returns to the invite-code screen then, so download and save first"],
+    [/^臨時連結已到期（到期時間 (.+)），這組連結已經失效，再點同一個連結也進不去。想繼續使用，請向管理員要一組新的臨時連結或邀請碼。$/,
+      "This temporary link expired at $1 and no longer works, even if you open it again. Ask the admin for a new temporary link or an invite code."],
+    [/^到期時間 (.+)，時間一到會回到邀請碼畫面，請先下載存檔$/,
+      "Expires $1 — when time runs out you return to the invite-code screen, so download and save first"],
     [/^(\d+) 分 (\d+) 秒$/, "$1m $2s"],
     [/^(\d+) 分$/, "$1m"],
     [/^(\d+) 秒$/, "$1s"],
@@ -9835,21 +10732,13 @@ loadAdminData();
     "下載選項": "Download options",
     "收起下載列": "Collapse download bar",
     "展開下載列": "Expand download bar",
-    "收合設定欄": "Collapse settings panel",
-    "展開設定欄": "Expand settings panel",
-    "設定欄捷徑": "Settings shortcuts",
+    "設定分頁": "Settings tabs",
     "加入照片": "Add photos",
     "設定主檔名": "Set main names",
     "下載前一鍵壓縮": "One-tap compression before download",
     "自動保存": "Auto-save",
     "加到主畫面": "Add to home screen",
     "我的工具箱": "My toolbox",
-    "展開並前往：加入照片": "Expand and go to: Add photos",
-    "展開並前往：設定主檔名": "Expand and go to: Set main names",
-    "展開並前往：下載前一鍵壓縮": "Expand and go to: One-tap compression before download",
-    "展開並前往：自動保存（這台裝置）": "Expand and go to: Auto-save (this device)",
-    "展開並前往：加到主畫面（像 App 一樣）": "Expand and go to: Add to home screen (like an app)",
-    "展開並前往：我的工具箱": "Expand and go to: My toolbox",
     "放大預覽照片": "Enlarged photo preview",
     "關閉放大預覽": "Close enlarged preview",
     "上一張": "Previous photo",
