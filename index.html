@@ -13,6 +13,12 @@
                 "auroraflies","aurora","fireflies","fireworks","bubbles","rain"];
       if (ok.indexOf(t) >= 0) document.documentElement.setAttribute("data-theme", t);
     }catch(e){}
+    // Restore the desktop settings-column collapse state before first
+    // paint, so a collapsed column does not flash open on reload.
+    try{
+      if (localStorage.getItem("photo-rename-sidebar-collapsed") === "1")
+        document.documentElement.setAttribute("data-sidebar-collapsed", "1");
+    }catch(e){}
     // One-code-per-device access: a bound device goes straight in
     // (even offline); everyone else meets the invite-code gate first.
     // ?admin=1 opens the hidden management screen instead.
@@ -238,6 +244,63 @@
   /* ---------- layout ---------- */
   .layout{display:grid;grid-template-columns:360px 1fr;gap:16px;align-items:start}
   @media (max-width:860px){.layout{grid-template-columns:1fr}}
+
+  /* ---------- collapsible settings column (desktop only) ----------
+     The arrow folds the left column down to a 48px icon rail so the
+     photo preview gets the width; clicking a rail icon reopens the
+     column at that section. Phones (<=860px, single column) never
+     see the bar or the rail, and their layout is unchanged. */
+  .sidebar-bar{display:none}
+  @media (min-width:861px){
+    .layout{transition:grid-template-columns .28s ease}
+    .settings-col{min-width:0;align-self:stretch}
+    .settings-col > .card{scroll-margin-top:66px}
+    .sidebar-bar{
+      display:flex;align-items:center;gap:8px;
+      background:var(--panel-solid);border:1px solid var(--line);
+      border-radius:var(--radius);box-shadow:var(--shadow);
+      padding:4px 4px 4px 14px;margin-bottom:12px;
+      position:sticky;top:12px;z-index:15;
+    }
+    .sidebar-title{
+      flex:1;min-width:0;white-space:nowrap;overflow:hidden;
+      font-size:13.5px;font-weight:900;color:var(--muted);
+    }
+    .sidebar-toggle{
+      flex:none;width:34px;height:34px;min-height:34px;padding:0;
+      display:inline-flex;align-items:center;justify-content:center;
+      border:1px solid var(--line);border-radius:9px;
+      background:var(--panel2);color:var(--muted);
+    }
+    .sidebar-toggle:hover{color:var(--accent);border-color:var(--accent)}
+    .sidebar-toggle:focus-visible,.sidebar-rail button:focus-visible{
+      outline:2px solid var(--accent);outline-offset:2px;
+    }
+    .sidebar-toggle svg{width:18px;height:18px;transition:transform .28s ease}
+    .sidebar-rail{display:none}
+    html[data-sidebar-collapsed="1"] .layout{grid-template-columns:48px minmax(0,1fr)}
+    html[data-sidebar-collapsed="1"] .settings-col > .card{display:none}
+    html[data-sidebar-collapsed="1"] .sidebar-bar{
+      flex-direction:column;padding:6px;margin-bottom:0;
+    }
+    html[data-sidebar-collapsed="1"] .sidebar-title{display:none}
+    html[data-sidebar-collapsed="1"] .sidebar-toggle svg{transform:rotate(180deg)}
+    html[data-sidebar-collapsed="1"] .sidebar-rail{
+      display:flex;flex-direction:column;gap:4px;width:100%;
+      margin-top:6px;padding-top:8px;border-top:1px solid var(--line);
+    }
+    .sidebar-rail button{
+      width:100%;height:36px;min-height:36px;padding:0;
+      display:flex;align-items:center;justify-content:center;
+      border:1px solid transparent;border-radius:9px;
+      background:transparent;color:var(--muted);
+    }
+    .sidebar-rail button:hover{color:var(--accent);background:var(--accent-soft)}
+    .sidebar-rail svg{width:20px;height:20px;flex:none}
+  }
+  @media (min-width:861px) and (prefers-reduced-motion:reduce){
+    .layout,.sidebar-toggle svg{transition:none}
+  }
   .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
   .card + .card{margin-top:16px}
   .card-body{padding:16px}
@@ -1387,9 +1450,35 @@
   </header>
 
   <div class="layout">
-    <!-- ===== left: settings ===== -->
-    <div>
-      <section class="card">
+    <!-- ===== left: settings (collapsible on desktop) ===== -->
+    <div class="settings-col" id="settingsCol">
+      <div class="sidebar-bar">
+        <span class="sidebar-title">設定欄</span>
+        <button class="sidebar-toggle" id="sidebarToggleBtn" type="button" aria-expanded="true" aria-controls="settingsCol" aria-label="收合設定欄" title="收合設定欄">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg>
+        </button>
+        <nav class="sidebar-rail" aria-label="設定欄捷徑">
+          <button type="button" data-target="addCard" aria-label="展開並前往：加入照片" title="加入照片">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>
+          </button>
+          <button type="button" data-target="nameCard" aria-label="展開並前往：設定主檔名" title="設定主檔名">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.6 2.6 21.4 11.4a2 2 0 0 1 0 2.8l-7.2 7.2a2 2 0 0 1-2.8 0L2.6 12.6A2 2 0 0 1 2 11.2V4a2 2 0 0 1 2-2h7.2a2 2 0 0 1 1.4.6Z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>
+          </button>
+          <button type="button" data-target="compCard" aria-label="展開並前往：下載前一鍵壓縮" title="下載前一鍵壓縮">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>
+          </button>
+          <button type="button" data-target="saveCard" aria-label="展開並前往：自動保存（這台裝置）" title="自動保存">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+          </button>
+          <button type="button" data-target="installCard" aria-label="展開並前往：加到主畫面（像 App 一樣）" title="加到主畫面">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+          </button>
+          <button type="button" data-target="myCard" aria-label="展開並前往：我的工具箱" title="我的工具箱">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+          </button>
+        </nav>
+      </div>
+      <section class="card" id="addCard">
         <div class="card-body">
           <h2>1. 加入照片</h2>
           <p class="sub">可以分批加入，不用一次選完。後加的照片會接在清單最後面，照加入順序改名，之後還能刪除或上下調整順序。</p>
@@ -1493,7 +1582,7 @@
         </div>
       </section>
 
-      <section class="card">
+      <section class="card" id="compCard">
         <div class="card-body">
           <h2>下載前一鍵壓縮</h2>
           <p class="sub">照片太大、傳不出去時，開啟壓縮再下載。原照片不會被更動，壓縮只在下載時套用；ZIP、直接下載和每張旁邊的單張下載，用的都是壓縮後的照片，主檔名與後綴不變。預覽會即時顯示每張壓縮前後的檔案大小。</p>
@@ -1547,7 +1636,7 @@
         </div>
       </section>
 
-      <section class="card save-card">
+      <section class="card save-card" id="saveCard">
         <div class="card-body">
           <h2>自動保存（這台裝置）</h2>
           <p class="sub">不小心關掉頁面或重新整理，再開同一個網址，資料會自己回來，不用重新加入。</p>
@@ -2180,6 +2269,47 @@
   };
   var fxReduced = !!(window.matchMedia &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  /* ---------- collapsible settings column (desktop) ----------
+     The arrow folds the left column to a 48px icon rail; the choice
+     is remembered on this device. On phones the bar is hidden by CSS
+     and the single-column layout is untouched, whatever is stored. */
+  var sidebarCollapsed =
+    document.documentElement.getAttribute("data-sidebar-collapsed") === "1";
+  function applySidebar(){
+    if (sidebarCollapsed)
+      document.documentElement.setAttribute("data-sidebar-collapsed", "1");
+    else
+      document.documentElement.removeAttribute("data-sidebar-collapsed");
+    var btn = $("sidebarToggleBtn");
+    btn.setAttribute("aria-expanded", sidebarCollapsed ? "false" : "true");
+    btn.setAttribute("aria-label", sidebarCollapsed ? "展開設定欄" : "收合設定欄");
+    btn.title = sidebarCollapsed ? "展開設定欄" : "收合設定欄";
+  }
+  function setSidebarCollapsed(collapsed, save){
+    sidebarCollapsed = !!collapsed;
+    applySidebar();
+    if (save){
+      try {
+        localStorage.setItem("photo-rename-sidebar-collapsed",
+          sidebarCollapsed ? "1" : "0");
+      } catch (e) {}
+    }
+  }
+  $("sidebarToggleBtn").addEventListener("click", function(){
+    setSidebarCollapsed(!sidebarCollapsed, true);
+  });
+  Array.prototype.forEach.call(
+    document.querySelectorAll(".sidebar-rail button"), function(btn){
+      btn.addEventListener("click", function(){
+        setSidebarCollapsed(false, true);
+        var target = $(btn.getAttribute("data-target"));
+        if (target) target.scrollIntoView({
+          behavior: fxReduced ? "auto" : "smooth", block: "start"
+        });
+      });
+    });
+  applySidebar();
   var fx = {
     canvas: $("fxCanvas"), ctx: null, raf: 0, w: 0, h: 0, groundY: 0,
     flies: [], bubbles: [], drops: [], ripples: [],
@@ -4626,7 +4756,9 @@
       localStorage.removeItem("photo-rename-total");
       localStorage.removeItem("photo-rename-comments-v1");
       localStorage.removeItem("photo-rename-usage-v1");
+      localStorage.removeItem("photo-rename-sidebar-collapsed");
     } catch (e) {}
+    setSidebarCollapsed(false, false);
     if (typeof resetCommunity === "function") resetCommunity();
     state.lang = "zh"; state.favThemes = []; state.btnColor = "";
     renamedTotal = 0; updateAchievements();
@@ -5326,6 +5458,9 @@
     }, fxReduced ? 700 : 2300); // let the opening print animation finish first
   }
   function startTour(){
+    // The tour points at cards in the settings column; make sure the
+    // desktop column is expanded so the highlight has something to show.
+    if (sidebarCollapsed) setSidebarCollapsed(false, true);
     tourOpen = true;
     var tour = $("tour");
     tour.hidden = false;
@@ -8965,6 +9100,7 @@ loadAdminData();
     "海底氣泡（動畫）": "Underwater bubbles (animated)",
     "下雨（動畫）": "Rain (animated)",
     "加入照片": "Add photos",
+    "設定欄": "Settings",
     "設定主檔名": "Set main names",
     "預覽確認": "Preview",
     "一鍵下載": "Download",
@@ -9425,6 +9561,21 @@ loadAdminData();
     "下載選項": "Download options",
     "收起下載列": "Collapse download bar",
     "展開下載列": "Expand download bar",
+    "收合設定欄": "Collapse settings panel",
+    "展開設定欄": "Expand settings panel",
+    "設定欄捷徑": "Settings shortcuts",
+    "加入照片": "Add photos",
+    "設定主檔名": "Set main names",
+    "下載前一鍵壓縮": "One-tap compression before download",
+    "自動保存": "Auto-save",
+    "加到主畫面": "Add to home screen",
+    "我的工具箱": "My toolbox",
+    "展開並前往：加入照片": "Expand and go to: Add photos",
+    "展開並前往：設定主檔名": "Expand and go to: Set main names",
+    "展開並前往：下載前一鍵壓縮": "Expand and go to: One-tap compression before download",
+    "展開並前往：自動保存（這台裝置）": "Expand and go to: Auto-save (this device)",
+    "展開並前往：加到主畫面（像 App 一樣）": "Expand and go to: Add to home screen (like an app)",
+    "展開並前往：我的工具箱": "Expand and go to: My toolbox",
     "放大預覽照片": "Enlarged photo preview",
     "關閉放大預覽": "Close enlarged preview",
     "上一張": "Previous photo",
