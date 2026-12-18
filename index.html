@@ -540,6 +540,140 @@
   .point-bar .fac-controls{margin-top:9px}
   .point-bar .hint{color:var(--muted);font-size:12.5px;line-height:1.65;margin:9px 0 0}
   .point-bar .hint b{color:var(--ink)}
+  /* 匯入 XYZ：按鈕列、對照結果清單（未對到排最前面、可直接改） */
+  .xyz-controls{
+    display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:9px;
+  }
+  .xyz-controls .fac-lab{font-size:12.5px;font-weight:900;color:var(--ink);white-space:nowrap}
+  .xyz-status{color:var(--muted);font-size:12.5px;font-weight:700;line-height:1.6}
+  .xyz-status b{color:var(--ink)}
+  .xyz-status .warn{color:var(--amber);font-weight:900}
+  .xyz-panel{margin-top:9px}
+  .xyz-panel[hidden]{display:none}
+  .xyz-list{
+    display:grid;gap:6px;max-height:340px;overflow-y:auto;overscroll-behavior:contain;
+    padding:2px;
+  }
+  .xyz-row{
+    display:grid;grid-template-columns:minmax(96px,1.15fr) repeat(3,minmax(84px,1fr)) auto auto;
+    gap:6px;align-items:center;background:var(--panel);border:1px solid var(--line);
+    border-radius:10px;padding:7px 8px;
+  }
+  .xyz-row.unmatched{background:var(--amber-soft);border-color:var(--amber)}
+  .xyz-row input{
+    width:100%;min-width:0;min-height:38px;background:var(--panel2);
+    border:1px solid var(--line);border-radius:8px;padding:6px 8px;
+    font-size:13.5px;outline:none;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  .xyz-row input:focus{border-color:var(--accent);background:var(--panel)}
+  .xyz-row input.invalid{border-color:var(--danger);background:var(--danger-soft)}
+  .xyz-match{
+    flex:none;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:900;
+    background:var(--accent-soft);color:var(--accent);white-space:nowrap;text-align:center;
+  }
+  .xyz-row.unmatched .xyz-match{background:var(--panel);color:var(--amber);border:1px solid var(--amber)}
+  .xyz-del{
+    width:36px;height:36px;min-height:36px;border:1px solid transparent;background:transparent;
+    border-radius:8px;color:var(--muted);font-size:16px;line-height:1;padding:0;
+  }
+  .xyz-del:hover{color:var(--danger);border-color:var(--danger)}
+  .xyz-head{
+    display:grid;grid-template-columns:minmax(96px,1.15fr) repeat(3,minmax(84px,1fr)) auto auto;
+    gap:6px;padding:0 8px 2px;color:var(--muted);font-size:12px;font-weight:900;
+  }
+  .xyz-head span:last-child{width:36px}
+  @media (max-width:640px){
+    .xyz-row{grid-template-columns:1fr 1fr 1fr;padding:8px}
+    .xyz-row .xyz-code{grid-column:1/-1}
+    .xyz-match{grid-column:1/3}
+    .xyz-del{justify-self:end}
+    .xyz-head{display:none}
+  }
+  /* 每組展開後的 X/Y/Z 手動修改列 */
+  .xyz-group-controls{
+    display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 8px 4px 42px;
+    letter-spacing:0;font-weight:700;
+  }
+  .group-sep.is-closed .xyz-group-controls{display:none}
+  .xyz-group-controls .fac-lab{font-size:12.5px;font-weight:900;color:var(--ink);white-space:nowrap}
+  .xyz-group-controls label{
+    display:inline-flex;align-items:center;gap:5px;font-size:12.5px;
+    font-weight:900;color:var(--muted);white-space:nowrap;
+  }
+  .xyz-group-controls input{
+    width:128px;min-height:40px;background:var(--panel2);border:1px solid var(--line);
+    border-radius:8px;padding:7px 9px;font-size:13.5px;outline:none;
+  }
+  .xyz-group-controls input:focus{border-color:var(--accent);background:var(--panel)}
+  .xyz-group-controls input.invalid{border-color:var(--danger);background:var(--danger-soft)}
+  .group-badge.xyz{background:var(--panel);color:var(--accent);border:1px solid var(--accent)}
+  .group-badge.xyz.missing{color:var(--amber);border-color:var(--amber)}
+  @media (max-width:560px){
+    .xyz-group-controls{margin-left:8px;margin-right:0}
+    .xyz-group-controls label{flex:1 1 30%}
+    .xyz-group-controls input{width:100%;min-width:0}
+  }
+  /* 匯入 XYZ 欄位對應視窗：每一欄一張卡，手機自動換行不橫捲 */
+  .xyz-import{
+    position:fixed;inset:0;z-index:93;display:flex;align-items:center;justify-content:center;
+    background:rgba(5,15,20,.5);padding:16px;
+    padding-bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  .xyz-import[hidden]{display:none}
+  .xyz-import-card{
+    width:min(860px,100%);max-height:calc(100dvh - 48px);overflow-y:auto;overscroll-behavior:contain;
+    background:var(--panel-solid);color:var(--ink);border:1px solid var(--line);
+    border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.35);padding:20px 18px 16px;
+  }
+  .xyz-import-card h3{margin:0 0 6px;font-size:19px}
+  .xyz-import-sub{margin:0;color:var(--muted);font-size:13.5px;line-height:1.65}
+  .xyz-import-sub b{color:var(--ink)}
+  .xyz-import-opts{
+    display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:12px;
+    font-size:13.5px;font-weight:700;
+  }
+  .xyz-import-opts label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+  .xyz-import-opts input[type="checkbox"],.xyz-import-opts input[type="radio"]{
+    width:19px;height:19px;accent-color:var(--accent);margin:0;cursor:pointer;
+  }
+  .xyz-import-opts select{
+    min-height:38px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    border-radius:8px;padding:5px 8px;font-size:13.5px;font-weight:700;cursor:pointer;max-width:100%;
+  }
+  .xyz-cols{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));
+    gap:10px;margin-top:14px;
+  }
+  .xyz-col{
+    border:1px solid var(--line);border-radius:12px;background:var(--panel2);
+    padding:10px;display:flex;flex-direction:column;gap:7px;min-width:0;
+  }
+  .xyz-col.assigned{border-color:var(--accent);background:var(--accent-soft)}
+  .xyz-col-title{font-size:13px;font-weight:900}
+  .xyz-col-head{
+    font-size:13.5px;font-weight:900;color:var(--accent);overflow-wrap:anywhere;min-height:1.4em;
+  }
+  .xyz-col-values{
+    margin:0;padding:0;list-style:none;color:var(--muted);font-size:13px;line-height:1.75;
+    overflow-wrap:anywhere;
+  }
+  .xyz-col select{
+    width:100%;min-height:42px;border:1px solid var(--line);background:var(--panel);
+    color:var(--ink);border-radius:8px;padding:7px 8px;font-size:14px;font-weight:900;cursor:pointer;
+  }
+  .xyz-col select:focus{border-color:var(--accent);outline:none}
+  .xyz-import-summary{
+    margin-top:14px;background:var(--accent-soft);border-radius:10px;padding:10px 12px;
+    font-size:13.5px;line-height:1.65;font-weight:700;
+  }
+  .xyz-import-summary.warn{background:var(--amber-soft);color:var(--amber)}
+  .xyz-import-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
+  .xyz-import-actions .btn{min-height:46px;padding:10px 18px}
+  .xyz-import-actions .btn:disabled{opacity:.45;cursor:not-allowed}
+  @media (prefers-reduced-motion:no-preference){
+    .xyz-import-card{animation:dl-done-in .25s ease}
+  }
   .empty{padding:34px 20px;text-align:center;color:var(--muted);line-height:1.8;font-size:14.5px}
   .empty .exmap{display:inline-block;text-align:left;margin-top:10px;font-size:13.5px;line-height:2}
   .empty .exmap b{color:var(--amber)}
@@ -2249,7 +2383,15 @@
           <button class="btn small" type="button" id="facApplyAllBtn">套用到全部組</button>
           <button class="btn small primary" type="button" id="pointXlsxBtn">下載實測點位 Excel</button>
         </div>
-        <p class="hint">在上方選好設施類型，會自動套用到全部組；也可以展開下方某一組，在組名下方自己選設施類型，選完類別碼會自動帶出。匯出時：<b>編號</b>＝主檔名、<b>ID</b>＝主檔名-中綴（例如 ZS-DN300-1，中綴留白就只有主檔名）、<b>施測方式</b>自動填「衛星定位儀」、<b>測量日期</b>用每組第 1 張照片的拍攝／截圖日期（西元/月/日）、<b>遠照／近照／測量坐標讀數</b>＝每組第 1／2／3 張改名後的檔名；點號順序保留範本公式；所有公式欄位都寫入快取值，Excel 2010 開啟也能完整呈現每一欄，不重算也看得到。X(E)、Y(N)、Z(H)、測量紀錄、標案名稱留空，匯出後在 Excel 裡填。</p>
+        <div class="xyz-controls">
+          <span class="fac-lab">坐標 XYZ</span>
+          <button class="btn small" type="button" id="xyzImportBtn">匯入 XYZ 檔案</button>
+          <button class="btn small danger" type="button" id="xyzClearBtn" hidden>清除 XYZ</button>
+          <input type="file" id="xyzFileInput" accept=".txt,.csv,.xlsx,text/plain,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+          <span class="xyz-status" id="xyzStatus" role="status">還沒匯入 XYZ：選 .txt、.csv 或 .xlsx 檔（裡面有編號、X、Y、Z），會照編號或 ID 自動對到每一組。</span>
+        </div>
+        <div class="xyz-panel" id="xyzPanel" hidden></div>
+        <p class="hint">在上方選好設施類型，會自動套用到全部組；也可以展開下方某一組，在組名下方自己選設施類型，選完類別碼會自動帶出。匯出時：<b>編號</b>＝主檔名、<b>ID</b>＝主檔名-中綴（例如 ZS-DN300-1，中綴留白就只有主檔名）、<b>施測方式</b>自動填「衛星定位儀」、<b>測量日期</b>用每組第 1 張照片的拍攝／截圖日期（西元/月/日）、<b>遠照／近照／測量坐標讀數</b>＝每組第 1／2／3 張改名後的檔名；點號順序保留範本公式；所有公式欄位都寫入快取值，Excel 2010 開啟也能完整呈現每一欄，不重算也看得到。按「匯入 XYZ 檔案」選 .txt、.csv 或 .xlsx（逗號、空白、Tab 分隔都可以，欄位順序不同也能自己指定哪一欄是編號、X、Y、Z；有標題列會自動認），匯入後照編號（主檔名）或 ID（主檔名-中綴）自動對到每一組，X(E)、Y(N)、Z(H) 直接填入匯出的 Excel；沒對到的會列在上方清單，可以直接改編號或坐標，展開某一組也能手動改該組的 XYZ。匯入的 XYZ 會自動保存。測量紀錄、標案名稱留空，匯出後在 Excel 裡填。</p>
         <span class="paste-status" id="facStatus" role="status"></span>
       </div>
       <p class="drag-hint" id="dragHint" hidden><b>拖曳換組：</b>按住每張照片左邊的 ⠿ 拖（電腦也可以直接拖整列），拖到另一組的組別標題或照片上放開，主檔名就跟著換成那一組的；被擠到的照片會依序往後排。收合中的組也可以直接拖到它的組名上放開。</p>
@@ -2284,7 +2426,7 @@
         <p><b>分組收合</b>：照片預設每一組收起來，只顯示組名、主檔名、張數與新檔名，頁面不會拉得太長；點某一組就展開那組的照片（其他組自動收合），再點一次收起來，也可以按清單上方的「全部展開」或「全部收合」。收合時組名旁邊的勾選框可以一次勾選或取消整組，已勾選幾張、撞名與設施類型也會顯示在組名旁邊；改名、預覽、下載、勾選與拖曳換組都照常，手機版與電腦版都一樣。</p>
         <p><b>點縮圖可以放大看</b>，確認沒選錯張再下載；放大時可以按左右箭頭（或滑動）換上一張／下一張，點照片本身可以再放大，右上角也能直接下載那一張。一次加很多張（例如 100 張以上）時，縮圖會先顯示小圖、慢慢載入，捲到哪裡載到哪裡，不會卡住。</p>
         <p><b>對照表下載 Excel</b>：下載選單裡的「下載 Excel 對照表」會直接下載 .xlsx，內容有原始檔名、新檔名、大小與格式（原始與下載後都有），還有合計，方便對帳；ZIP 裡也會附同一份 Excel 對照表（另外還有 CSV 版）。</p>
-        <p><b>實測點位 Excel</b>：預覽上方「實測點位 Excel」可以一鍵把設施類型套用到全部組，展開某一組後也能在組名下方自己搜尋、選擇設施類型（類別碼自動帶出）；按「下載實測點位 Excel」會照範本匯出 .xlsx（使用說明、專案設定、類別碼總表、輸入表、實測點位資料表都在，原公式保留），每一組照片在「輸入表」是一列，編號、ID、設施類型、施測方式、測量日期與遠照／近照／讀數檔名都自動填好，坐標等留空的欄位匯出後再填。</p>
+        <p><b>實測點位 Excel</b>：預覽上方「實測點位 Excel」可以一鍵把設施類型套用到全部組，展開某一組後也能在組名下方自己搜尋、選擇設施類型（類別碼自動帶出）；按「下載實測點位 Excel」會照範本匯出 .xlsx（使用說明、專案設定、類別碼總表、輸入表、實測點位資料表都在，原公式保留），每一組照片在「輸入表」是一列，編號、ID、設施類型、施測方式、測量日期與遠照／近照／讀數檔名都自動填好。按「匯入 XYZ 檔案」可選 .txt、.csv 或 .xlsx（逗號、空白、Tab 分隔都可以，欄位順序不同也能自己指定哪一欄是編號、X、Y、Z，有標題列會自動認），匯入後照編號（主檔名）或 ID（主檔名-中綴）自動對到每一組，X(E)、Y(N)、Z(H) 直接填入 Excel，不用再手填；沒對到的會列出來，可以直接改編號或坐標，展開某一組也能手動改該組的 XYZ，匯入的 XYZ 會自動保存。</p>
         <p id="saveHint"></p>
       </div>
     </section>
@@ -2431,6 +2573,21 @@
   <span class="medal" id="badgeToastMedal" aria-hidden="true">🥉</span>
   <b id="badgeToastTitle">解鎖成就徽章！</b>
   <span id="badgeToastText"></span>
+</div>
+
+<!-- 匯入 XYZ：先看每一欄內容，再指定哪一欄是編號／X／Y／Z -->
+<div class="xyz-import" id="xyzImport" hidden>
+  <div class="xyz-import-card" role="dialog" aria-modal="true" aria-labelledby="xyzImportTitle">
+    <h3 id="xyzImportTitle">匯入 XYZ 檔案</h3>
+    <p class="xyz-import-sub" id="xyzImportSub"></p>
+    <div class="xyz-import-opts" id="xyzImportOpts"></div>
+    <div class="xyz-cols" id="xyzImportCols"></div>
+    <div class="xyz-import-summary" id="xyzImportSummary" role="status"></div>
+    <div class="xyz-import-actions">
+      <button class="btn" type="button" id="xyzImportCancelBtn">取消</button>
+      <button class="btn primary" type="button" id="xyzImportOkBtn">確認匯入</button>
+    </div>
+  </div>
 </div>
 
 <div class="dl-done" id="dlDone" hidden>
@@ -2863,6 +3020,8 @@
     mode: "manual",       // manual | auto
     suffixes: [],         // one entry per position in a group; "" = no suffix
     facilities: [],       // 設施類型 per group ("" = not chosen yet)
+    xyzEntries: [],       // imported / hand-edited XYZ rows {id, code, x, y, z}
+    xyzFileName: "",      // last XYZ file imported (shown in the status line)
     sep: ".",
     extMode: "lower",
     outFormat: "keep",    // keep | jpeg | png | webp (副檔名輸出格式)
@@ -3545,6 +3704,876 @@
     if (main && infix) return main + "-" + infix;
     return main || infix || "";
   }
+
+  /* ---------- 匯入 XYZ：編號對照每一組 ----------
+     Imported rows live in state.xyzEntries as {id, code, x, y, z}
+     (x/y/z kept as typed text; only valid numbers are exported).
+     Matching is recomputed from the current groups every time, so
+     filling in main names / infixes later, or fixing a code in the
+     list, re-matches at once:
+       1. code = ID （主檔名-中綴）, in file order;
+       2. code = 主檔名 only, in file order onto the still-unmatched
+          groups with that main name (a file whose 編號 column repeats
+          CE06 for every point therefore lands point by point).
+     Rows that match nothing stay listed (orange) and editable
+     instead of being dropped, and every group heading can also be
+     hand-edited. Entries auto-save with the rest of the snapshot. */
+  var xyzSeq = 0;
+  function xyzNewId(){
+    xyzSeq++;
+    return "xyz-" + Date.now().toString(36) + "-" + xyzSeq;
+  }
+  function xyzHalfWidth(s){
+    return String(s == null ? "" : s).replace(/[０-９Ａ-Ｚａ-ｚ．－]/g, function(ch){
+      return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0);
+    }).replace(/−/g, "-");
+  }
+  function xyzNormCode(s){
+    return xyzHalfWidth(s).trim().replace(/^["']|["']$/g, "")
+      .replace(/\s+/g, "").toUpperCase();
+  }
+  function xyzCleanNumberText(s){
+    return xyzHalfWidth(s).trim().replace(/,/g, "").replace(/\s+/g, "");
+  }
+  function xyzNumber(s){
+    var t = xyzCleanNumberText(s);
+    if (!/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(t)) return null;
+    var n = Number(t);
+    return isFinite(n) ? n : null;
+  }
+  function xyzComplete(entry){
+    return !!entry && xyzNumber(entry.x) !== null &&
+      xyzNumber(entry.y) !== null && xyzNumber(entry.z) !== null;
+  }
+  function xyzGroupKeys(){
+    var p = plan(), gs = groupSize(), total = state.files.length;
+    var groups = total ? Math.ceil(total / gs) : 0, out = [];
+    for (var g = 0; g < groups; g++){
+      var first = p[g * gs];
+      out.push({ main: first.main, infix: first.infix,
+                 id: pointIdFor(first.main, first.infix) });
+    }
+    return out;
+  }
+  function xyzAssignment(){
+    var keys = xyzGroupKeys();
+    var byGroup = {}, byEntry = {}, claimed = {};
+    function claim(entry, g){
+      byGroup[g] = entry; byEntry[entry.id] = g; claimed[g] = true;
+    }
+    // Hand-typed rows for a group with no main name yet have no code
+    // to match on; they stay pinned to that group until a code is typed.
+    state.xyzEntries.forEach(function(entry){
+      if (!xyzNormCode(entry.code) && entry.manualGroup != null &&
+          entry.manualGroup < keys.length && !claimed[entry.manualGroup]){
+        claim(entry, entry.manualGroup);
+      }
+    });
+    // Pass 1: code = ID （主檔名-中綴）.
+    state.xyzEntries.forEach(function(entry){
+      if (byEntry[entry.id] != null) return;
+      var code = xyzNormCode(entry.code);
+      if (!code) return;
+      for (var g = 0; g < keys.length; g++){
+        if (!claimed[g] && keys[g].id && xyzNormCode(keys[g].id) === code){
+          claim(entry, g); return;
+        }
+      }
+    });
+    // Pass 2: code = 主檔名 only, in order onto unmatched groups.
+    state.xyzEntries.forEach(function(entry){
+      if (byEntry[entry.id] != null) return;
+      var code = xyzNormCode(entry.code);
+      if (!code) return;
+      for (var g = 0; g < keys.length; g++){
+        if (!claimed[g] && keys[g].main &&
+            xyzNormCode(keys[g].main) === code){
+          claim(entry, g); return;
+        }
+      }
+    });
+    var unmatched = state.xyzEntries.filter(function(entry){
+      return byEntry[entry.id] == null;
+    });
+    var missing = [];
+    keys.forEach(function(_, g){
+      if (!xyzComplete(byGroup[g])) missing.push(g);
+    });
+    return { keys: keys, byGroup: byGroup, byEntry: byEntry,
+             unmatched: unmatched, missing: missing };
+  }
+  function xyzEntryById(id){
+    for (var i = 0; i < state.xyzEntries.length; i++){
+      if (state.xyzEntries[i].id === id) return state.xyzEntries[i];
+    }
+    return null;
+  }
+  function xyzInvalidCount(){
+    var n = 0;
+    state.xyzEntries.forEach(function(entry){
+      ["x", "y", "z"].forEach(function(f){
+        if (String(entry[f] || "").trim() !== "" && xyzNumber(entry[f]) === null) n++;
+      });
+    });
+    return n;
+  }
+  function updateXyzStatus(assignment){
+    var a = assignment || xyzAssignment();
+    var total = state.xyzEntries.length;
+    var matched = total - a.unmatched.length;
+    $("xyzClearBtn").hidden = !total;
+    if (!total){
+      $("xyzStatus").textContent =
+        "還沒匯入 XYZ：選 .txt、.csv 或 .xlsx 檔（裡面有編號、X、Y、Z），會照編號或 ID 自動對到每一組。";
+      return a;
+    }
+    var head = state.xyzFileName
+      ? "已匯入 " + total + " 筆 XYZ（" + state.xyzFileName + "）："
+      : "目前有 " + total + " 筆 XYZ：";
+    var parts = [];
+    if (a.unmatched.length){
+      parts.push("對到 " + matched + " 組，未對到 " + a.unmatched.length +
+        " 筆（下方橘色列，改編號就會重新對照）");
+    } else {
+      parts.push("全部對到 " + matched + " 組");
+    }
+    if (a.missing.length){
+      parts.push("還有 " + a.missing.length + " 組沒有完整 XYZ");
+    } else if (a.keys.length) {
+      parts.push("每一組都有完整 XYZ");
+    }
+    var invalid = xyzInvalidCount();
+    if (invalid){
+      parts.push("有 " + invalid + " 個坐標不是數字，匯出時會留空，請改成數字");
+    }
+    $("xyzStatus").textContent = head + parts.join("；") +
+      "。下方可以直接改編號或坐標，展開某一組也能改該組的 XYZ，改完自動保存。";
+    return a;
+  }
+  // The editable XYZ list under the import button: unmatched rows
+  // first (orange), then matched rows in group order.
+  function renderXyzPanel(){
+    var panel = $("xyzPanel");
+    var a = updateXyzStatus();
+    if (!state.xyzEntries.length){
+      panel.hidden = true;
+      panel.innerHTML = "";
+      return a;
+    }
+    var ordered = a.unmatched.slice();
+    Object.keys(a.byGroup).map(Number).sort(function(m, n){ return m - n; })
+      .forEach(function(g){ ordered.push(a.byGroup[g]); });
+    var html = '<div class="xyz-head" aria-hidden="true"><span>編號</span>' +
+      '<span>X(E)</span><span>Y(N)</span><span>Z(H)</span><span>對到組別</span><span></span></div>' +
+      '<div class="xyz-list">';
+    ordered.forEach(function(entry){
+      var g = a.byEntry[entry.id];
+      var matched = g != null;
+      html += '<div class="xyz-row' + (matched ? "" : " unmatched") +
+        '" data-entry-id="' + esc(entry.id) + '">' +
+        '<input type="text" class="xyz-code" data-field="code" value="' +
+          esc(entry.code || "") + '" placeholder="編號或 ID" autocomplete="off" ' +
+          'spellcheck="false" aria-label="XYZ 編號（目前 ' + esc(entry.code || "空白") + '）">';
+      ["x", "y", "z"].forEach(function(f){
+        var label = f === "x" ? "X(E)" : (f === "y" ? "Y(N)" : "Z(H)");
+        var bad = String(entry[f] || "").trim() !== "" && xyzNumber(entry[f]) === null;
+        html += '<input type="text" inputmode="decimal" data-field="' + f +
+          '" value="' + esc(entry[f] || "") + '" placeholder="' + label +
+          '" autocomplete="off" spellcheck="false" class="' + (bad ? "invalid" : "") +
+          '" aria-label="編號 ' + esc(entry.code || "空白") + ' 的 ' + label + '">';
+      });
+      html += '<span class="xyz-match">' +
+        (matched ? "第 " + (g + 1) + " 組" : "未對到") + '</span>' +
+        '<button type="button" class="xyz-del" data-xyz-del="' + esc(entry.id) +
+        '" aria-label="刪除這筆 XYZ（' + esc(entry.code || "空白") + '）" title="刪除這筆 XYZ">✕</button>' +
+        '</div>';
+    });
+    html += "</div>";
+    panel.innerHTML = html;
+    panel.hidden = false;
+    return a;
+  }
+  // Refresh match chips / row colours in place (no rebuild, so the
+  // input being typed in keeps focus and cursor).
+  function syncXyzPanelMatches(){
+    var a = updateXyzStatus();
+    Array.prototype.forEach.call(
+      document.querySelectorAll("#xyzPanel .xyz-row"), function(row){
+        var g = a.byEntry[row.getAttribute("data-entry-id")];
+        var matched = g != null;
+        row.classList.toggle("unmatched", !matched);
+        var chip = row.querySelector(".xyz-match");
+        if (chip) chip.textContent = matched ? "第 " + (g + 1) + " 組" : "未對到";
+      });
+    return a;
+  }
+  function syncXyzBadges(assignment){
+    var a = assignment || xyzAssignment();
+    Array.prototype.forEach.call(
+      document.querySelectorAll("#rows .group-sep"), function(sep){
+        var g = parseInt(sep.getAttribute("data-group"), 10);
+        var badge = sep.querySelector(".group-badge.xyz");
+        if (!state.xyzEntries.length){
+          if (badge) badge.remove();
+          return;
+        }
+        var entry = a.byGroup[g];
+        var text = xyzComplete(entry) ? "XYZ ✓"
+          : (entry ? "XYZ 未完整" : "XYZ 未填");
+        if (!badge){
+          badge = document.createElement("span");
+          var head = sep.querySelector(".group-head-row");
+          var sel = sep.querySelector(".group-sel");
+          if (head) head.insertBefore(badge, sel || null);
+        }
+        badge.className = "group-badge xyz" + (xyzComplete(entry) ? "" : " missing");
+        badge.textContent = text;
+      });
+  }
+  function xyzAfterChange(rebuildPanel){
+    markUserInteracted();
+    if (rebuildPanel) renderXyzPanel();
+    else syncXyzPanelMatches();
+    syncXyzBadges();
+    scheduleSave();
+  }
+  // Editing one group's XYZ in its expanded heading: update the row
+  // matched to that group, or start a hand-typed row for it.
+  function setGroupXyz(g, field, value){
+    var a = xyzAssignment();
+    var entry = a.byGroup[g];
+    if (!entry){
+      var key = a.keys[g] || { main: "", id: "" };
+      entry = { id: xyzNewId(), code: key.id || key.main || "",
+                x: "", y: "", z: "", manual: true,
+                manualGroup: key.id || key.main ? null : g };
+      state.xyzEntries.push(entry);
+    }
+    entry[field] = value;
+    if (entry.manual && !entry.code &&
+        !String(entry.x).trim() && !String(entry.y).trim() &&
+        !String(entry.z).trim()){
+      state.xyzEntries = state.xyzEntries.filter(function(e){ return e !== entry; });
+    }
+    // Mirror the value into the list row without rebuilding it.
+    var input = document.querySelector(
+      '#xyzPanel .xyz-row[data-entry-id="' + entry.id + '"] input[data-field="' + field + '"]');
+    if (input && input.value !== value) input.value = value;
+    if (input) input.classList.toggle("invalid",
+      String(value).trim() !== "" && xyzNumber(value) === null);
+    xyzAfterChange(!input);
+  }
+
+
+  /* ---------- 匯入 XYZ 檔案：txt / csv / xlsx ----------
+     Text files: comma, tab or whitespace separated (semicolon too),
+     quoted CSV fields honoured, UTF-8 / Big5 / UTF-16 decoded.
+     xlsx: read with the same unzipper as the template export
+     (shared strings, inline strings, formula cached values).
+     Either way the user first sees every column's contents and
+     assigns which column is 編號 / X / Y / Z, so any column order
+     works; a header row naming 編號、X、Y、Z、X(E)、Y(N)、Z(H)
+     (or ID) is recognised and pre-assigned. */
+  var XYZ_HEADER_ALIASES = {
+    code: ["編號", "編号", "點號", "點名", "測點", "測點編號", "樁號", "名稱",
+           "CODE", "POINT", "NAME", "NO", "NUMBER"],
+    id: ["ID"],
+    x: ["X", "X(E)", "XE", "E", "東距", "X坐標", "X座標", "坐標X", "座標X"],
+    y: ["Y", "Y(N)", "YN", "N", "北距", "Y坐標", "Y座標", "坐標Y", "座標Y"],
+    z: ["Z", "Z(H)", "ZH", "H", "高程", "高度", "Z坐標", "Z座標", "坐標Z", "座標Z"]
+  };
+  function xyzHeaderRole(cell){
+    var t = xyzHalfWidth(cell).trim().replace(/\s+/g, "").toUpperCase();
+    if (!t) return "";
+    var roles = ["code", "id", "x", "y", "z"];
+    for (var i = 0; i < roles.length; i++){
+      if (XYZ_HEADER_ALIASES[roles[i]].indexOf(t) >= 0) return roles[i];
+    }
+    return "";
+  }
+  // Find a header row among the first few rows (a title line above
+  // it is skipped). ID wins over 編號 when both exist: ID is unique
+  // per point, 編號 repeats for a whole pipeline.
+  function xyzDetectHeader(rows){
+    var best = null;
+    for (var r = 0; r < Math.min(rows.length, 6); r++){
+      var mapping = { code: -1, x: -1, y: -1, z: -1 }, idCol = -1, hits = 0;
+      rows[r].forEach(function(cell, c){
+        var role = xyzHeaderRole(cell);
+        if (!role) return;
+        hits++;
+        if (role === "id"){ if (idCol < 0) idCol = c; }
+        else if (mapping[role] < 0) mapping[role] = c;
+      });
+      var roles = ["code", "x", "y", "z"].filter(function(k){
+        return mapping[k] >= 0;
+      }).length + (idCol >= 0 && mapping.code < 0 ? 1 : 0);
+      if (roles >= 3 || (roles >= 2 && (mapping.code >= 0 || idCol >= 0))){
+        if (idCol >= 0) mapping.code = idCol;
+        if (!best || roles > best.roles){
+          best = { row: r, mapping: mapping, roles: roles };
+        }
+      }
+    }
+    return best;
+  }
+  function xyzColumnNumericRatio(rows, col, startRow){
+    var seen = 0, numeric = 0;
+    for (var r = startRow; r < rows.length; r++){
+      var v = String(rows[r][col] == null ? "" : rows[r][col]).trim();
+      if (!v) continue;
+      seen++;
+      if (xyzNumber(v) !== null) numeric++;
+    }
+    return seen ? numeric / seen : 0;
+  }
+  // Fill any unassigned role: 編號 takes the first mostly-non-numeric
+  // column, X/Y/Z take the remaining numeric columns in order. The
+  // user still confirms (and can change) every column in the dialog.
+  function xyzGuessMapping(rows, mapping, startRow){
+    var cols = 0;
+    rows.forEach(function(row){ cols = Math.max(cols, row.length); });
+    var used = {};
+    ["code", "x", "y", "z"].forEach(function(k){
+      if (mapping[k] >= 0) used[mapping[k]] = true;
+    });
+    if (mapping.code < 0){
+      for (var c = 0; c < cols; c++){
+        if (!used[c] && xyzColumnNumericRatio(rows, c, startRow) < 0.5){
+          mapping.code = c; used[c] = true; break;
+        }
+      }
+      if (mapping.code < 0){
+        for (var c2 = 0; c2 < cols; c2++){
+          if (!used[c2]){ mapping.code = c2; used[c2] = true; break; }
+        }
+      }
+    }
+    ["x", "y", "z"].forEach(function(k){
+      if (mapping[k] >= 0) return;
+      for (var c = 0; c < cols; c++){
+        if (!used[c] && xyzColumnNumericRatio(rows, c, startRow) >= 0.5){
+          mapping[k] = c; used[c] = true; return;
+        }
+      }
+      for (var c2 = 0; c2 < cols; c2++){
+        if (!used[c2]){ mapping[k] = c2; used[c2] = true; return; }
+      }
+    });
+    return mapping;
+  }
+  function xyzDecodeText(buf){
+    var bytes = new Uint8Array(buf);
+    if (bytes.length >= 2 && bytes[0] === 0xFF && bytes[1] === 0xFE){
+      return new TextDecoder("utf-16le").decode(buf);
+    }
+    if (bytes.length >= 2 && bytes[0] === 0xFE && bytes[1] === 0xFF){
+      return new TextDecoder("utf-16be").decode(buf);
+    }
+    try {
+      return new TextDecoder("utf-8", { fatal: true }).decode(buf);
+    } catch (e) {
+      try { return new TextDecoder("big5").decode(buf); }
+      catch (e2) { return new TextDecoder("utf-8").decode(buf); }
+    }
+  }
+  // CSV-style parse for one delimiter (quotes, escaped quotes,
+  // quoted line breaks all honoured).
+  function xyzParseDelimited(text, delim){
+    var rows = [], row = [], cell = "", inQuotes = false;
+    var s = String(text).replace(/^\uFEFF/, "");
+    for (var i = 0; i < s.length; i++){
+      var ch = s[i];
+      if (inQuotes){
+        if (ch === '"'){
+          if (s[i + 1] === '"'){ cell += '"'; i++; }
+          else inQuotes = false;
+        } else cell += ch;
+      } else if (ch === '"' && cell === ""){
+        inQuotes = true;
+      } else if (ch === delim){
+        row.push(cell); cell = "";
+      } else if (ch === "\n" || ch === "\r"){
+        if (ch === "\r" && s[i + 1] === "\n") i++;
+        row.push(cell); cell = "";
+        rows.push(row); row = [];
+      } else cell += ch;
+    }
+    if (cell !== "" || row.length){ row.push(cell); rows.push(row); }
+    return rows.map(function(r){
+      return r.map(function(c){ return String(c).trim(); });
+    }).filter(function(r){
+      return r.some(function(c){ return c !== ""; });
+    });
+  }
+  function xyzParseText(text){
+    var candidates = [
+      { delim: "\t", label: "Tab" },
+      { delim: ",", label: "逗號" },
+      { delim: ";", label: "分號" }
+    ];
+    var best = null;
+    candidates.forEach(function(cand){
+      var rows = xyzParseDelimited(text, cand.delim);
+      var wide = rows.filter(function(r){ return r.length >= 4; }).length;
+      var score = rows.length ? wide / rows.length : 0;
+      if (!best || score > best.score ||
+          (score === best.score && wide > best.wide)){
+        best = { rows: rows, label: cand.label, score: score, wide: wide };
+      }
+    });
+    if (best && best.score >= 0.5 && best.wide >= 1){
+      return { rows: best.rows, delimiterLabel: best.label };
+    }
+    // Whitespace separated (spaces / tabs mixed).
+    var rows = String(text).replace(/^\uFEFF/, "").split(/\r\n|\r|\n/)
+      .map(function(line){
+        return line.trim().split(/\s+/).map(function(c){
+          return c.replace(/^["']|["']$/g, "");
+        });
+      })
+      .filter(function(r){ return r.length && r.some(function(c){ return c !== ""; }); });
+    return { rows: rows, delimiterLabel: "空白" };
+  }
+  function xyzXmlAttr(tag, name){
+    var m = new RegExp("\\b" + name + '="([^"]*)"').exec(tag);
+    return m ? xmlUnescape(m[1]) : "";
+  }
+  function xyzParseXlsx(bytes){
+    return unzipParts(bytes).then(function(unzipped){
+      var parts = unzipped.parts, decoder = new TextDecoder();
+      function partText(name){
+        return parts[name] ? decoder.decode(parts[name]) : "";
+      }
+      var shared = [];
+      partText("xl/sharedStrings.xml")
+        .replace(/<si>([\s\S]*?)<\/si>/g, function(_, inner){
+          var text = "";
+          inner.replace(/<t[^>]*>([\s\S]*?)<\/t>/g, function(__, t){
+            text += xmlUnescape(t); return "";
+          });
+          shared.push(text);
+          return "";
+        });
+      var rels = {};
+      partText("xl/_rels/workbook.xml.rels")
+        .replace(/<Relationship\b[^>]*>/g, function(tag){
+          rels[xyzXmlAttr(tag, "Id")] = xyzXmlAttr(tag, "Target");
+          return "";
+        });
+      var sheets = [];
+      partText("xl/workbook.xml")
+        .replace(/<sheet\b[^>]*>/g, function(tag){
+          var name = xyzXmlAttr(tag, "name") || "工作表";
+          var target = rels[xyzXmlAttr(tag, "r:id")] || "";
+          var path = target.charAt(0) === "/"
+            ? target.slice(1)
+            : "xl/" + target.replace(/^\.\//, "");
+          path = path.replace("xl/xl/", "xl/");
+          sheets.push({ name: name, path: path });
+          return "";
+        });
+      if (!sheets.length){
+        Object.keys(parts).filter(function(name){
+          return /^xl\/worksheets\/sheet\d+\.xml$/.test(name);
+        }).sort().forEach(function(path, i){
+          sheets.push({ name: "工作表 " + (i + 1), path: path });
+        });
+      }
+      sheets.forEach(function(sheet){
+        var rows = [];
+        partText(sheet.path).replace(/<row\b[^>]*>([\s\S]*?)<\/row>/g,
+          function(_, inner){
+            var cells = [];
+            inner.replace(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g,
+              function(__, attrs, body){
+                var ref = xyzXmlAttr(attrs, "r");
+                var colLetters = (/^([A-Z]+)/.exec(ref) || [])[1] || "";
+                var col = 0;
+                for (var i = 0; i < colLetters.length; i++){
+                  col = col * 26 + (colLetters.charCodeAt(i) - 64);
+                }
+                col = Math.max(0, col - 1);
+                var type = xyzXmlAttr(attrs, "t");
+                var value = "";
+                body = body || "";
+                if (type === "inlineStr"){
+                  body.replace(/<t[^>]*>([\s\S]*?)<\/t>/g, function(___, t){
+                    value += xmlUnescape(t); return "";
+                  });
+                } else {
+                  var vm = /<v>([\s\S]*?)<\/v>/.exec(body);
+                  value = vm ? xmlUnescape(vm[1]) : "";
+                  if (type === "s"){
+                    value = shared[parseInt(value, 10)] || "";
+                  } else if (type === "b"){
+                    value = value === "1" ? "TRUE" : "FALSE";
+                  } else if (type === "e"){
+                    value = "";
+                  }
+                }
+                while (cells.length <= col) cells.push("");
+                cells[col] = String(value).trim();
+                return "";
+              });
+            if (cells.some(function(c){ return c !== ""; })) rows.push(cells);
+            return "";
+          });
+        sheet.rows = rows;
+      });
+      return sheets.filter(function(s){ return s.rows.length; });
+    });
+  }
+
+  var xyzImportState = null;
+  function xyzImportDataStart(){
+    var st = xyzImportState;
+    return st.hasHeader ? st.headerRow + 1 : 0;
+  }
+  function xyzImportPreviewEntries(){
+    var st = xyzImportState, m = st.mapping;
+    var entries = [], skipped = 0, seen = {}, duplicates = 0;
+    if (m.code < 0 || m.x < 0 || m.y < 0 || m.z < 0){
+      return { entries: entries, skipped: 0, duplicates: 0, incomplete: true };
+    }
+    for (var r = xyzImportDataStart(); r < st.rows.length; r++){
+      var row = st.rows[r];
+      var code = String(row[m.code] || "").trim();
+      var x = xyzCleanNumberText(row[m.x] || "");
+      var y = xyzCleanNumberText(row[m.y] || "");
+      var z = xyzCleanNumberText(row[m.z] || "");
+      if (!code && !x && !y && !z) continue;
+      if (!code || xyzNumber(x) === null || xyzNumber(y) === null ||
+          xyzNumber(z) === null){
+        skipped++;
+        continue;
+      }
+      var key = xyzNormCode(code);
+      if (seen[key]) duplicates++;
+      seen[key] = true;
+      entries.push({ id: xyzNewId(), code: code, x: x, y: y, z: z });
+    }
+    return { entries: entries, skipped: skipped,
+             duplicates: duplicates, incomplete: false };
+  }
+  function renderXyzImport(){
+    var st = xyzImportState;
+    if (!st) return;
+    var cols = 0;
+    st.rows.forEach(function(row){ cols = Math.max(cols, row.length); });
+    var start = xyzImportDataStart();
+    var dataRows = Math.max(0, st.rows.length - start);
+    $("xyzImportSub").innerHTML =
+      "檔案 <b class=\"mono\">" + esc(st.fileName) + "</b>：" +
+      (st.kind === "xlsx"
+        ? "Excel 工作表，共 " + dataRows + " 列資料、" + cols + " 欄。"
+        : "分隔符是" + st.delimiterLabel + "，共 " + dataRows + " 列資料、" + cols + " 欄。") +
+      (st.hasHeader
+        ? "已認出標題列，欄位先自動對好，順序不對可以在每一欄下面改。"
+        : "沒有認出標題列，請在每一欄下面指定哪一欄是編號、X、Y、Z。");
+    var opts = "";
+    if (st.sheets && st.sheets.length > 1){
+      opts += '<label>工作表 <select id="xyzSheetSelect" aria-label="選擇工作表">' +
+        st.sheets.map(function(sheet, i){
+          return '<option value="' + i + '"' +
+            (i === st.sheetIndex ? " selected" : "") + '>' +
+            esc(sheet.name) + "</option>";
+        }).join("") + "</select></label>";
+    }
+    opts += '<label><input type="checkbox" id="xyzHeaderCheck"' +
+      (st.hasHeader ? " checked" : "") + '> 第一列是標題列（編號、X、Y、Z）</label>';
+    if (state.xyzEntries.length){
+      opts += '<label><input type="radio" name="xyzImportMode" value="replace"' +
+        (st.mode === "replace" ? " checked" : "") + '> 取代目前的 XYZ</label>' +
+        '<label><input type="radio" name="xyzImportMode" value="append"' +
+        (st.mode === "append" ? " checked" : "") + '> 加入目前的 XYZ</label>';
+    }
+    $("xyzImportOpts").innerHTML = opts;
+    var roleOfCol = {};
+    ["code", "x", "y", "z"].forEach(function(k){
+      if (st.mapping[k] >= 0) roleOfCol[st.mapping[k]] = k;
+    });
+    var roleOptions = [
+      ["", "不使用這一欄"], ["code", "編號"], ["x", "X(E)"],
+      ["y", "Y(N)"], ["z", "Z(H)"]
+    ];
+    var html = "";
+    for (var c = 0; c < cols; c++){
+      var role = roleOfCol[c] || "";
+      var head = st.hasHeader ? String(st.rows[st.headerRow][c] || "").trim() : "";
+      var values = [];
+      for (var r = start; r < st.rows.length && values.length < 4; r++){
+        values.push(String(st.rows[r][c] || "").trim() || "—");
+      }
+      html += '<div class="xyz-col' + (role ? " assigned" : "") + '">' +
+        '<div class="xyz-col-title">第 ' + (c + 1) + ' 欄</div>' +
+        '<div class="xyz-col-head">' + esc(head || "（無標題）") + '</div>' +
+        '<ul class="xyz-col-values mono">' +
+          values.map(function(v){ return "<li>" + esc(v) + "</li>"; }).join("") +
+        '</ul>' +
+        '<select data-xyz-col="' + c + '" aria-label="第 ' + (c + 1) + ' 欄是什麼">' +
+          roleOptions.map(function(opt){
+            return '<option value="' + opt[0] + '"' +
+              (opt[0] === role ? " selected" : "") + '>' + opt[1] + "</option>";
+          }).join("") +
+        "</select></div>";
+    }
+    $("xyzImportCols").innerHTML = html;
+    var preview = xyzImportPreviewEntries();
+    var summary = $("xyzImportSummary");
+    if (preview.incomplete){
+      var missing = [];
+      if (st.mapping.code < 0) missing.push("編號");
+      if (st.mapping.x < 0) missing.push("X");
+      if (st.mapping.y < 0) missing.push("Y");
+      if (st.mapping.z < 0) missing.push("Z");
+      summary.className = "xyz-import-summary warn";
+      summary.textContent = "還沒指定：" + missing.join("、") +
+        "。每一種只能指定一欄，指定完才能匯入。";
+      $("xyzImportOkBtn").disabled = true;
+    } else if (!preview.entries.length){
+      summary.className = "xyz-import-summary warn";
+      summary.textContent = "照目前的欄位指定，沒有一列能匯入（編號空白或 X、Y、Z 不是數字）。請檢查欄位指定，或換一個檔案。";
+      $("xyzImportOkBtn").disabled = true;
+    } else {
+      summary.className = "xyz-import-summary";
+      summary.textContent = "可以匯入 " + preview.entries.length + " 筆" +
+        (preview.skipped
+          ? "，略過 " + preview.skipped + " 列（編號空白或 X、Y、Z 不是數字）" : "") +
+        (preview.duplicates
+          ? "；有 " + preview.duplicates + " 筆編號重複，會照順序對到同主檔名的各組，對不到的會列出來" : "") +
+        "。匯入後照編號（主檔名）或 ID（主檔名-中綴）自動對到每一組。";
+      $("xyzImportOkBtn").disabled = false;
+    }
+  }
+  function openXyzImport(parsed){
+    var header = xyzDetectHeader(parsed.rows);
+    xyzImportState = {
+      fileName: parsed.fileName,
+      kind: parsed.kind,
+      delimiterLabel: parsed.delimiterLabel || "",
+      sheets: parsed.sheets || null,
+      sheetIndex: parsed.sheetIndex || 0,
+      rows: parsed.rows,
+      hasHeader: !!header,
+      headerRow: header ? header.row : 0,
+      mapping: xyzGuessMapping(parsed.rows,
+        header ? header.mapping : { code: -1, x: -1, y: -1, z: -1 },
+        header ? header.row + 1 : 0),
+      mode: "replace"
+    };
+    $("xyzImport").hidden = false;
+    renderXyzImport();
+    var ok = $("xyzImportOkBtn");
+    (ok.disabled ? $("xyzImportCancelBtn") : ok).focus();
+  }
+  function closeXyzImport(){
+    $("xyzImport").hidden = true;
+    xyzImportState = null;
+    $("xyzImportBtn").focus();
+  }
+  function xyzImportFail(message){
+    showOk(message);
+    $("xyzStatus").textContent = message;
+  }
+  function handleXyzFile(file){
+    if (!file) return;
+    var name = file.name || "";
+    var ext = (extOf(name) || "").toLowerCase();
+    if ([".txt", ".csv", ".xlsx"].indexOf(ext) < 0){
+      xyzImportFail("這個檔案不是 .txt、.csv 或 .xlsx，沒辦法匯入 XYZ。舊版 .xls 請先在 Excel 另存成 .xlsx 再匯入。");
+      return;
+    }
+    if (file.size > 20 * 1024 * 1024){
+      xyzImportFail("XYZ 檔案太大了（超過 20 MB），請確認選的是坐標檔再匯入。");
+      return;
+    }
+    $("xyzStatus").textContent = "正在讀取 XYZ 檔案…";
+    file.arrayBuffer().then(function(buf){
+      var bytes = new Uint8Array(buf);
+      var isZip = bytes.length >= 2 && bytes[0] === 0x50 && bytes[1] === 0x4B;
+      if (ext === ".xlsx"){
+        if (!isZip) throw new Error("not-xlsx");
+        return xyzParseXlsx(bytes).then(function(sheets){
+          if (!sheets.length) throw new Error("empty-xlsx");
+          // Default to the sheet whose header / shape looks most
+          // like an XYZ table.
+          var bestIndex = 0, bestScore = -1;
+          sheets.forEach(function(sheet, i){
+            var header = xyzDetectHeader(sheet.rows);
+            var score = (header ? header.roles * 1000 : 0) + sheet.rows.length;
+            if (score > bestScore){ bestScore = score; bestIndex = i; }
+          });
+          openXyzImport({ fileName: name, kind: "xlsx", sheets: sheets,
+                          sheetIndex: bestIndex,
+                          rows: sheets[bestIndex].rows });
+        });
+      }
+      if (isZip) throw new Error("zip-as-text");
+      var parsed = xyzParseText(xyzDecodeText(buf));
+      if (!parsed.rows.length) throw new Error("empty-text");
+      openXyzImport({ fileName: name, kind: "text",
+                      delimiterLabel: parsed.delimiterLabel,
+                      rows: parsed.rows });
+      return null;
+    }).catch(function(){
+      xyzImportFail("讀不到這個 XYZ 檔案的內容：請確認它是 .txt、.csv 或 .xlsx，裡面有編號、X、Y、Z，再重新匯入。");
+    });
+  }
+  $("xyzImportBtn").addEventListener("click", function(){
+    $("xyzFileInput").click();
+  });
+  $("xyzFileInput").addEventListener("change", function(e){
+    handleXyzFile(e.target.files && e.target.files[0]);
+    e.target.value = "";
+  });
+  $("xyzImportCancelBtn").addEventListener("click", closeXyzImport);
+  $("xyzImport").addEventListener("click", function(e){
+    if (e.target === this) closeXyzImport();
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && !$("xyzImport").hidden) closeXyzImport();
+  });
+  $("xyzImportOpts").addEventListener("change", function(e){
+    var st = xyzImportState;
+    if (!st) return;
+    if (e.target.id === "xyzSheetSelect"){
+      st.sheetIndex = parseInt(e.target.value, 10) || 0;
+      st.rows = st.sheets[st.sheetIndex].rows;
+      var header = xyzDetectHeader(st.rows);
+      st.hasHeader = !!header;
+      st.headerRow = header ? header.row : 0;
+      st.mapping = xyzGuessMapping(st.rows,
+        header ? header.mapping : { code: -1, x: -1, y: -1, z: -1 },
+        header ? header.row + 1 : 0);
+      renderXyzImport();
+    } else if (e.target.id === "xyzHeaderCheck"){
+      st.hasHeader = !!e.target.checked;
+      if (st.hasHeader){
+        var detected = xyzDetectHeader(st.rows);
+        st.headerRow = detected ? detected.row : 0;
+        if (detected){
+          st.mapping = xyzGuessMapping(st.rows, detected.mapping,
+            detected.row + 1);
+        }
+      }
+      renderXyzImport();
+    } else if (e.target.name === "xyzImportMode"){
+      st.mode = e.target.value;
+    }
+  });
+  $("xyzImportCols").addEventListener("change", function(e){
+    var st = xyzImportState;
+    var col = parseInt(e.target.getAttribute("data-xyz-col"), 10);
+    if (!st || !isFinite(col)) return;
+    var role = e.target.value;
+    ["code", "x", "y", "z"].forEach(function(k){
+      if (st.mapping[k] === col) st.mapping[k] = -1;
+    });
+    if (role) st.mapping[role] = col;
+    renderXyzImport();
+    var select = document.querySelector(
+      '#xyzImportCols select[data-xyz-col="' + col + '"]');
+    if (select) select.focus();
+  });
+  $("xyzImportOkBtn").addEventListener("click", function(){
+    var st = xyzImportState;
+    if (!st) return;
+    var preview = xyzImportPreviewEntries();
+    if (preview.incomplete || !preview.entries.length) return;
+    if (st.mode === "append" && state.xyzEntries.length){
+      state.xyzEntries = state.xyzEntries.concat(preview.entries);
+    } else {
+      state.xyzEntries = preview.entries;
+    }
+    state.xyzFileName = st.fileName;
+    var imported = preview.entries.length, skipped = preview.skipped;
+    closeXyzImport();
+    markUserInteracted();
+    render();
+    var a = xyzAssignment();
+    showOk("XYZ 已匯入 " + imported + " 筆" +
+      (skipped ? "（略過 " + skipped + " 列）" : "") +
+      "：對到 " + (state.xyzEntries.length - a.unmatched.length) + " 組" +
+      (a.unmatched.length
+        ? "，未對到 " + a.unmatched.length + " 筆，已列在實測點位 Excel 區的橘色列，改編號就會重新對照"
+        : "") +
+      (a.missing.length ? "，還有 " + a.missing.length + " 組沒有完整 XYZ" : "") +
+      "。匯出實測點位 Excel 時 X(E)、Y(N)、Z(H) 會直接填入，XYZ 也已自動保存。");
+    var panel = $("xyzPanel");
+    if (panel && !panel.hidden){
+      panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  });
+  // Editing the XYZ list: typing updates state at once; leaving a
+  // code field re-matches and re-orders the list.
+  $("xyzPanel").addEventListener("input", function(e){
+    var row = e.target.closest ? e.target.closest(".xyz-row") : null;
+    if (!row) return;
+    var entry = xyzEntryById(row.getAttribute("data-entry-id"));
+    var field = e.target.getAttribute("data-field");
+    if (!entry || !field) return;
+    entry[field] = e.target.value;
+    if (field === "code" && xyzNormCode(entry.code)) entry.manualGroup = null;
+    if (field !== "code"){
+      e.target.classList.toggle("invalid",
+        String(e.target.value).trim() !== "" && xyzNumber(e.target.value) === null);
+      var g = xyzAssignment().byEntry[entry.id];
+      if (g != null){
+        var groupInput = document.querySelector(
+          '.xyz-group-input[data-group="' + g + '"][data-field="' + field + '"]');
+        if (groupInput && groupInput.value !== e.target.value){
+          groupInput.value = e.target.value;
+          groupInput.classList.toggle("invalid",
+            String(e.target.value).trim() !== "" && xyzNumber(e.target.value) === null);
+        }
+      }
+    }
+    xyzAfterChange(false);
+  });
+  $("xyzPanel").addEventListener("change", function(e){
+    // No rebuild here: re-ordering the list would drop focus while
+    // tabbing from the code into X/Y/Z. Chips already updated live
+    // on input; the list re-orders on the next render.
+    if (e.target.getAttribute("data-field") === "code"){
+      syncXyzPanelMatches();
+      syncXyzBadges();
+      scheduleSave();
+    }
+  });
+  $("xyzPanel").addEventListener("click", function(e){
+    var btn = e.target.closest ? e.target.closest("[data-xyz-del]") : null;
+    if (!btn) return;
+    var id = btn.getAttribute("data-xyz-del");
+    state.xyzEntries = state.xyzEntries.filter(function(entry){
+      return entry.id !== id;
+    });
+    if (!state.xyzEntries.length) state.xyzFileName = "";
+    markUserInteracted();
+    render();
+    showOk("已刪除這筆 XYZ，剩 " + state.xyzEntries.length + " 筆。");
+  });
+  var xyzClearArmed = false, xyzClearTimer = null;
+  $("xyzClearBtn").addEventListener("click", function(){
+    var btn = this;
+    if (!xyzClearArmed){
+      xyzClearArmed = true;
+      btn.textContent = "確定清除全部 XYZ？";
+      xyzClearTimer = setTimeout(function(){
+        xyzClearArmed = false;
+        btn.textContent = "清除 XYZ";
+      }, 6000);
+      return;
+    }
+    xyzClearArmed = false;
+    if (xyzClearTimer) clearTimeout(xyzClearTimer);
+    btn.textContent = "清除 XYZ";
+    state.xyzEntries = [];
+    state.xyzFileName = "";
+    markUserInteracted();
+    render();
+    showOk("已清除全部 XYZ，匯出實測點位 Excel 時 X、Y、Z 會留空。");
+  });
 
   /* ---------- 測量日期：拍攝／截圖日期 ----------
      EXIF DateTimeOriginal (JPEG) or PNG creation time when the file
@@ -4310,6 +5339,7 @@
     $("emptyBox").style.display = total ? "none" : "block";
     $("listFoot").hidden = !total;
     $("pointBar").hidden = !total;
+    renderXyzPanel();
     $("clearBtn").disabled = !total;
     $("sortNameBtn").disabled = total < 2;
     $("sortTimeBtn").disabled = total < 2;
@@ -4337,6 +5367,7 @@
       if (dupCount[r.newName.toLowerCase()] > 1) info.dup = true;
     });
 
+    var xyzAssign = xyzAssignment();
     var rowParts = [];
     var lastGroup = -1;
     state.files.forEach(function(item, i){
@@ -4347,6 +5378,7 @@
         var inGroup = Math.min(gs, total - r.group * gs);
         var fac = facilityFor(r.group);
         var facCode = facilityCode(fac);
+        var xyzEntry = xyzAssign.byGroup[r.group] || null;
         // 測量日期 comes from this group's first photo; resolve it in
         // the background once, then refresh the label.
         if (!item.dateDone && !item.datePending){
@@ -4379,6 +5411,10 @@
           (gInfo.sel ? '<span class="group-badge">已勾選 ' + gInfo.sel + ' 張</span>' : '') +
           (gInfo.dup ? '<span class="group-badge dup">撞名</span>' : '') +
           (fac ? '<span class="group-badge fac">' + esc(fac) + '</span>' : '') +
+          (state.xyzEntries.length
+            ? '<span class="group-badge xyz' + (xyzComplete(xyzEntry) ? '' : ' missing') + '">' +
+              (xyzComplete(xyzEntry) ? 'XYZ ✓' : (xyzEntry ? 'XYZ 未完整' : 'XYZ 未填')) + '</span>'
+            : '') +
           '<label class="group-sel" title="勾選這一組全部照片，只下載選中的">' +
             '<input type="checkbox" class="group-check" data-group="' + r.group + '"' +
             (state.busy ? ' disabled' : '') +
@@ -4402,6 +5438,27 @@
               esc(pointIdFor(r.main, r.infix) || '—') + '</span>' +
             '<span class="fac-chip dim">測量日期 ' +
               esc(item.dateStr || (item.dateDone ? '—' : '讀取中…')) + '</span>' +
+          '</span>' +
+          '<span class="xyz-group-controls">' +
+            '<span class="fac-lab">坐標 XYZ</span>' +
+            ['x', 'y', 'z'].map(function(f){
+              var label = f === 'x' ? 'X(E)' : (f === 'y' ? 'Y(N)' : 'Z(H)');
+              var value = xyzEntry ? (xyzEntry[f] || '') : '';
+              var bad = String(value).trim() !== '' && xyzNumber(value) === null;
+              return '<label>' + label +
+                '<input type="text" inputmode="decimal" class="xyz-group-input' +
+                (bad ? ' invalid' : '') + '" data-group="' + r.group +
+                '" data-field="' + f + '" value="' + esc(value) +
+                '" placeholder="' + label + '" autocomplete="off" spellcheck="false" ' +
+                'aria-label="第 ' + (r.group + 1) + ' 組的 ' + label + '"></label>';
+            }).join('') +
+            '<span class="fac-chip dim">' +
+              (xyzEntry
+                ? (xyzEntry.code
+                    ? '編號 <span class="mono">' + esc(xyzEntry.code) + '</span>'
+                    : '手動填寫')
+                : '尚未匯入或未對到，可直接填') +
+            '</span>' +
           '</span></li>');
       }
       var extLabel = (extOf(item.file.name) || "IMG").replace(".", "");
@@ -4711,7 +5768,7 @@
     }
     var sep = e.target.closest ? e.target.closest(".group-sep") : null;
     if (sep && !(e.target.closest &&
-        e.target.closest("input,select,button,label,a,.fac-controls"))){
+        e.target.closest("input,select,button,label,a,.fac-controls,.xyz-group-controls"))){
       toggleGroup(parseInt(sep.getAttribute("data-group"), 10), sep);
       return;
     }
@@ -4796,6 +5853,14 @@
   // Keyword search beside each group filters only that group's
   // facility dropdown (no full re-render, so typing keeps focus).
   $("rows").addEventListener("input", function(e){
+    var xyzInput = e.target.closest ? e.target.closest(".xyz-group-input") : null;
+    if (xyzInput){
+      xyzInput.classList.toggle("invalid",
+        String(xyzInput.value).trim() !== "" && xyzNumber(xyzInput.value) === null);
+      setGroupXyz(parseInt(xyzInput.getAttribute("data-group"), 10),
+        xyzInput.getAttribute("data-field"), xyzInput.value);
+      return;
+    }
     var search = e.target.closest ? e.target.closest(".fac-search") : null;
     if (!search) return;
     var g = parseInt(search.getAttribute("data-group"), 10);
@@ -6287,6 +7352,13 @@
         infixes: $("infixesInput").value,
         facilities: state.facilities.slice(),
         facAll: $("facAllSelect").value,
+        xyzEntries: state.xyzEntries.map(function(entry){
+          return { id: entry.id, code: entry.code || "",
+                   x: entry.x || "", y: entry.y || "", z: entry.z || "",
+                   manual: !!entry.manual,
+                   manualGroup: entry.manualGroup == null ? null : entry.manualGroup };
+        }),
+        xyzFileName: state.xyzFileName,
         extMode: state.extMode,
         outFormat: state.outFormat,
         suffixes: state.suffixes.slice(),
@@ -6362,6 +7434,22 @@
       $("facAllSelect").value = st.facAll;
       syncFacAllCode();
     }
+    state.xyzEntries = Array.isArray(st.xyzEntries)
+      ? st.xyzEntries.filter(function(entry){
+          return entry && typeof entry === "object";
+        }).map(function(entry){
+          return {
+            id: typeof entry.id === "string" && entry.id ? entry.id : xyzNewId(),
+            code: typeof entry.code === "string" ? entry.code : "",
+            x: entry.x == null ? "" : String(entry.x),
+            y: entry.y == null ? "" : String(entry.y),
+            z: entry.z == null ? "" : String(entry.z),
+            manual: !!entry.manual,
+            manualGroup: isFinite(entry.manualGroup) ? entry.manualGroup : null
+          };
+        })
+      : [];
+    state.xyzFileName = typeof st.xyzFileName === "string" ? st.xyzFileName : "";
     if (st.extMode === "lower" || st.extMode === "keep") state.extMode = st.extMode;
     if (["keep", "jpeg", "png", "webp"].indexOf(st.outFormat) >= 0) state.outFormat = st.outFormat;
     if (Array.isArray(st.suffixes)){
@@ -6505,6 +7593,8 @@
     state.files = [];
     state.sep = ".";
     state.facilities = [];
+    state.xyzEntries = [];
+    state.xyzFileName = "";
     $("facAllSelect").value = "";
     $("facAllSearch").value = "";
     syncFacAllCode();
@@ -7101,7 +8191,9 @@
        Excel versions show it even without recalculating),
        施測方式 = 衛星定位儀, 測量日期 = first photo's 拍攝／截圖日期,
        遠照/近照/測量坐標讀數A = renamed filenames of photos 1/2/3.
-     X(E), Y(N), Z(H), 測量紀錄 and 標案名稱 stay blank.
+     X(E), Y(N), Z(H) come from the imported / hand-edited XYZ rows
+     matched to each group (blank when a group has none);
+     測量紀錄 and 標案名稱 stay blank.
      點號順序 keeps the template's own formula
      (=IF([@是管線]=1,[@管線序]&"."&TEXT([@點序],REPT("0",LEN([@點數]))),""))
      in every row, and its calculated-column formula is kept too.
@@ -7480,9 +8572,9 @@
      itself saves next to a formula) is what lets Excel 2010 show
      every column fully on open, even before/without
      recalculating; the formulas stay in the cells and still
-     govern once the file is edited. X/Y/Z, 測量紀錄 and 標案名稱
-     are blank on export, so 檢查 reports 缺坐標 for filled rows
-     until coordinates are typed in, just as the formula would. */
+     govern once the file is edited. 檢查 mirrors the template
+     formula for the exported values, including 缺坐標 and the
+     X/Y/Z range warnings when coordinates are missing or off. */
   function computePointCached(rows){
     var codes = rows.map(function(r){ return facilityCode(r.facility); });
     function countWhere(fn){
@@ -7527,7 +8619,11 @@
         if (/[!@#$%^&*+:"<>?=\u0020\u3000]/.test(r.main)) check += "編號含特殊符號或空白；";
         if (/[０-９（）－＿ＡＢＣＤ]/.test(r.main)) check += "編號含全形字元；";
         if (countWhere(function(r2){ return r2.id === r.id; }) > 1) check += "ID 重複；";
-        check += "缺坐標；"; // X/Y/Z are blank on export
+        var xn = xyzNumber(r.x), yn = xyzNumber(r.y), zn = xyzNumber(r.z);
+        if (xn === null || yn === null || zn === null) check += "缺坐標；";
+        if (xn !== null && (xn < 150000 || xn > 220000)) check += "X 超出台南範圍 (XY 顛倒？)；";
+        if (yn !== null && (yn < 2530000 || yn > 2600000)) check += "Y 超出台南範圍 (XY 顛倒？)；";
+        if (zn !== null && (zn < -10 || zn > 1500)) check += "Z 超出合理範圍；";
         if (!r.facility) check += "缺設施類型；";
         else if (!code) check += "設施類型不在清單 (請用下拉選單)；";
         if (code && countWhere(function(r2, i2){
@@ -7536,6 +8632,17 @@
         if (isPipe[i] && pointCount === 1) check += "管線只有1點；";
         if (isPipe[i] && pointSeq > 1 && rows[i - 1].main !== r.main){
           check += "同一條管線的點沒有寫在一起；";
+        }
+        if (isPipe[i] && i > 0 && rows[i - 1].main === r.main){
+          var px = xyzNumber(rows[i - 1].x), py = xyzNumber(rows[i - 1].y);
+          var pz = xyzNumber(rows[i - 1].z);
+          if (xn !== null && yn !== null && px !== null && py !== null &&
+              Math.sqrt((xn - px) * (xn - px) + (yn - py) * (yn - py)) < 0.001){
+            check += "與前一點坐標相同 (重複貼上？)；";
+          }
+          if (zn !== null && pz !== null && Math.abs(zn - pz) > 2){
+            check += "與前一點高程差" + Math.abs(zn - pz).toFixed(2) + "m，請確認；";
+          }
         }
         if (r.dateStr && r.dateStr > today) check += "測量日期晚於今天；";
         if (!carriedDate) check += "缺測量日期；";
@@ -7552,7 +8659,9 @@
       out.U = carrySerial === null ? "" : carrySerial;
       out.V = r.main ? r.id : "";
       out.W = r.main && code ? parseInt(code, 10) : "";
-      out.X = ""; out.Y = ""; out.Z = "";
+      out.X = r.main && xyzNumber(r.x) !== null ? xyzNumber(r.x) : "";
+      out.Y = r.main && xyzNumber(r.y) !== null ? xyzNumber(r.y) : "";
+      out.Z = r.main && xyzNumber(r.z) !== null ? xyzNumber(r.z) : "";
       out.AA = r.main ? r.far : "";
       out.AB = r.main ? r.near : "";
       out.AC = r.main ? r.read : "";
@@ -7645,7 +8754,15 @@
         cells.push(textCell("C" + row, r.facility));   // 設施類型
         // 類別碼： template VLOOKUP formula, result cached.
         cells.push(formulaCell("D", row, cached.D));
-        // E/F/G X(E)/Y(N)/Z(H) and I 測量紀錄 stay blank.
+        // E/F/G X(E)/Y(N)/Z(H): imported XYZ as real numbers
+        // (blank when the group has no valid coordinate); I 測量紀錄
+        // stays blank.
+        [["E", r.x], ["F", r.y], ["G", r.z]].forEach(function(pair){
+          var num = xyzNumber(pair[1]);
+          if (num !== null){
+            cells.push('<c r="' + pair[0] + row + '"><v>' + num + "</v></c>");
+          }
+        });
         cells.push(textCell("H" + row, "衛星定位儀"));  // 施測方式
         var serial = excelDateSerial(r.dateStr);       // 測量日期
         if (serial !== null){
@@ -7775,6 +8892,7 @@
   function collectPointRows(){
     var p = plan(), gs = groupSize(), total = state.files.length;
     var groups = total ? Math.ceil(total / gs) : 0;
+    var xyzAssign = xyzAssignment();
     var jobs = [];
     for (var g = 0; g < groups; g++){
       jobs.push(ensurePhotoDate(state.files[g * gs]));
@@ -7783,10 +8901,14 @@
       var rows = [];
       for (var g2 = 0; g2 < groups; g2++){
         var start = g2 * gs, first = p[start];
+        var xyzEntry = xyzAssign.byGroup[g2] || null;
         rows.push({
           main: first.main,
           id: pointIdFor(first.main, first.infix),
           facility: facilityFor(g2),
+          x: xyzEntry ? xyzEntry.x : "",
+          y: xyzEntry ? xyzEntry.y : "",
+          z: xyzEntry ? xyzEntry.z : "",
           dateStr: dates[g2] || "",
           far: first.newName,
           near: gs >= 2 && start + 1 < total ? p[start + 1].newName : "",
@@ -7844,14 +8966,19 @@
       var incomplete = result.rows.filter(function(r){
         return !r.near || !r.read;
       }).length;
+      var noXyz = result.rows.filter(function(r){
+        return xyzNumber(r.x) === null || xyzNumber(r.y) === null ||
+          xyzNumber(r.z) === null;
+      }).length;
+      if (noXyz) notes.push(noXyz + " 組沒有完整 XYZ，X、Y、Z 留空（Excel「檢查」欄會提醒缺坐標）");
       if (noFacility) notes.push(noFacility + " 組還沒選設施類型（Excel「檢查」欄會提醒）");
       if (noMain) notes.push(noMain + " 組沒有主檔名，編號是空的");
       if (gs !== 3) notes.push("目前每組 " + gs + " 張，Excel 只取每組前 3 張當遠照／近照／讀數");
       else if (incomplete) notes.push(incomplete + " 組不足 3 張，近照或讀數是空的");
       if (selectedIndices().length) notes.push("實測點位 Excel 以全部組匯出，不看勾選");
       showOk("實測點位 Excel 已下載（.xlsx）：共 " + groups +
-        " 組、每一組在「輸入表」是一列，編號、ID、設施類型、類別碼、施測方式、測量日期與遠照／近照／讀數檔名都填好了；" +
-        "點號順序保留範本公式、所有公式欄位都寫入快取值，Excel 2010 開啟也能完整呈現；X、Y、Z 坐標、測量紀錄、標案名稱留空，開啟 Excel 後再填。" +
+        " 組、每一組在「輸入表」是一列，編號、ID、設施類型、類別碼、X(E)、Y(N)、Z(H)、施測方式、測量日期與遠照／近照／讀數檔名都填好了；" +
+        "點號順序保留範本公式、所有公式欄位都寫入快取值，Excel 2010 開啟也能完整呈現；測量紀錄、標案名稱留空，開啟 Excel 後再填。" +
         (notes.length ? "注意：" + notes.join("；") + "。" : ""));
     }).catch(function(){
       state.busy = false; render();
@@ -7994,8 +9121,8 @@
       text: "填主檔名後選<b>共幾行或自訂行數</b>（例如 CE06 選共 24 行變 <b>CE06×24</b>），中綴填 <b>1～5</b> 就依序套到各組。",
       demo: '<span class="chip mono">CE06</span><span class="chip">共 24 行 ▾</span><span class="arr">→</span><span class="chip mono solid">CE06×24</span><span class="row"><span class="chip">中綴</span><span class="chip mono">1～5</span><span class="arr">→</span><span class="chip mono">1</span><span class="chip mono">2</span><span class="chip mono">3</span><span class="chip mono">4</span><span class="chip mono">5</span></span>' },
     { target: "pointBar", fallback: "previewCard", title: "3. 選設施類型",
-      text: "用<b>下拉選單或關鍵字搜尋</b>選設施類型，可<b>分組選</b>或<b>一鍵套用到全部組</b>，<b>類別碼自動帶出</b>。",
-      demo: '<span class="chip">搜尋：自來水</span><span class="chip">自來水管線 ▾</span><span class="arr">→</span><span class="chip mono solid">類別碼 8030101</span><span class="chip">套用到全部組</span>' },
+      text: "用<b>下拉選單或關鍵字搜尋</b>選設施類型，可<b>分組選</b>或<b>一鍵套用到全部組</b>，<b>類別碼自動帶出</b>；有 XYZ 檔案按<b>匯入 XYZ 檔案</b>，照編號自動對到每一組。",
+      demo: '<span class="chip">搜尋：自來水</span><span class="chip">自來水管線 ▾</span><span class="arr">→</span><span class="chip mono solid">類別碼 8030101</span><span class="chip">套用到全部組</span><span class="chip">匯入 XYZ 檔案</span>' },
     { target: "groupBar", fallback: "previewCard", title: "4. 預覽確認",
       text: "照片欄<b>分組收合</b>，<b>點組名展開</b>那組，確認新檔名沒錯再下載。",
       demo: '<span class="row"><span class="chip">▸ 第 1 組 · CE06 · 5 張</span></span><span class="row"><span class="chip solid">▾ 第 2 組 · CE06 · 5 張</span><span class="chip mono">CE06-2-A.jpg</span><span class="chip mono">CE06-2-B.jpg</span></span>' },
@@ -12624,9 +13751,45 @@ loadAdminData();
     "測量日期": "Survey date",
     "用每組第 1 張照片的拍攝／截圖日期（西元/月/日）、": " uses each group's first photo's taken/screenshot date (yyyy/mm/dd), ",
     "遠照／近照／測量坐標讀數": "far / near / reading photos",
-    "＝每組第 1／2／3 張改名後的檔名；點號順序保留範本公式；所有公式欄位都寫入快取值，Excel 2010 開啟也能完整呈現每一欄，不重算也看得到。X(E)、Y(N)、Z(H)、測量紀錄、標案名稱留空，匯出後在 Excel 裡填。": " are the renamed filenames of photos 1/2/3 in each group; point order keeps the template formula, and every formula column carries its cached value so Excel 2010 shows all columns fully even without recalculating. X(E), Y(N), Z(H), survey record and project name stay blank to fill in Excel.",
-    "：預覽上方「實測點位 Excel」可以一鍵把設施類型套用到全部組，展開某一組後也能在組名下方自己搜尋、選擇設施類型（類別碼自動帶出）；按「下載實測點位 Excel」會照範本匯出 .xlsx（使用說明、專案設定、類別碼總表、輸入表、實測點位資料表都在，原公式保留），每一組照片在「輸入表」是一列，編號、ID、設施類型、施測方式、測量日期與遠照／近照／讀數檔名都自動填好，坐標等留空的欄位匯出後再填。": ": in the preview, apply one facility type to all groups at once, or expand a group and search and pick its facility type under the group heading (category code follows automatically). “Download survey-point Excel” exports the template .xlsx (all 5 sheets, original formulas kept), one input-sheet row per group with number, ID, facility type, survey method, date and far/near/reading filenames filled in; coordinates and other blanks are filled afterwards in Excel.",
+    "＝每組第 1／2／3 張改名後的檔名；點號順序保留範本公式；所有公式欄位都寫入快取值，Excel 2010 開啟也能完整呈現每一欄，不重算也看得到。": " are the renamed filenames of photos 1/2/3 in each group; point order keeps the template formula, and every formula column carries its cached value so Excel 2010 shows all columns fully even without recalculating. ",
+    "按「匯入 XYZ 檔案」選 .txt、.csv 或 .xlsx（逗號、空白、Tab 分隔都可以，欄位順序不同也能自己指定哪一欄是編號、X、Y、Z；有標題列會自動認），匯入後照編號（主檔名）或 ID（主檔名-中綴）自動對到每一組，X(E)、Y(N)、Z(H) 直接填入匯出的 Excel；沒對到的會列在上方清單，可以直接改編號或坐標，展開某一組也能手動改該組的 XYZ。匯入的 XYZ 會自動保存。測量紀錄、標案名稱留空，匯出後在 Excel 裡填。": "Tap “Import XYZ file” and pick a .txt, .csv or .xlsx (comma, space or tab separated; any column order works because you assign which column is the number, X, Y and Z, and a header row is recognised automatically). Rows then match each group by number (main name) or ID (main name-infix), and X(E), Y(N), Z(H) are filled straight into the exported Excel. Unmatched rows are listed above and can be edited directly; expand a group to edit its XYZ by hand. Imported XYZ auto-saves. Survey record and project name stay blank to fill in Excel.",
+    "：預覽上方「實測點位 Excel」可以一鍵把設施類型套用到全部組，展開某一組後也能在組名下方自己搜尋、選擇設施類型（類別碼自動帶出）；按「下載實測點位 Excel」會照範本匯出 .xlsx（使用說明、專案設定、類別碼總表、輸入表、實測點位資料表都在，原公式保留），每一組照片在「輸入表」是一列，編號、ID、設施類型、施測方式、測量日期與遠照／近照／讀數檔名都自動填好。按「匯入 XYZ 檔案」可選 .txt、.csv 或 .xlsx（逗號、空白、Tab 分隔都可以，欄位順序不同也能自己指定哪一欄是編號、X、Y、Z，有標題列會自動認），匯入後照編號（主檔名）或 ID（主檔名-中綴）自動對到每一組，X(E)、Y(N)、Z(H) 直接填入 Excel，不用再手填；沒對到的會列出來，可以直接改編號或坐標，展開某一組也能手動改該組的 XYZ，匯入的 XYZ 會自動保存。": ": in the preview, apply one facility type to all groups at once, or expand a group and search and pick its facility type under the group heading (category code follows automatically). “Download survey-point Excel” exports the template .xlsx (all 5 sheets, original formulas kept), one input-sheet row per group with number, ID, facility type, survey method, date and far/near/reading filenames filled in. “Import XYZ file” accepts .txt, .csv or .xlsx (comma, space or tab separated; any column order works because you assign which column is the number, X, Y and Z, and a header row is recognised automatically); rows match each group by number (main name) or ID (main name-infix) and X(E), Y(N), Z(H) are filled into the Excel for you. Unmatched rows are listed and editable, each group's XYZ can be edited by hand when expanded, and imported XYZ auto-saves.",
     "先在下拉選單選一個設施類型，再按「套用到全部組」。": "Pick a facility type in the dropdown first, then tap “Apply to all groups”.",
+    "坐標 XYZ": "Coordinates XYZ",
+    "匯入 XYZ 檔案": "Import XYZ file",
+    "清除 XYZ": "Clear XYZ",
+    "確定清除全部 XYZ？": "Clear all XYZ?",
+    "還沒匯入 XYZ：選 .txt、.csv 或 .xlsx 檔（裡面有編號、X、Y、Z），會照編號或 ID 自動對到每一組。": "No XYZ imported yet: pick a .txt, .csv or .xlsx file (with number, X, Y, Z) and rows will match each group by number or ID.",
+    "對到組別": "Matched group",
+    "未對到": "No match",
+    "XYZ 未完整": "XYZ incomplete",
+    "XYZ 未填": "XYZ missing",
+    "手動填寫": "typed by hand",
+    "尚未匯入或未對到，可直接填": "not imported / unmatched — type here",
+    "檔案": "File",
+    "已認出標題列，欄位先自動對好，順序不對可以在每一欄下面改。": "Header row recognised and columns pre-assigned; change any column below if the order differs.",
+    "沒有認出標題列，請在每一欄下面指定哪一欄是編號、X、Y、Z。": "No header row recognised — assign which column is the number, X, Y and Z below each column.",
+    "工作表": "Sheet",
+    "第一列是標題列（編號、X、Y、Z）": "First row is a header (number, X, Y, Z)",
+    "取代目前的 XYZ": "Replace current XYZ",
+    "加入目前的 XYZ": "Add to current XYZ",
+    "（無標題）": "(no header)",
+    "不使用這一欄": "Do not use this column",
+    "取消": "Cancel",
+    "確認匯入": "Import",
+    "照目前的欄位指定，沒有一列能匯入（編號空白或 X、Y、Z 不是數字）。請檢查欄位指定，或換一個檔案。": "With the current column assignment no row can be imported (blank number, or X/Y/Z not numeric). Check the assignment or pick another file.",
+    "正在讀取 XYZ 檔案…": "Reading the XYZ file…",
+    "這個檔案不是 .txt、.csv 或 .xlsx，沒辦法匯入 XYZ。舊版 .xls 請先在 Excel 另存成 .xlsx 再匯入。": "That file is not .txt, .csv or .xlsx, so XYZ cannot be imported from it. Save old .xls files as .xlsx in Excel first.",
+    "XYZ 檔案太大了（超過 20 MB），請確認選的是坐標檔再匯入。": "The XYZ file is too large (over 20 MB) — check you picked the coordinate file and try again.",
+    "讀不到這個 XYZ 檔案的內容：請確認它是 .txt、.csv 或 .xlsx，裡面有編號、X、Y、Z，再重新匯入。": "Could not read that XYZ file: check it is .txt, .csv or .xlsx containing number, X, Y, Z, then import again.",
+    "已清除全部 XYZ，匯出實測點位 Excel 時 X、Y、Z 會留空。": "All XYZ cleared; X, Y, Z will be blank in the survey-point Excel export.",
+    "下拉選單或關鍵字搜尋": "dropdown or keyword search",
+    "選設施類型，可": "to pick the facility type, ",
+    "分組選": "per group",
+    "一鍵套用到全部組": "apply to all groups at once",
+    "類別碼自動帶出": "category code follows automatically",
+    "；有 XYZ 檔案按": "; if you have an XYZ file, tap ",
+    "，照編號自動對到每一組。": " to match it to each group by number.",
     "實測點位 Excel 下載失敗（已自動重試 3 次），請再按一次「下載實測點位 Excel」。": "Survey-point Excel download failed (retried 3 times automatically) — tap “Download survey-point Excel” again.",
     "實測點位 Excel 產生失敗，請重新整理頁面後再按一次「下載實測點位 Excel」。": "Could not build the survey-point Excel — refresh the page and tap “Download survey-point Excel” again.",
     "留言板 · 使用人數": "Message board · usage count",
@@ -12949,8 +14112,72 @@ loadAdminData();
     [/^測量日期 (.+)$/, "Date $1"],
     [/^已把「(.+)」（類別碼 (\d+)）套用到全部 (\d+) 組。$/, "Applied “$1” (code $2) to all $3 groups."],
     [/^已把設施類型「(.+)」（類別碼 (\d+)）套用到全部 (\d+) 組，每一組旁邊還可以自己改。$/, "Facility type “$1” (code $2) applied to all $3 groups; each group can still be changed beside its heading."],
-    [/^實測點位 Excel 已下載（\.xlsx）：共 (\d+) 組、每一組在「輸入表」是一列，編號、ID、設施類型、類別碼、施測方式、測量日期與遠照／近照／讀數檔名都填好了；點號順序保留範本公式、所有公式欄位都寫入快取值，Excel 2010 開啟也能完整呈現；X、Y、Z 坐標、測量紀錄、標案名稱留空，開啟 Excel 後再填。(.*)$/,
-      "Survey-point Excel downloaded (.xlsx): $1 groups, one input-sheet row each, with number, ID, facility type, code, survey method, date and far/near/reading filenames filled in; point order keeps the template formula and every formula column carries its cached value, so Excel 2010 shows the whole file; X/Y/Z, survey record and project name stay blank to fill in Excel. $2"],
+    [/^實測點位 Excel 已下載（\.xlsx）：共 (\d+) 組、每一組在「輸入表」是一列，編號、ID、設施類型、類別碼、X\(E\)、Y\(N\)、Z\(H\)、施測方式、測量日期與遠照／近照／讀數檔名都填好了；點號順序保留範本公式、所有公式欄位都寫入快取值，Excel 2010 開啟也能完整呈現；測量紀錄、標案名稱留空，開啟 Excel 後再填。(.*)$/,
+      function(_, groups, rest){
+        return "Survey-point Excel downloaded (.xlsx): " + groups +
+          " groups, one input-sheet row each, with number, ID, facility type, code, X(E), Y(N), Z(H), survey method, date and far/near/reading filenames filled in; point order keeps the template formula and every formula column carries its cached value, so Excel 2010 shows the whole file; survey record and project name stay blank to fill in Excel. " +
+          rest.replace(/(\d+) 組沒有完整 XYZ，X、Y、Z 留空（Excel「檢查」欄會提醒缺坐標）/g,
+              "$1 group(s) without complete XYZ, X/Y/Z left blank (the Excel check column flags missing coordinates)")
+            .replace(/(\d+) 組還沒選設施類型（Excel「檢查」欄會提醒）/g,
+              "$1 group(s) without a facility type (flagged in the Excel check column)")
+            .replace(/(\d+) 組沒有主檔名，編號是空的/g,
+              "$1 group(s) without a main name, number left blank")
+            .replace(/目前每組 (\d+) 張，Excel 只取每組前 3 張當遠照／近照／讀數/g,
+              "currently $1 photos per group; Excel takes only the first 3 as far/near/reading")
+            .replace(/(\d+) 組不足 3 張，近照或讀數是空的/g,
+              "$1 group(s) with fewer than 3 photos, near/reading left blank")
+            .replace(/實測點位 Excel 以全部組匯出，不看勾選/g,
+              "the survey-point Excel covers all groups, ignoring ticks")
+            .replace(/^注意：/, "Note: ").replace(/。$/, ".");
+      }],
+    [/^第 (\d+) 組$/, "Group $1"],
+    [/^第 (\d+) 欄$/, "Column $1"],
+    [/^：Excel 工作表，共 (\d+) 列資料、(\d+) 欄。$/,
+      ": Excel sheet, $1 data rows, $2 columns."],
+    [/^：分隔符是(.+)，共 (\d+) 列資料、(\d+) 欄。$/,
+      function(_, delim, rows, cols){
+        var en = { "逗號": "comma", "Tab": "tab", "分號": "semicolon",
+                   "空白": "whitespace" }[delim] || delim;
+        return ": " + en + "-separated, " + rows + " data rows, " + cols + " columns.";
+      }],
+    [/^還沒指定：(.+)。每一種只能指定一欄，指定完才能匯入。$/,
+      function(_, roles){
+        return "Not assigned yet: " +
+          roles.replace(/編號/g, "number") +
+          ". Each kind can take only one column; assign all four to import.";
+      }],
+    [/^可以匯入 (\d+) 筆(?:，略過 (\d+) 列（編號空白或 X、Y、Z 不是數字）)?(?:；有 (\d+) 筆編號重複，會照順序對到同主檔名的各組，對不到的會列出來)?。匯入後照編號（主檔名）或 ID（主檔名-中綴）自動對到每一組。$/,
+      function(_, n, skipped, dup){
+        return n + " row(s) can be imported" +
+          (skipped ? ", skipping " + skipped + " row(s) (blank number, or X/Y/Z not numeric)" : "") +
+          (dup ? "; " + dup + " row(s) repeat a number and will match same-main-name groups in order, with any leftovers listed" : "") +
+          ". After import, rows match each group by number (main name) or ID (main name-infix).";
+      }],
+    [/^(?:已匯入 (\d+) 筆 XYZ（(.+)）|目前有 (\d+) 筆 XYZ)：(.+)。下方可以直接改編號或坐標，展開某一組也能改該組的 XYZ，改完自動保存。$/,
+      function(_, n1, file, n2, rest){
+        var head = n1 ? n1 + " XYZ row(s) imported (" + file + "): "
+                      : n2 + " XYZ row(s) currently: ";
+        return head + rest
+          .replace(/對到 (\d+) 組，未對到 (\d+) 筆（下方橘色列，改編號就會重新對照）/g,
+            "matched $1 group(s), $2 unmatched (orange rows below; edit the number to re-match)")
+          .replace(/全部對到 (\d+) 組/g, "all matched to $1 group(s)")
+          .replace(/還有 (\d+) 組沒有完整 XYZ/g, "$1 group(s) still without complete XYZ")
+          .replace(/每一組都有完整 XYZ/g, "every group has complete XYZ")
+          .replace(/有 (\d+) 個坐標不是數字，匯出時會留空，請改成數字/g,
+            "$1 coordinate(s) are not numbers and will be left blank on export — please fix them")
+          .replace(/；/g, "; ") +
+          ". Edit numbers or coordinates below, or expand a group to edit its XYZ; changes auto-save.";
+      }],
+    [/^XYZ 已匯入 (\d+) 筆(?:（略過 (\d+) 列）)?：對到 (\d+) 組(?:，未對到 (\d+) 筆，已列在實測點位 Excel 區的橘色列，改編號就會重新對照)?(?:，還有 (\d+) 組沒有完整 XYZ)?。匯出實測點位 Excel 時 X\(E\)、Y\(N\)、Z\(H\) 會直接填入，XYZ 也已自動保存。$/,
+      function(_, n, skipped, matched, unmatched, missing){
+        return "XYZ imported: " + n + " row(s)" +
+          (skipped ? " (skipped " + skipped + ")" : "") +
+          ", matched " + matched + " group(s)" +
+          (unmatched ? ", " + unmatched + " unmatched and listed in orange in the survey-point Excel area — edit the number to re-match" : "") +
+          (missing ? ", " + missing + " group(s) still without complete XYZ" : "") +
+          ". X(E), Y(N), Z(H) will be filled into the survey-point Excel export, and the XYZ is auto-saved.";
+      }],
+    [/^已刪除這筆 XYZ，剩 (\d+) 筆。$/, "That XYZ row was deleted; $1 row(s) left."],
   ];
   var EN_ATTR_EXACT = {
     "留白": "blank",
@@ -13007,6 +14234,9 @@ loadAdminData();
     "輸入中綴範圍，例如 1～5": "Type an infix range, e.g. 1～5",
     "搜尋關鍵字或類別碼": "Search keyword or code",
     "搜尋設施類型（套用到全部組）": "Search facility types (apply to all groups)",
+    "編號或 ID": "Number or ID",
+    "刪除這筆 XYZ": "Delete this XYZ row",
+    "選擇工作表": "Choose sheet",
     "設施類型（套用到全部組）": "Facility type (apply to all groups)",
     "今天第一次打開工具的裝置計 1 人，同一台裝置今天重複打開不重複計；連不上時顯示這台裝置的本機備份": "Each device counts once on its first open today; repeat opens on the same device do not count again. If unreachable, this device's local backup is shown",
   };
@@ -13020,6 +14250,11 @@ loadAdminData();
     [/^勾選第 (\d+) 組全部 (\d+) 張照片$/, "Tick all $2 photos in group $1"],
     [/^第 (\d+) 組的設施類型$/, "Facility type for group $1"],
     [/^搜尋第 (\d+) 組的設施類型$/, "Search facility types for group $1"],
+    [/^XYZ 編號（目前 (.+)）$/, "XYZ number (currently $1)"],
+    [/^編號 (.+) 的 (X\(E\)|Y\(N\)|Z\(H\))$/, "$2 for number $1"],
+    [/^刪除這筆 XYZ（(.+)）$/, "Delete this XYZ row ($1)"],
+    [/^第 (\d+) 組的 (X\(E\)|Y\(N\)|Z\(H\))$/, "$2 for group $1"],
+    [/^第 (\d+) 欄是什麼$/, "What is column $1"],
     [/^下載這張照片（(.+)）$/, "Download this photo ($1)"],
     [/^放大預覽：(.+)（原始檔名 (.+)）$/, "Enlarged preview: $1 (original $2)"],
     [/^這個瀏覽器不支援轉出 (.+)$/, "This browser cannot encode $1"],
