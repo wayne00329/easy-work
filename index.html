@@ -1885,7 +1885,7 @@
               <p class="hint">預設 5 張；下面的後綴空格數量會跟著這個數字變。</p>
             </div>
             <div class="field">
-              <label>主檔名與後綴之間</label>
+              <label>主檔名、中綴與後綴之間</label>
               <div class="seg" role="group" aria-label="分隔符號" id="sepSeg">
                 <button type="button" data-sep="." aria-pressed="true">.</button>
                 <button type="button" data-sep="_" aria-pressed="false">_</button>
@@ -1893,6 +1893,12 @@
                 <button type="button" data-sep="" aria-pressed="false">無</button>
               </div>
             </div>
+          </div>
+
+          <div class="field">
+            <label for="infixInput">自訂中綴（放在主檔名和後綴中間）</label>
+            <input type="text" id="infixInput" class="mono" placeholder="2024" autocomplete="off" spellcheck="false" maxlength="30">
+            <p class="hint">例如主檔名 aaa、中綴 2024、後綴 A，分隔符選 _ 時檔名就是 aaa_2024_A.jpg；中間的分隔符跟上面選的一樣（. / _ / - / 無）。中綴留白時不出現，也不留多餘分隔符號，檔名跟原本一樣。</p>
           </div>
 
           <div class="field">
@@ -1994,7 +2000,7 @@
           <h2>自動保存（這台裝置）</h2>
           <p class="sub">不小心關掉頁面或重新整理，再開同一個網址，資料會自己回來，不用重新加入。</p>
           <div class="save-status" id="saveStatus" role="status">自動保存準備中…</div>
-          <p>照片、主檔名、後綴、每張照片的副檔名選擇、風格和壓縮設定，都會自動存在<b>同一台裝置、同一瀏覽器</b>裡。照片只存在你自己的裝置裡處理與保存，<b>不會上傳到伺服器</b>。</p>
+          <p>照片、主檔名、中綴、後綴、每張照片的副檔名選擇、風格和壓縮設定，都會自動存在<b>同一台裝置、同一瀏覽器</b>裡。照片只存在你自己的裝置裡處理與保存，<b>不會上傳到伺服器</b>。</p>
           <p>請注意：<b>換一台裝置或換一個瀏覽器就看不到</b>保存的資料；<b>清除瀏覽器資料（網站資料）時，保存的照片與設定也會一起被清掉</b>。想主動清掉，按下面的按鈕即可。</p>
           <div class="btnrow">
             <button class="btn small danger" type="button" id="clearSavedBtn">清除已保存資料</button>
@@ -2676,6 +2682,7 @@
     files: [],            // {file, url, developed}
     mode: "manual",       // manual | auto
     suffixes: [],         // one entry per position in a group; "" = no suffix
+    infix: "",            // custom middle part between main name and suffix; "" = none
     sep: ".",
     extMode: "lower",
     outFormat: "keep",    // keep | jpeg | png | webp (副檔名輸出格式)
@@ -3244,6 +3251,9 @@
   function suffixAt(pos){
     return cleanSuffixToken(state.suffixes[pos] || "");
   }
+  function infixValue(){
+    return cleanSuffixToken(state.infix || "");
+  }
   function syncSuffixBoxes(){
     // One blank per photo in a group: the blank count follows 每組幾張
     // (5 photos -> 5 blanks, 3 -> 3, 7 -> 7). Values live in
@@ -3296,21 +3306,25 @@
     var names = manualNames();
     return groupIdx < names.length ? names[groupIdx] : "";
   }
-  // Returns array parallel to state.files: {main, letter, ext, newName, group, pos}
+  // Returns array parallel to state.files: {main, infix, letter, ext, newName, group, pos}
   function plan(){
     var gs = groupSize();
     return state.files.map(function(item, i){
       var group = Math.floor(i / gs), pos = i % gs;
       var main = mainNameFor(group);
+      var infix = infixValue();
       var letter = suffixAt(pos);
       var ext = plannedExt(item);
       // Blank parts are omitted with their separator: blank main name
-      // gives A.jpg (not .A.jpg), blank suffix gives aaa.jpg.
+      // gives A.jpg (not .A.jpg), blank infix gives aaa_A.jpg (not
+      // aaa__A.jpg), blank suffix gives aaa.jpg. The same separator
+      // sits between every pair of parts that are present.
       var parts = [];
       if (main) parts.push(main);
+      if (infix) parts.push(infix);
       if (letter) parts.push(letter);
       return {
-        group: group, pos: pos, main: main, letter: letter, ext: ext,
+        group: group, pos: pos, main: main, infix: infix, letter: letter, ext: ext,
         newName: parts.length ? parts.join(state.sep) + ext : ext
       };
     });
@@ -3337,12 +3351,12 @@
     // A blank main name, number, or suffix is fine (it is omitted from
     // the filename); only an empty filename or actual duplicates block
     // the download.
-    if (p.some(function(r){ return !r.main && !r.letter; })){
-      msgs.push("有照片的主檔名和後綴都留白，檔名會是空的，請至少填主檔名或後綴其中一個。");
+    if (p.some(function(r){ return !r.main && !r.infix && !r.letter; })){
+      msgs.push("有照片的主檔名、中綴和後綴都留白，檔名會是空的，請至少填其中一個。");
     }
     var seen = {}, dup = [];
     p.forEach(function(r){
-      if (!r.main && !r.letter) return;
+      if (!r.main && !r.infix && !r.letter) return;
       var k = r.newName.toLowerCase();
       if (seen[k] && dup.indexOf(r.newName) < 0) dup.push(r.newName);
       seen[k] = true;
@@ -3681,8 +3695,10 @@
     var exExt = firstFmt === "keep" ? ".jpg" : FORMAT_EXT[firstFmt];
     function ex(pos){
       var letter = suffixAt(pos);
+      var infix = infixValue();
       var parts = [];
       if (main) parts.push(esc(main));
+      if (infix) parts.push(esc(infix));
       if (letter) parts.push("<b>" + esc(letter) + "</b>");
       return parts.length ? parts.join(esc(state.sep)) + exExt : "（檔名空白）" + exExt;
     }
@@ -3713,7 +3729,7 @@
     // Mark rows whose new name collides with another row.
     var dupCount = {};
     p.forEach(function(r){
-      if (!r.main && !r.letter) return;
+      if (!r.main && !r.infix && !r.letter) return;
       var k = r.newName.toLowerCase(); dupCount[k] = (dupCount[k] || 0) + 1;
     });
 
@@ -3731,9 +3747,12 @@
                 ' <span class="drop-hint">拖到這裡換到這一組</span></li>');
       }
       var extLabel = (extOf(item.file.name) || "IMG").replace(".", "");
-      var newHtml = (r.main || r.letter)
-        ? (r.main ? esc(r.main) + (r.letter ? esc(state.sep) : "") : "") +
-          (r.letter ? "<b>" + esc(r.letter) + "</b>" : "") + esc(r.ext)
+      var nameSegs = [];
+      if (r.main) nameSegs.push(esc(r.main));
+      if (r.infix) nameSegs.push(esc(r.infix));
+      if (r.letter) nameSegs.push("<b>" + esc(r.letter) + "</b>");
+      var newHtml = nameSegs.length
+        ? nameSegs.join(esc(state.sep)) + esc(r.ext)
         : "（檔名空白）" + esc(r.ext);
       // Film style only: a newly added photo develops once; later
       // re-renders (typing names, reordering) do not replay it.
@@ -3798,7 +3817,7 @@
           }).join("") +
           '</select></span>' +
         '<span class="ops">' +
-          '<button type="button" class="iconbtn dl" data-act="dl" data-i="' + i + '" ' + ((!r.main && !r.letter) ? "disabled" : "") + ' aria-label="下載這張照片（' + esc(r.newName) + '）" title="下載這張（改好名字，不用解壓縮）">⬇</button>' +
+          '<button type="button" class="iconbtn dl" data-act="dl" data-i="' + i + '" ' + ((!r.main && !r.infix && !r.letter) ? "disabled" : "") + ' aria-label="下載這張照片（' + esc(r.newName) + '）" title="下載這張（改好名字，不用解壓縮）">⬇</button>' +
           '<button type="button" class="iconbtn" data-act="up" data-i="' + i + '" ' + (i === 0 ? "disabled" : "") + ' aria-label="往上移">↑</button>' +
           '<button type="button" class="iconbtn" data-act="down" data-i="' + i + '" ' + (i === total - 1 ? "disabled" : "") + ' aria-label="往下移">↓</button>' +
           '<button type="button" class="iconbtn rm" data-act="rm" data-i="' + i + '" aria-label="移除這張">✕</button>' +
@@ -4298,6 +4317,15 @@
     var input = e.target.closest ? e.target.closest(".suffix-input") : null;
     if (!input) return;
     state.suffixes[parseInt(input.getAttribute("data-pos"), 10)] = input.value;
+    render();
+  });
+  $("infixInput").addEventListener("input", function(e){
+    state.infix = e.target.value;
+    render(); // preview, mapping table and every download name follow
+  });
+  $("infixInput").addEventListener("change", function(e){
+    e.target.value = cleanSuffixToken(e.target.value);
+    state.infix = e.target.value;
     render();
   });
   $("suffixBoxes").addEventListener("change", function(e){
@@ -5229,6 +5257,7 @@
         autoDigits: $("autoDigits").value,
         groupSize: $("groupSize").value,
         sep: state.sep,
+        infix: state.infix,
         extMode: state.extMode,
         outFormat: state.outFormat,
         suffixes: state.suffixes.slice(),
@@ -5271,6 +5300,7 @@
     if (st.autoDigits !== undefined) $("autoDigits").value = st.autoDigits;
     if (st.groupSize !== undefined) $("groupSize").value = st.groupSize;
     if ([".", "_", "-", ""].indexOf(st.sep) >= 0) state.sep = st.sep;
+    if (typeof st.infix === "string"){ state.infix = st.infix; $("infixInput").value = st.infix; }
     if (st.extMode === "lower" || st.extMode === "keep") state.extMode = st.extMode;
     if (["keep", "jpeg", "png", "webp"].indexOf(st.outFormat) >= 0) state.outFormat = st.outFormat;
     if (Array.isArray(st.suffixes)){
@@ -5359,7 +5389,7 @@
           " 張照片與全部設定。之後的變更也會繼續自動保存在這台裝置的瀏覽器裡。");
         if (restored){
           showOk("已還原上次自動保存的 " + restored +
-            " 張照片與設定（主檔名、後綴、每張副檔名、風格、壓縮設定都在），可以直接繼續改名下載。");
+            " 張照片與設定（主檔名、中綴、後綴、每張副檔名、風格、壓縮設定都在），可以直接繼續改名下載。");
         }
       } else if (!state.files.length){
         setSaveStatus("尚未保存：加入照片或更改設定後，會自動保存在這台裝置的瀏覽器裡，關掉頁面再開同一個網址會自己回來。");
@@ -5412,7 +5442,8 @@
     renamedTotal = 0; updateAchievements();
     state.files.forEach(function(item){ revokeItemUrls(item); });
     state.files = [];
-    state.sep = "."; state.extMode = "lower"; state.outFormat = "keep";
+    state.sep = "."; state.infix = ""; $("infixInput").value = "";
+    state.extMode = "lower"; state.outFormat = "keep";
     state.comp = { enabled: false, width: 1600, quality: 80, target: 0 };
     for (var i = 0; i < 52; i++) state.suffixes[i] = excelLetter(i);
     $("namesInput").value = "";
@@ -5706,7 +5737,7 @@
   var lbIndex = -1, lbReturnFocus = null;
   function downloadSingle(i){
     var r = plan()[i];
-    if (!r || (!r.main && !r.letter) || state.busy) return;
+    if (!r || (!r.main && !r.infix && !r.letter) || state.busy) return;
     if (!checkDailyLimit(1)) return;
     var item = state.files[i];
     shutterFlash(); // film style only: camera-shutter flash on download
@@ -5776,7 +5807,7 @@
       item.file.name + " · " + fmtBytes(item.file.size) +
       (outSize !== item.file.size ? " → 下載 " + fmtBytes(outSize) : "") +
       " · 副檔名 " + FORMAT_LABEL[effectiveFormat(item)];
-    $("lbDownloadBtn").disabled = (!r.main && !r.letter) || state.busy;
+    $("lbDownloadBtn").disabled = (!r.main && !r.infix && !r.letter) || state.busy;
     $("lbPrevBtn").style.visibility = state.files.length > 1 ? "visible" : "hidden";
     $("lbNextBtn").style.visibility = state.files.length > 1 ? "visible" : "hidden";
     var img = $("lbImg");
@@ -5823,7 +5854,7 @@
   /* ---------- Excel (.xlsx) mapping table ----------
      A real .xlsx built in the browser (zip of XML via JSZip): header
      row, frozen top row, filters, column widths and a totals row.
-     Columns: 序號、組別、原始檔名、新檔名、主檔名、後綴、原始大小、
+     Columns: 序號、組別、原始檔名、新檔名、主檔名、中綴、後綴、原始大小、
      下載大小、原始格式、下載格式 — for reconciling after download. */
   function escXml(s){
     return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
@@ -5849,19 +5880,20 @@
       sumOrig += item.file.size; sumOut += outSize;
       rows.push([i + 1, p[i].group + 1, item.file.name, p[i].newName,
                  p[i].main || (en ? "(no main name)" : "（無主檔名）"),
+                 p[i].infix || (en ? "(no infix)" : "（無中綴）"),
                  p[i].letter || (en ? "(no suffix)" : "（無後綴）"),
                  kbOf(item.file.size), kbOf(outSize),
                  formatLabelOf(item.file.name), formatLabelOf(p[i].newName)]);
     });
     return {
       header: en
-        ? ["No.", "Group", "Original name", "New name", "Main name", "Suffix",
+        ? ["No.", "Group", "Original name", "New name", "Main name", "Infix", "Suffix",
            "Original size (KB)", "Download size (KB)", "Original format", "Download format"]
-        : ["序號", "組別", "原始檔名", "新檔名", "主檔名", "後綴",
+        : ["序號", "組別", "原始檔名", "新檔名", "主檔名", "中綴", "後綴",
            "原始大小（KB）", "下載大小（KB）", "原始格式", "下載格式"],
-      widths: [8, 8, 36, 36, 18, 10, 16, 16, 12, 12],
+      widths: [8, 8, 36, 36, 18, 14, 10, 16, 16, 12, 12],
       rows: rows,
-      total: [en ? "Total" : "合計", "", idx.length + (en ? " photos" : " 張"), "", "", "",
+      total: [en ? "Total" : "合計", "", idx.length + (en ? " photos" : " 張"), "", "", "", "",
               kbOf(sumOrig), kbOf(sumOut), "", ""]
     };
   }
@@ -10528,7 +10560,9 @@ loadAdminData();
     "例如開頭填 IMG、起始 1、位數 3，主檔名就是 IMG001、IMG002、IMG003…。開頭文字或起始編號留白，該部分就不會出現在檔名上（編號位數留白則不補 0）；兩個都留白，檔名就只剩 A、B、C…。": "Example: prefix IMG, start 1, 3 digits gives IMG001, IMG002, IMG003… Leave the prefix or start number blank and that part is omitted (blank digits = no zero-padding); blank both and filenames are just A, B, C…",
     "每組幾張": "Photos per group",
     "預設 5 張；下面的後綴空格數量會跟著這個數字變。": "Default 5; the number of suffix boxes below follows this.",
-    "主檔名與後綴之間": "Between main name and suffix",
+    "主檔名、中綴與後綴之間": "Between main name, infix and suffix",
+    "自訂中綴（放在主檔名和後綴中間）": "Custom infix (between main name and suffix)",
+    "例如主檔名 aaa、中綴 2024、後綴 A，分隔符選 _ 時檔名就是 aaa_2024_A.jpg；中間的分隔符跟上面選的一樣（. / _ / - / 無）。中綴留白時不出現，也不留多餘分隔符號，檔名跟原本一樣。": "Example: main name aaa, infix 2024, suffix A, with _ as the separator gives aaa_2024_A.jpg. The separator between the parts is the one chosen above (. / _ / - / none). Leave the infix blank and it is omitted with no extra separator — filenames stay exactly as before.",
     "無": "None",
     "後綴（一個空格填一個）": "Suffixes (one per box)",
     "空格數量跟著「每組幾張」變：每組 5 張就有 5 格、3 張就 3 格、7 張就 7 格，依序對應每組的第 1、2、3…張照片。可以填 A、B、C，或 1、2、3、甲、乙、丙，也可以一格填多個字。某一格留白，那一張就不顯示後綴，也不留分隔符號，例如 aaa.jpg；同組因此同名時會提醒撞名。": "The box count follows “photos per group” (5 → 5 boxes, 3 → 3, 7 → 7), matching each photo's position in its group. Use A, B, C or 1, 2, 3, or several characters per box. A blank box means no suffix and no separator (e.g. aaa.jpg); duplicate names are flagged.",
@@ -10629,7 +10663,7 @@ loadAdminData();
     "選好照片、填上每一組的主檔名，工具會照順序幫你改名；改好後可以直接一張一張下載照片（不用解壓縮），也可以打包成 ZIP 下載；副檔名可以保持原格式、全部轉成 JPG、PNG 或 WEBP，也可以每張照片自己選（例如第 1、2、3 張 JPG、第 4、5 張 PNG，一次改完、一次下載完）；照片與設定會自動保存在這台裝置的瀏覽器裡，關掉頁面再開還在；照片太大時，下載前還可以一鍵壓縮，自己選要壓到多大。照片只在你的裝置上處理，不會上傳到任何地方。一次加很多張也沒關係，縮圖會先顯示小圖、慢慢載入，不會卡住；點縮圖可以放大看，確認沒選錯張再下載；對照表可以直接下載 Excel 方便對帳；手機還可以把這個工具加到主畫面，點圖示就打開；加到主畫面後離線也能開工具改名下載。右上角可以切換英文版，電腦版上方分頁可以切換壓縮、格式與風格（手機的風格在右上角），也能釘選常用風格，每張照片還可以打勾只下載選中的幾張。下載列會先顯示預估時間（例如 100 張直接下載約 36 秒、ZIP 約幾秒），有一張沒下到會自動重試，不用整批重下；下載完會跳出完成清單，顯示下了幾張、總共多大、有沒有哪張失敗；改了 50 張還沒下載時，會提醒你先下載備份再關掉頁面。照片可以用拖的換組，主檔名可以一次貼上很多個自動分組；頁面下方有留言板與今天的使用人數，留言會即時同步給所有打開工具的人。": "Pick photos, fill in each group's main name, and the tool renames them in order. Download photos one by one (no unzipping) or packed as a ZIP. Extensions can stay original, all become JPG/PNG/WEBP, or be chosen per photo (1–3 JPG, 4–5 PNG) in one pass. Photos and settings auto-save in this device's browser; large photos can be compressed to a size you choose. Everything is processed on your device, never uploaded. Adding 100+ photos is fine — small thumbnails load gradually. Tap a thumbnail to enlarge and check it; download the mapping table as Excel; add the tool to your home screen and it even works offline. Top-right switches language; on desktop the top tabs switch compression, format and style (on phones the style picker is top-right), and favourite styles can be pinned, and each photo can be ticked to download only the selected ones. The download bar shows an estimated time first (100 photos direct ≈ 36s, ZIP a few seconds); a photo that fails retries automatically instead of redoing the batch; a completion list pops up showing how many downloaded, the total size, and any failures; and at 50 renamed-but-not-downloaded photos it reminds you to download a backup before closing. Photos can be dragged between groups, many main names can be pasted at once and split across groups automatically, and a message board plus today's user count sit at the bottom of the page, with comments syncing live to everyone who opens the tool.",
     "還沒有照片。按上方「＋ 加入照片」開始，可以分批一直加。": "No photos yet. Tap “＋ Add photos” above to start; batches are fine.",
     "加入後，這裡會即時顯示每一張改名後的檔名。": "Once added, every renamed filename shows here live.",
-    "照片、主檔名、後綴、每張照片的副檔名選擇、風格和壓縮設定，都會自動存在": "Photos, main names, suffixes, per-photo extension choices, style and compression settings auto-save in ",
+    "照片、主檔名、中綴、後綴、每張照片的副檔名選擇、風格和壓縮設定，都會自動存在": "Photos, main names, infix, suffixes, per-photo extension choices, style and compression settings auto-save in ",
     "同一台裝置、同一瀏覽器": "the same device and browser",
     "裡。照片只存在你自己的裝置裡處理與保存，": ". Photos are processed and stored only on your device and ",
     "不會上傳到伺服器": "never uploaded to a server",
@@ -10969,8 +11003,8 @@ loadAdminData();
       "Restored auto-saved data: $1 photos and all settings. Further changes keep auto-saving on this device."],
     [/^尚未保存：加入照片或更改設定後，會自動保存在這台裝置的瀏覽器裡，關掉頁面再開同一個網址會自己回來。$/,
       "Nothing saved yet: add photos or change settings and they auto-save on this device."],
-    [/^已還原上次自動保存的 (\d+) 張照片與設定（主檔名、後綴、每張副檔名、風格、壓縮設定都在），可以直接繼續改名下載。$/,
-      "Restored $1 auto-saved photos and settings (main names, suffixes, per-photo extensions, style, compression) — ready to rename and download."],
+    [/^已還原上次自動保存的 (\d+) 張照片與設定（主檔名、中綴、後綴、每張副檔名、風格、壓縮設定都在），可以直接繼續改名下載。$/,
+      "Restored $1 auto-saved photos and settings (main names, infix, suffixes, per-photo extensions, style, compression) — ready to rename and download."],
     [/^已加入 (\d+) 張，目前共 (\d+) 張。還可以再按「加入照片」繼續分批加。$/,
       "Added $1 photos, $2 total. Tap “Add photos” to keep adding in batches."],
     [/^已加入 (\d+) 張，目前共 (\d+) 張，新照片已接在清單最後面（第 (\d+) 張起）。還可以再按「加入照片」繼續分批加。$/,
@@ -10984,8 +11018,8 @@ loadAdminData();
       "Done! $1 renamed photos packed as ZIP at your chosen location ($2); unzip for the new names."],
     [/^已下載「(.+)」，不用解壓縮，直接就是改好名字的照片。$/,
       "Downloaded “$1” — already renamed, no unzipping."],
-    [/^有照片的主檔名和後綴都留白，檔名會是空的，請至少填主檔名或後綴其中一個。$/,
-      "Some photos have both main name and suffix blank, leaving an empty filename. Fill at least one."],
+    [/^有照片的主檔名、中綴和後綴都留白，檔名會是空的，請至少填其中一個。$/,
+      "Some photos have main name, infix and suffix all blank, leaving an empty filename. Fill at least one."],
     [/^有重複的檔名：(.+)。請檢查主檔名或後綴空格是否有重複；後綴空格留白時同組照片會同名，可以把留白的格子填上後綴，或改成每組 1 張。$/,
       "Duplicate filenames: $1. Check main names / suffix boxes; blank suffixes make group-mates collide — fill them or use 1 photo per group."],
     [/^下載中… (\d+)\/(\d+)$/, "Downloading… $1/$2"],
