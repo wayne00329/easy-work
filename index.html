@@ -2127,7 +2127,7 @@
           <button class="btn small" type="button" id="facApplyAllBtn">套用到全部組</button>
           <button class="btn small primary" type="button" id="pointXlsxBtn">下載實測點位 Excel</button>
         </div>
-        <p class="hint">也可以在下方每一組的標題旁邊自己選設施類型，選完類別碼會自動帶出。匯出時：<b>編號</b>＝主檔名、<b>ID</b>＝主檔名-中綴（例如 ZS-DN300-1，中綴留白就只有主檔名）、<b>施測方式</b>自動填「衛星定位儀」、<b>測量日期</b>用每組第 1 張照片的拍攝／截圖日期（西元/月/日）、<b>遠照／近照／測量坐標讀數</b>＝每組第 1／2／3 張改名後的檔名；點號順序保留範本公式、由 Excel 自動算；X(E)、Y(N)、Z(H)、測量紀錄、標案名稱留空，匯出後在 Excel 裡填。</p>
+        <p class="hint">在上方選好設施類型，會自動套用到全部組；也可以在下方每一組的標題旁邊自己選設施類型，選完類別碼會自動帶出。匯出時：<b>編號</b>＝主檔名、<b>ID</b>＝主檔名-中綴（例如 ZS-DN300-1，中綴留白就只有主檔名）、<b>施測方式</b>自動填「衛星定位儀」、<b>測量日期</b>用每組第 1 張照片的拍攝／截圖日期（西元/月/日）、<b>遠照／近照／測量坐標讀數</b>＝每組第 1／2／3 張改名後的檔名；點號順序保留範本公式、由 Excel 自動算；X(E)、Y(N)、Z(H)、測量紀錄、標案名稱留空，匯出後在 Excel 裡填。</p>
         <span class="paste-status" id="facStatus" role="status"></span>
       </div>
       <p class="drag-hint" id="dragHint" hidden><b>拖曳換組：</b>按住每張照片左邊的 ⠿ 拖（電腦也可以直接拖整列），拖到另一組的組別標題或照片上放開，主檔名就跟著換成那一組的；被擠到的照片會依序往後排。</p>
@@ -4729,8 +4729,11 @@
 
   /* ---------- 實測點位：設施類型一鍵套用 ----------
      Pick once in the 實測點位 Excel bar (keyword search + dropdown)
-     and apply to every group; each group can still be changed on
-     its own beside its heading afterwards. */
+     and it applies to every group right away — no extra button
+     press needed, so exporting straight after picking can never
+     produce a sheet with the 設施類型 column blank. The button
+     stays as a re-apply for after per-group tweaks; each group
+     can still be changed on its own beside its heading. */
   $("facAllSelect").innerHTML = facilityOptionsHtml("", "");
   function syncFacAllCode(){
     var code = facilityCode($("facAllSelect").value);
@@ -4744,14 +4747,7 @@
     $("facAllSelect").value = current;
     syncFacAllCode();
   });
-  $("facAllSelect").addEventListener("change", syncFacAllCode);
-  $("facApplyAllBtn").addEventListener("click", function(){
-    var value = $("facAllSelect").value;
-    if (!value){
-      $("facStatus").textContent = "先在下拉選單選一個設施類型，再按「套用到全部組」。";
-      $("facAllSelect").focus();
-      return;
-    }
+  function applyFacilityToAll(value, announce){
     var groups = state.files.length
       ? Math.ceil(state.files.length / groupSize()) : 0;
     for (var g = 0; g < groups; g++) state.facilities[g] = value;
@@ -4759,8 +4755,23 @@
     $("facStatus").textContent = "已把「" + value + "」（類別碼 " +
       facilityCode(value) + "）套用到全部 " + groups + " 組。";
     render();
-    showOk("已把設施類型「" + value + "」（類別碼 " + facilityCode(value) +
-      "）套用到全部 " + groups + " 組，每一組旁邊還可以自己改。");
+    if (announce){
+      showOk("已把設施類型「" + value + "」（類別碼 " + facilityCode(value) +
+        "）套用到全部 " + groups + " 組，每一組旁邊還可以自己改。");
+    }
+  }
+  $("facAllSelect").addEventListener("change", function(){
+    syncFacAllCode();
+    if (this.value) applyFacilityToAll(this.value, false);
+  });
+  $("facApplyAllBtn").addEventListener("click", function(){
+    var value = $("facAllSelect").value;
+    if (!value){
+      $("facStatus").textContent = "先在下拉選單選一個設施類型，再按「套用到全部組」。";
+      $("facAllSelect").focus();
+      return;
+    }
+    applyFacilityToAll(value, true);
   });
 
   /* ---------- outputs ---------- */
@@ -5600,6 +5611,7 @@
         sep: state.sep,
         infixes: $("infixesInput").value,
         facilities: state.facilities.slice(),
+        facAll: $("facAllSelect").value,
         extMode: state.extMode,
         outFormat: state.outFormat,
         suffixes: state.suffixes.slice(),
@@ -5664,6 +5676,10 @@
     state.facilities = Array.isArray(st.facilities)
       ? st.facilities.map(function(v){ return typeof v === "string" ? v : ""; })
       : [];
+    if (typeof st.facAll === "string" && facilityCode(st.facAll)){
+      $("facAllSelect").value = st.facAll;
+      syncFacAllCode();
+    }
     if (st.extMode === "lower" || st.extMode === "keep") state.extMode = st.extMode;
     if (["keep", "jpeg", "png", "webp"].indexOf(st.outFormat) >= 0) state.outFormat = st.outFormat;
     if (Array.isArray(st.suffixes)){
@@ -6398,7 +6414,9 @@
      was added for 測量日期. Export keeps every sheet, setting,
      format and formula, and fills only 輸入表, one row per group:
        編號 = 主檔名, ID = 主檔名-中綴, 設施類型 = the group's pick
-       （類別碼 follows by the template's own VLOOKUP formula),
+       （類別碼 follows by the template's own VLOOKUP formula, with
+       the code also written as the cell's cached value so older
+       Excel versions show it even without recalculating),
        施測方式 = 衛星定位儀, 測量日期 = first photo's 拍攝／截圖日期,
        遠照/近照/測量坐標讀數A = renamed filenames of photos 1/2/3.
      X(E), Y(N), Z(H), 測量紀錄 and 標案名稱 stay blank.
@@ -6811,12 +6829,21 @@
         formulaCells[col] = cell;
         return "";
       });
-      function formulaCell(col, row){
+      function formulaCell(col, row, cached){
         var cell = formulaCells[col];
         if (!cell) return "";
         cell = cell.replace('r="' + col + '2"', 'r="' + col + row + '"');
         if (col === "U"){ // 日期沿用： =IF(J2<>"",J2,IF(ROW()>2,U1,""))
           cell = cell.replace(/J2/g, "J" + row).replace(/U1/g, "U" + (row - 1));
+        }
+        if (cached){
+          // Fill in the formula's result as the cached value (what
+          // Excel itself writes on save), so the cell already shows
+          // its value in older Excel versions that open the file
+          // without recalculating the structured-reference formula.
+          // The formula itself is kept verbatim and still governs.
+          cell = cell.replace(' t="str"', "")
+                     .replace("<v/>", "<v>" + cached + "</v>");
         }
         return cell;
       }
@@ -6827,7 +6854,9 @@
         cells.push(textCell("A" + row, r.main));       // 編號 = 主檔名
         cells.push(textCell("B" + row, r.id));         // ID = 主檔名-中綴
         cells.push(textCell("C" + row, r.facility));   // 設施類型
-        cells.push(formulaCell("D", row));             // 類別碼 (VLOOKUP)
+        // 類別碼： template VLOOKUP formula, with its result cached
+        // so it shows even before/without recalculation.
+        cells.push(formulaCell("D", row, facilityCode(r.facility)));
         // E/F/G X(E)/Y(N)/Z(H) and I 測量紀錄 stay blank.
         cells.push(textCell("H" + row, "衛星定位儀"));  // 施測方式
         var serial = excelDateSerial(r.dateStr);       // 測量日期
@@ -6912,11 +6941,34 @@
       return rows;
     });
   }
+  // Before exporting, take the facility picks exactly as shown on
+  // screen: each group's dropdown wins for its group, and a type
+  // picked in the top bar fills any group still unpicked. This
+  // makes "pick at the top, then download" (without pressing
+  // 套用到全部組） export the picked type instead of a blank
+  // 設施類型 column.
+  function syncFacilitiesForExport(groups){
+    Array.prototype.forEach.call(
+      document.querySelectorAll("#rows .fac-select[data-group]"),
+      function(sel){
+        var g = parseInt(sel.getAttribute("data-group"), 10);
+        if (isFinite(g) && g >= 0 && g < groups){
+          state.facilities[g] = sel.value;
+        }
+      });
+    var top = $("facAllSelect").value;
+    if (top && facilityCode(top)){
+      for (var g2 = 0; g2 < groups; g2++){
+        if (!facilityFor(g2)) state.facilities[g2] = top;
+      }
+    }
+  }
   $("pointXlsxBtn").addEventListener("click", function(){
     if (state.busy || !state.files.length) return;
-    state.busy = true; render();
     var gs = groupSize(), total = state.files.length;
     var groups = Math.ceil(total / gs);
+    syncFacilitiesForExport(groups);
+    state.busy = true; render();
     collectPointRows().then(function(rows){
       return buildPointXlsxBlob(rows).then(function(blob){
         return downloadBlobWithRetry(blob,
@@ -11679,7 +11731,7 @@ loadAdminData();
     "每一組照片是一列，照你提供的範本匯出（5 張表、原設定與公式保留），只把下面這些自動填入「輸入表」。": "One row per group, exported from your template (5 sheets, original settings and formulas kept); only the fields below are filled into the input sheet.",
     "套用到全部組": "Apply to all groups",
     "下載實測點位 Excel": "Download survey-point Excel",
-    "也可以在下方每一組的標題旁邊自己選設施類型，選完類別碼會自動帶出。匯出時：": "You can also pick each group's facility type beside its heading below; the category code follows automatically. On export: ",
+    "在上方選好設施類型，會自動套用到全部組；也可以在下方每一組的標題旁邊自己選設施類型，選完類別碼會自動帶出。匯出時：": "Picking a facility type above applies it to all groups automatically; you can also pick each group's facility type beside its heading below, and the category code follows automatically. On export: ",
     "編號": "Number",
     "＝主檔名、": " = main name, ",
     "＝主檔名-中綴（例如 ZS-DN300-1，中綴留白就只有主檔名）、": " = main name-infix (e.g. ZS-DN300-1; blank infix = main name only), ",
