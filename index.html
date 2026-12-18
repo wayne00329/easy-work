@@ -398,7 +398,7 @@
   .seg button[aria-pressed="true"]{background:var(--panel);color:var(--ink);box-shadow:var(--shadow)}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
-  /* infix + suffix blanks: one box per photo in a group, count follows 每組幾張 */
+  /* suffix blanks: one box per photo in a group, count follows 每組幾張 */
   .suffix-boxes{display:flex;flex-wrap:wrap;gap:8px}
   .suffix-box{flex:1 1 52px;max-width:76px;display:flex;flex-direction:column;gap:4px}
   .suffix-box > span{font-size:11.5px;font-weight:700;color:var(--muted);text-align:center;white-space:nowrap}
@@ -494,12 +494,40 @@
   .iconbtn.rm:hover{color:var(--danger);border-color:var(--danger)}
   .iconbtn.dl{color:var(--accent);font-weight:900}
   .iconbtn.dl:hover{border-color:var(--accent);color:var(--accent)}
-  .group-sep{
-    display:flex;align-items:center;gap:10px;margin:10px 8px 2px;color:var(--muted);
-    font-size:12px;font-weight:900;letter-spacing:.06em;
-  }
-  .group-sep::after{content:"";flex:1;border-top:1px solid var(--line)}
+  .group-sep{margin:10px 8px 2px;color:var(--muted);font-size:12px;font-weight:900;letter-spacing:.06em}
+  .group-sep-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .group-sep-head::after{content:"";flex:1;min-width:24px;border-top:1px solid var(--line)}
   .group-sep .gname{color:var(--ink);letter-spacing:0;font-size:13px}
+  /* 實測點位：每組的設施類型搜尋＋下拉（在組別標題下方） */
+  .fac-controls{
+    display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:7px;
+    letter-spacing:0;font-weight:700;
+  }
+  .fac-controls .fac-lab{font-size:12.5px;font-weight:900;color:var(--ink);white-space:nowrap}
+  .fac-search{
+    flex:1 1 128px;min-width:0;min-height:40px;background:var(--panel2);
+    border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:13.5px;outline:none;
+  }
+  .fac-search:focus{border-color:var(--accent);background:var(--panel)}
+  .fac-select{
+    flex:2 1 190px;min-width:0;min-height:40px;border:1px solid var(--line);
+    background:var(--panel2);color:var(--ink);border-radius:8px;padding:7px 8px;
+    font-size:13.5px;font-weight:700;cursor:pointer;
+  }
+  .fac-select:focus{border-color:var(--accent);outline:none}
+  .fac-chip{
+    flex:none;background:var(--accent-soft);color:var(--accent);border-radius:999px;
+    font-size:12px;font-weight:900;padding:5px 10px;white-space:nowrap;
+  }
+  .fac-chip.dim{background:var(--panel2);color:var(--muted)}
+  .point-bar{padding:12px 16px;border-bottom:1px dashed var(--line);background:var(--panel2)}
+  .point-bar[hidden]{display:none}
+  .point-bar-title{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+  .point-bar-title b{font-size:15px}
+  .point-bar-title span{color:var(--muted);font-size:12.5px;line-height:1.6}
+  .point-bar .fac-controls{margin-top:9px}
+  .point-bar .hint{color:var(--muted);font-size:12.5px;line-height:1.65;margin:9px 0 0}
+  .point-bar .hint b{color:var(--ink)}
   .empty{padding:34px 20px;text-align:center;color:var(--muted);line-height:1.8;font-size:14.5px}
   .empty .exmap{display:inline-block;text-align:left;margin-top:10px;font-size:13.5px;line-height:2}
   .empty .exmap b{color:var(--amber)}
@@ -1784,7 +1812,7 @@
         <button class="btn small intro-help-toggle" type="button" id="introHelpToggle" aria-expanded="false" aria-controls="introHelpFull"><span id="introHelpToggleText">看完整說明</span><span class="intro-help-chevron" aria-hidden="true">▾</span></button>
       </div>
       <div class="intro-help-full" id="introHelpFull" hidden>
-        <p>選好照片、填上每一組的主檔名，工具會照順序幫你改名；改好後可以直接一張一張下載照片（不用解壓縮），也可以打包成 ZIP 下載；副檔名可以保持原格式、全部轉成 JPG、PNG 或 WEBP，也可以每張照片自己選（例如第 1、2、3 張 JPG、第 4、5 張 PNG，一次改完、一次下載完）；照片與設定會自動保存在這台裝置的瀏覽器裡，關掉頁面再開還在；照片太大時，下載前還可以一鍵壓縮，自己選要壓到多大。照片只在你的裝置上處理，不會上傳到任何地方。一次加很多張也沒關係，縮圖會先顯示小圖、慢慢載入，不會卡住；點縮圖可以放大看，確認沒選錯張再下載；對照表可以直接下載 Excel 方便對帳；手機還可以把這個工具加到主畫面，點圖示就打開；加到主畫面後離線也能開工具改名下載。右上角可以切換英文版，電腦版上方分頁可以切換壓縮、格式與風格（手機的風格在右上角），也能釘選常用風格，每張照片還可以打勾只下載選中的幾張。下載列會先顯示預估時間（例如 100 張直接下載約 36 秒、ZIP 約幾秒），有一張沒下到會自動重試，不用整批重下；下載完會跳出完成清單，顯示下了幾張、總共多大、有沒有哪張失敗；改了 50 張還沒下載時，會提醒你先下載備份再關掉頁面。照片可以用拖的換組，主檔名可以一次貼上很多個自動分組；頁面下方有留言板與今天的使用人數，留言會即時同步給所有打開工具的人。</p>
+        <p>選好照片、填上每一組的主檔名，工具會照順序幫你改名；改好後可以直接一張一張下載照片（不用解壓縮），也可以打包成 ZIP 下載；副檔名可以保持原格式、全部轉成 JPG、PNG 或 WEBP，也可以每張照片自己選（例如第 1、2、3 張 JPG、第 4、5 張 PNG，一次改完、一次下載完）；照片與設定會自動保存在這台裝置的瀏覽器裡，關掉頁面再開還在；照片太大時，下載前還可以一鍵壓縮，自己選要壓到多大。照片只在你的裝置上處理，不會上傳到任何地方。一次加很多張也沒關係，縮圖會先顯示小圖、慢慢載入，不會卡住；點縮圖可以放大看，確認沒選錯張再下載；對照表可以直接下載 Excel 方便對帳；手機還可以把這個工具加到主畫面，點圖示就打開；加到主畫面後離線也能開工具改名下載。右上角可以切換英文版，電腦版上方分頁可以切換壓縮、格式與風格（手機的風格在右上角），也能釘選常用風格，每張照片還可以打勾只下載選中的幾張。下載列會先顯示預估時間（例如 100 張直接下載約 36 秒、ZIP 約幾秒），有一張沒下到會自動重試，不用整批重下；下載完會跳出完成清單，顯示下了幾張、總共多大、有沒有哪張失敗；改了 50 張還沒下載時，會提醒你先下載備份再關掉頁面。照片可以用拖的換組，主檔名與中綴（每一組一個）都可以一次貼上很多個自動分組；預覽裡還能選每一組的設施類型，一鍵匯出實測點位 Excel（照範本、每一組一列）；頁面下方有留言板與今天的使用人數，留言會即時同步給所有打開工具的人。</p>
       </div>
     </div>
     <div class="pattern mono" aria-hidden="true">
@@ -1882,7 +1910,7 @@
             <div class="field">
               <label for="groupSize">每組幾張</label>
               <input type="number" id="groupSize" value="5" min="1" max="52" step="1">
-              <p class="hint">預設 5 張；下面的中綴與後綴空格數量會跟著這個數字變。</p>
+              <p class="hint">預設 5 張；下面的後綴空格數量會跟著這個數字變。</p>
             </div>
             <div class="field">
               <label>主檔名、中綴與後綴之間</label>
@@ -1896,9 +1924,9 @@
           </div>
 
           <div class="field">
-            <label>自訂中綴（一個空格填一個，放在主檔名和後綴中間）</label>
-            <div class="suffix-boxes" id="infixBoxes"></div>
-            <p class="hint" id="infixesHint">跟後綴一樣一格一張：空格數量跟著「每組幾張」變，每組 5 張就有 5 格、3 張就 3 格、7 張就 7 格，依序對應每組的第 1、2、3…張照片，每一張可以填自己的中綴。也可以一次複製貼上很多個：換行、逗號、Tab 或空白分隔都可以，會依序填入格子。例如主檔名 aaa、第 1 格中綴 2024、後綴 A，分隔符選 _ 時第 1 張就是 aaa_2024_A.jpg；中間的分隔符跟上面選的一樣（. / _ / - / 無）。某一格留白，那一張就沒有中綴，也不留多餘分隔符號，例如第 2 格留白時第 2 張就是 aaa_B.jpg。</p>
+            <label for="infixesInput">自訂中綴清單（一行一個）</label>
+            <textarea id="infixesInput" rows="4" class="mono" placeholder="1&#10;2&#10;3" autocomplete="off" spellcheck="false"></textarea>
+            <p class="hint" id="infixesHint">中綴是一組一個，放在主檔名和後綴中間：第 1 行給第 1 組、第 2 行給第 2 組，依此類推，同一組的照片共用同一個中綴。也可以一次複製貼上很多個：換行、逗號、Tab 或空白分隔都可以，會自動分到各組。例如主檔名 aaa、第 1 行中綴 2024、後綴 A／B，分隔符選 _ 時第 1 組就是 aaa_2024_A.jpg、aaa_2024_B.jpg；中間的分隔符跟上面選的一樣（. / _ / - / 無）。某一行留白（或沒填到那一組），那一組就沒有中綴，也不留多餘分隔符號，例如第 2 組留白時就是 bbb_A.jpg。</p>
             <div class="btnrow" style="margin-top:10px">
               <button class="btn small primary" type="button" id="pasteInfixesBtn">從剪貼簿一次貼上中綴</button>
               <span class="paste-status" id="pasteInfixStatus" role="status"></span>
@@ -2004,7 +2032,7 @@
           <h2>自動保存（這台裝置）</h2>
           <p class="sub">不小心關掉頁面或重新整理，再開同一個網址，資料會自己回來，不用重新加入。</p>
           <div class="save-status" id="saveStatus" role="status">自動保存準備中…</div>
-          <p>照片、主檔名、中綴、後綴、每張照片的副檔名選擇、風格和壓縮設定，都會自動存在<b>同一台裝置、同一瀏覽器</b>裡。照片只存在你自己的裝置裡處理與保存，<b>不會上傳到伺服器</b>。</p>
+          <p>照片、主檔名、中綴、後綴、每一組的設施類型、每張照片的副檔名選擇、風格和壓縮設定，都會自動存在<b>同一台裝置、同一瀏覽器</b>裡。照片只存在你自己的裝置裡處理與保存，<b>不會上傳到伺服器</b>。</p>
           <p>請注意：<b>換一台裝置或換一個瀏覽器就看不到</b>保存的資料；<b>清除瀏覽器資料（網站資料）時，保存的照片與設定也會一起被清掉</b>。想主動清掉，按下面的按鈕即可。</p>
           <div class="btnrow">
             <button class="btn small danger" type="button" id="clearSavedBtn">清除已保存資料</button>
@@ -2086,6 +2114,22 @@
         <button class="btn small" type="button" id="selNoneBtn">清除勾選</button>
         <span class="sel-hint">打勾選幾張，下載就只下那幾張；一張都沒勾時下載全部。</span>
       </div>
+      <div class="point-bar" id="pointBar" hidden>
+        <div class="point-bar-title">
+          <b>實測點位 Excel</b>
+          <span>每一組照片是一列，照你提供的範本匯出（5 張表、原設定與公式保留），只把下面這些自動填入「輸入表」。</span>
+        </div>
+        <div class="fac-controls">
+          <span class="fac-lab">設施類型</span>
+          <input type="text" class="fac-search" id="facAllSearch" placeholder="搜尋關鍵字或類別碼" autocomplete="off" aria-label="搜尋設施類型（套用到全部組）">
+          <select class="fac-select" id="facAllSelect" aria-label="設施類型（套用到全部組）"></select>
+          <span class="fac-chip dim" id="facAllCode">類別碼 —</span>
+          <button class="btn small" type="button" id="facApplyAllBtn">套用到全部組</button>
+          <button class="btn small primary" type="button" id="pointXlsxBtn">下載實測點位 Excel</button>
+        </div>
+        <p class="hint">也可以在下方每一組的標題旁邊自己選設施類型，選完類別碼會自動帶出。匯出時：<b>編號</b>＝主檔名、<b>ID</b>＝主檔名-中綴（例如 ZS-DN300-1，中綴留白就只有主檔名）、<b>施測方式</b>自動填「衛星定位儀」、<b>測量日期</b>用每組第 1 張照片的拍攝／截圖日期（西元/月/日）、<b>遠照／近照／測量坐標讀數</b>＝每組第 1／2／3 張改名後的檔名；X(E)、Y(N)、Z(H)、測量紀錄、標案名稱、點號順序留空，匯出後在 Excel 裡填。</p>
+        <span class="paste-status" id="facStatus" role="status"></span>
+      </div>
       <p class="drag-hint" id="dragHint" hidden><b>拖曳換組：</b>按住每張照片左邊的 ⠿ 拖（電腦也可以直接拖整列），拖到另一組的組別標題或照片上放開，主檔名就跟著換成那一組的；被擠到的照片會依序往後排。</p>
       <div class="alert err" id="alertBox" role="alert"></div>
       <div class="alert ok" id="okBox" role="status"></div>
@@ -2110,6 +2154,7 @@
         <p>每張照片右邊的「副檔名」選單可以自己選保持原格式、JPG、PNG 或 WEBP，預覽的新檔名會即時跟著變；選了轉格式，或開啟「下載前一鍵壓縮」後，這裡每一張都會顯示轉換／壓縮前後的檔案大小；ZIP、直接下載和單張 ⬇ 下載用的都是處理後的照片，主檔名與後綴不變，原照片不會被更動。</p>
         <p><b>點縮圖可以放大看</b>，確認沒選錯張再下載；放大時可以按左右箭頭（或滑動）換上一張／下一張，點照片本身可以再放大，右上角也能直接下載那一張。一次加很多張（例如 100 張以上）時，縮圖會先顯示小圖、慢慢載入，捲到哪裡載到哪裡，不會卡住。</p>
         <p><b>對照表下載 Excel</b>：下載選單裡的「下載 Excel 對照表」會直接下載 .xlsx，內容有原始檔名、新檔名、大小與格式（原始與下載後都有），還有合計，方便對帳；ZIP 裡也會附同一份 Excel 對照表（另外還有 CSV 版）。</p>
+        <p><b>實測點位 Excel</b>：預覽上方「實測點位 Excel」可以一鍵把設施類型套用到全部組，每一組標題旁邊也能自己搜尋、選擇設施類型（類別碼自動帶出）；按「下載實測點位 Excel」會照範本匯出 .xlsx（使用說明、專案設定、類別碼總表、輸入表、實測點位資料表都在，原公式保留），每一組照片在「輸入表」是一列，編號、ID、設施類型、施測方式、測量日期與遠照／近照／讀數檔名都自動填好，坐標等留空的欄位匯出後再填。</p>
         <p id="saveHint"></p>
       </div>
     </section>
@@ -2686,7 +2731,7 @@
     files: [],            // {file, url, developed}
     mode: "manual",       // manual | auto
     suffixes: [],         // one entry per position in a group; "" = no suffix
-    infixes: [],          // one entry per position in a group; "" = no infix
+    facilities: [],       // 設施類型 per group ("" = not chosen yet)
     sep: ".",
     extMode: "lower",
     outFormat: "keep",    // keep | jpeg | png | webp (副檔名輸出格式)
@@ -3248,19 +3293,213 @@
   function cleanSuffixToken(s){
     return String(s).replace(/[\\/:*?"<>|]/g, "").replace(/^\.+|\.+$/g, "").trim();
   }
-  // Suffix defaults A, B, C, ... and blank infixes for every position
-  // (up to the 52-photo group cap); the user edits one blank per
-  // position for each, and a blank left empty means that photo gets
-  // no infix / suffix at all, separator included.
+  // Suffix defaults A, B, C, ... for every position in a group (up
+  // to the 52-photo group cap); a blank left empty means that photo
+  // gets no suffix at all, separator included.
   for (var si = 0; si < 52; si++){
     state.suffixes.push(excelLetter(si));
-    state.infixes.push("");
   }
   function suffixAt(pos){
     return cleanSuffixToken(state.suffixes[pos] || "");
   }
-  function infixAt(pos){
-    return cleanSuffixToken(state.infixes[pos] || "");
+  // Infix is one per GROUP (not per photo): line 1 of the list goes
+  // to group 1, line 2 to group 2, ... A blank line (or a group the
+  // list has not reached) means that whole group gets no infix and
+  // no extra separator.
+  function manualInfixes(){
+    var lines = $("infixesInput").value.split(/\r?\n/).map(cleanSuffixToken);
+    while (lines.length && lines[lines.length - 1] === "") lines.pop();
+    return lines;
+  }
+  function infixFor(groupIdx){
+    var lines = manualInfixes();
+    return groupIdx < lines.length ? lines[groupIdx] : "";
+  }
+
+  /* ---------- 實測點位：設施類型與類別碼 ----------
+     The 41 facility types and category codes from the user's
+     實測點位輸入表 template （類別碼總表）, in the same order; picking
+     a type brings its code along automatically. */
+  var FACILITIES = [
+    ["一般電信管線","8010101"],["一般電信人手孔","8010102"],["一般電信電桿","8010103"],
+    ["一般電信其他設施","8010196"],["交通號誌管線","8010501"],["交通號誌人手孔","8010502"],
+    ["交通號誌號誌","8010504"],["交通號誌其他設施","8010596"],["配電管線","8020101"],
+    ["配電人手孔","8020102"],["配電電桿","8020103"],["配電其他設施","8020196"],
+    ["路燈電力管線","8020201"],["路燈電力人手孔","8020202"],["路燈電力電桿","8020203"],
+    ["路燈電力開關","8020204"],["路燈電力其他設施","8020296"],["交通號誌電力管線","8020301"],
+    ["交通號誌電力人手孔","8020302"],["交通號誌電力電桿","8020303"],["交通號誌電力開關","8020304"],
+    ["交通號誌電力其他設施","8020396"],["自來水管線","8030101"],["自來水人手孔","8030102"],
+    ["自來水消防栓","8030103"],["自來水閥類","8030104"],["自來水其他設施","8030196"],
+    ["污水管線","8040101"],["污水人手孔","8040102"],["污水陰井","8040103"],
+    ["雨水管線(箱涵)","8040201"],["雨水人手孔","8040202"],["雨水陰井","8040203"],
+    ["供氣管線","8050101"],["供氣人手孔","8050102"],["供氣開關閥","8050103"],
+    ["灌排管線","8060101"],["灌排人手孔","8060102"],["共同管道","8080101"],
+    ["共同管道人手孔","8080102"],["共同管道維護口","8080103"]
+  ];
+  function facilityFor(groupIdx){
+    var v = state.facilities[groupIdx] || "";
+    return FACILITIES.some(function(f){ return f[0] === v; }) ? v : "";
+  }
+  function facilityCode(name){
+    for (var i = 0; i < FACILITIES.length; i++){
+      if (FACILITIES[i][0] === name) return FACILITIES[i][1];
+    }
+    return "";
+  }
+  // Options for a facility <select>: keyword filters by type name or
+  // category code; the current choice always stays listed so a
+  // search never silently drops it.
+  function facilityOptionsHtml(selected, keyword){
+    var kw = String(keyword || "").trim();
+    var html = '<option value=""' + (selected ? "" : " selected") +
+      '>（未選設施類型）</option>';
+    FACILITIES.forEach(function(f){
+      var match = !kw || f[0].indexOf(kw) >= 0 || f[1].indexOf(kw) >= 0;
+      if (!match && f[0] !== selected) return;
+      html += '<option value="' + esc(f[0]) + '"' +
+        (f[0] === selected ? " selected" : "") + '>' +
+        esc(f[0]) + '（' + f[1] + '）</option>';
+    });
+    return html;
+  }
+  // ID in the 實測點位輸入表： 主檔名-中綴 (blank infix = main name
+  // only, no trailing separator; blank main = infix only).
+  function pointIdFor(main, infix){
+    if (main && infix) return main + "-" + infix;
+    return main || infix || "";
+  }
+
+  /* ---------- 測量日期：拍攝／截圖日期 ----------
+     EXIF DateTimeOriginal (JPEG) or PNG creation time when the file
+     carries one; otherwise the file's own date (screenshot / saved
+     date). Formatted 西元/月/日， e.g. 2026/12/18. */
+  function ymdOf(d){
+    if (!d || !isFinite(d.getTime())) return "";
+    var m = d.getMonth() + 1, day = d.getDate();
+    return d.getFullYear() + "/" + (m < 10 ? "0" : "") + m + "/" +
+      (day < 10 ? "0" : "") + day;
+  }
+  function parseExifDateTime(text){
+    var m = /^(\d{4})[:\/-](\d{1,2})[:\/-](\d{1,2})/.exec(String(text || "").trim());
+    if (!m) return "";
+    var y = +m[1], mo = +m[2], d = +m[3];
+    if (y < 1990 || y > 2100 || mo < 1 || mo > 12 || d < 1 || d > 31) return "";
+    return ymdOf(new Date(y, mo - 1, d));
+  }
+  function tiffDate(view, base, length){
+    // Minimal TIFF/EXIF walk: IFD0 -> ExifIFD (0x8769) ->
+    // DateTimeOriginal 0x9003 / CreateDate 0x9004; IFD0 DateTime
+    // 0x0132 as a fallback.
+    try {
+      if (length < 8) return "";
+      var little;
+      var bo = view.getUint16(base, false);
+      if (bo === 0x4949) little = true;
+      else if (bo === 0x4D4D) little = false;
+      else return "";
+      if (view.getUint16(base + 2, little) !== 42) return "";
+      var u16 = function(off){ return view.getUint16(base + off, little); };
+      var u32 = function(off){ return view.getUint32(base + off, little); };
+      function readAscii(entryOff){
+        var count = u32(entryOff + 4);
+        var valueOff = count <= 4 ? entryOff + 8 : u32(entryOff + 8);
+        var out = "";
+        for (var i = 0; i < count && valueOff + i < length; i++){
+          var ch = view.getUint8(base + valueOff + i);
+          if (!ch) break;
+          out += String.fromCharCode(ch);
+        }
+        return out;
+      }
+      function scanIfd(ifdOff, wanted){
+        var found = {};
+        if (!ifdOff || ifdOff + 2 > length) return found;
+        var count = u16(ifdOff);
+        for (var i = 0; i < count; i++){
+          var e = ifdOff + 2 + i * 12;
+          if (e + 12 > length) break;
+          var tag = u16(e);
+          if (wanted.indexOf(tag) < 0) continue;
+          if (tag === 0x8769) found.exifIfd = u32(e + 8);
+          else found[tag] = readAscii(e);
+        }
+        return found;
+      }
+      var ifd0 = scanIfd(u32(4), [0x8769, 0x0132]);
+      var exif = ifd0.exifIfd ? scanIfd(ifd0.exifIfd, [0x9003, 0x9004]) : {};
+      return parseExifDateTime(exif[0x9003]) ||
+             parseExifDateTime(exif[0x9004]) ||
+             parseExifDateTime(ifd0[0x0132]);
+    } catch (e) { return ""; }
+  }
+  function photoDateFromBytes(buf){
+    try {
+      var view = new DataView(buf);
+      var len = buf.byteLength;
+      // JPEG: walk segments looking for APP1 "Exif\0\0".
+      if (len > 4 && view.getUint8(0) === 0xFF && view.getUint8(1) === 0xD8){
+        var off = 2;
+        while (off + 4 <= len){
+          if (view.getUint8(off) !== 0xFF) break;
+          var marker = view.getUint8(off + 1);
+          if (marker === 0xDA || marker === 0xD9) break; // SOS / EOI
+          var segLen = view.getUint16(off + 2, false);
+          if (segLen < 2) break;
+          if (marker === 0xE1 && off + 10 <= len &&
+              view.getUint32(off + 4, false) === 0x45786966 && // "Exif"
+              view.getUint16(off + 8, false) === 0){
+            return tiffDate(view, off + 10, Math.min(segLen - 8, len - off - 10));
+          }
+          off += 2 + segLen;
+        }
+        return "";
+      }
+      // PNG: eXIf chunk, or tEXt/iTXt Creation Time.
+      if (len > 8 && view.getUint32(0, false) === 0x89504E47){
+        var p = 8;
+        while (p + 12 <= len){
+          var chunkLen = view.getUint32(p, false);
+          var type = String.fromCharCode(view.getUint8(p + 4), view.getUint8(p + 5),
+                                         view.getUint8(p + 6), view.getUint8(p + 7));
+          var dataOff = p + 8;
+          if (type === "eXIf"){
+            return tiffDate(view, dataOff, Math.min(chunkLen, len - dataOff));
+          }
+          if (type === "tEXt" || type === "iTXt"){
+            var text = "";
+            var end = Math.min(dataOff + chunkLen, len);
+            for (var i = dataOff; i < end; i++){
+              var ch = view.getUint8(i);
+              text += ch ? String.fromCharCode(ch) : "\n";
+            }
+            var m = /(?:Creation Time|create-date|DateTimeOriginal)[^\d]*(\d{4})[:\/-](\d{1,2})[:\/-](\d{1,2})/i.exec(text);
+            if (m) return parseExifDateTime(m[1] + ":" + m[2] + ":" + m[3]);
+          }
+          if (type === "IDAT" || type === "IEND") break;
+          p = dataOff + chunkLen + 4;
+        }
+      }
+    } catch (e) {}
+    return "";
+  }
+  // Resolve (once per photo) the date the 實測點位 Excel will use.
+  function ensurePhotoDate(item){
+    if (!item || item.dateDone || item.datePending) {
+      return Promise.resolve(item ? (item.dateStr || "") : "");
+    }
+    item.datePending = true;
+    var fallback = item.file.lastModified
+      ? ymdOf(new Date(item.file.lastModified)) : "";
+    var head = item.file.slice ? item.file.slice(0, 1048576) : item.file;
+    return head.arrayBuffer().then(function(buf){
+      item.dateStr = photoDateFromBytes(buf) || fallback;
+    }).catch(function(){
+      item.dateStr = fallback;
+    }).then(function(){
+      item.datePending = false;
+      item.dateDone = true;
+      return item.dateStr;
+    });
   }
   function syncTokenBoxes(boxId, values, inputClass, kind){
     // One blank per photo in a group: the blank count follows 每組幾張
@@ -3282,9 +3521,6 @@
   }
   function syncSuffixBoxes(){
     syncTokenBoxes("suffixBoxes", state.suffixes, "suffix-input", "後綴");
-  }
-  function syncInfixBoxes(){
-    syncTokenBoxes("infixBoxes", state.infixes, "infix-input", "中綴");
   }
   function groupSize(){
     var n = parseInt($("groupSize").value, 10);
@@ -3326,7 +3562,7 @@
     return state.files.map(function(item, i){
       var group = Math.floor(i / gs), pos = i % gs;
       var main = mainNameFor(group);
-      var infix = infixAt(pos);
+      var infix = infixFor(group);
       var letter = suffixAt(pos);
       var ext = plannedExt(item);
       // Blank parts are omitted with their separator: blank main name
@@ -3376,7 +3612,7 @@
       seen[k] = true;
     });
     if (dup.length){
-      msgs.push("有重複的檔名：" + dup.join("、") + "。請檢查主檔名、中綴或後綴空格是否有重複；中綴或後綴空格留白時同組照片可能同名，可以把留白的格子填上，或改成每組 1 張。");
+      msgs.push("有重複的檔名：" + dup.join("、") + "。請檢查主檔名、中綴清單或後綴空格是否有重複；後綴空格留白時同組照片可能同名，可以把留白的格子填上，或改成每組 1 張。");
     }
     return msgs;
   }
@@ -3709,7 +3945,7 @@
     var exExt = firstFmt === "keep" ? ".jpg" : FORMAT_EXT[firstFmt];
     function ex(pos){
       var letter = suffixAt(pos);
-      var infix = infixAt(pos);
+      var infix = infixFor(0);
       var parts = [];
       if (main) parts.push(esc(main));
       if (infix) parts.push(esc(infix));
@@ -3725,7 +3961,6 @@
   }
 
   function render(){
-    syncInfixBoxes();
     syncSuffixBoxes();
     fmtExample();
     var p = plan();
@@ -3737,6 +3972,7 @@
     $("dragHint").hidden = total < 2;
     $("emptyBox").style.display = total ? "none" : "block";
     $("listFoot").hidden = !total;
+    $("pointBar").hidden = !total;
     $("clearBtn").disabled = !total;
     $("sortNameBtn").disabled = total < 2;
     $("sortTimeBtn").disabled = total < 2;
@@ -3756,10 +3992,35 @@
       if (r.group !== lastGroup){
         lastGroup = r.group;
         var inGroup = Math.min(gs, total - r.group * gs);
-        rowParts.push('<li class="group-sep" data-group="' + r.group + '">第 ' + (r.group + 1) + ' 組 · ' + inGroup + ' 張' +
-                (r.main ? ' · <span class="gname mono">' + esc(r.main) + '</span>'
-                        : ' · <span class="gname">（無主檔名）</span>') +
-                ' <span class="drop-hint">拖到這裡換到這一組</span></li>');
+        var fac = facilityFor(r.group);
+        var facCode = facilityCode(fac);
+        // 測量日期 comes from this group's first photo; resolve it in
+        // the background once, then refresh the label.
+        if (!item.dateDone && !item.datePending){
+          ensurePhotoDate(item).then(function(){ render(); });
+        }
+        rowParts.push('<li class="group-sep" data-group="' + r.group + '">' +
+          '<span class="group-sep-head">第 ' + (r.group + 1) + ' 組 · ' + inGroup + ' 張' +
+          (r.main ? ' · <span class="gname mono">' + esc(r.main) + '</span>'
+                  : ' · <span class="gname">（無主檔名）</span>') +
+          (r.infix ? ' · 中綴 <span class="gname mono">' + esc(r.infix) + '</span>' : '') +
+          ' <span class="drop-hint">拖到這裡換到這一組</span></span>' +
+          '<span class="fac-controls">' +
+            '<span class="fac-lab">設施類型</span>' +
+            '<input type="text" class="fac-search" data-group="' + r.group +
+              '" placeholder="搜尋關鍵字或類別碼" autocomplete="off" ' +
+              'aria-label="搜尋第 ' + (r.group + 1) + ' 組的設施類型">' +
+            '<select class="fac-select" data-group="' + r.group + '"' +
+              (state.busy ? ' disabled' : '') +
+              ' aria-label="第 ' + (r.group + 1) + ' 組的設施類型">' +
+              facilityOptionsHtml(fac, "") + '</select>' +
+            '<span class="fac-chip' + (facCode ? '' : ' dim') + ' fac-code-chip">類別碼 ' +
+              (facCode || '—') + '</span>' +
+            '<span class="fac-chip dim">ID ' +
+              esc(pointIdFor(r.main, r.infix) || '—') + '</span>' +
+            '<span class="fac-chip dim">測量日期 ' +
+              esc(item.dateStr || (item.dateDone ? '—' : '讀取中…')) + '</span>' +
+          '</span></li>');
       }
       var extLabel = (extOf(item.file.name) || "IMG").replace(".", "");
       var nameSegs = [];
@@ -3891,6 +4152,8 @@
     $("copyBtn").disabled = !ready;
     $("csvBtn").disabled = !ready;
     $("xlsxBtn").disabled = !ready;
+    $("pointXlsxBtn").disabled = !ready;
+    $("facApplyAllBtn").disabled = !total || state.busy;
     updateFolderRow();
     if (!state.busy){
       $("directBtn").innerHTML = selIdx.length
@@ -4066,6 +4329,20 @@
   });
 
   $("rows").addEventListener("change", function(e){
+    var facSel = e.target.closest ? e.target.closest(".fac-select") : null;
+    if (facSel){
+      var g = parseInt(facSel.getAttribute("data-group"), 10);
+      state.facilities[g] = facSel.value;
+      markUserInteracted();
+      var chip = facSel.parentNode.querySelector(".fac-code-chip");
+      if (chip){
+        var code = facilityCode(facSel.value);
+        chip.textContent = "類別碼 " + (code || "—");
+        chip.classList.toggle("dim", !code);
+      }
+      scheduleSave();
+      return;
+    }
     var check = e.target.closest ? e.target.closest(".sel-check") : null;
     if (check){
       var cItem = state.files[parseInt(check.getAttribute("data-i"), 10)];
@@ -4079,6 +4356,16 @@
     item.format = sel.value;
     markUserInteracted();
     render(); // preview name/ext updates at once; only this photo re-encodes
+  });
+
+  // Keyword search beside each group filters only that group's
+  // facility dropdown (no full re-render, so typing keeps focus).
+  $("rows").addEventListener("input", function(e){
+    var search = e.target.closest ? e.target.closest(".fac-search") : null;
+    if (!search) return;
+    var g = parseInt(search.getAttribute("data-group"), 10);
+    var sel = search.parentNode.querySelector(".fac-select");
+    if (sel) sel.innerHTML = facilityOptionsHtml(facilityFor(g), search.value);
   });
 
   /* Drag a photo to another group: drop it on a group heading or on
@@ -4322,13 +4609,12 @@
     $("autoBox").hidden = m !== "auto";
     render();
   }
-  ["namesInput","autoPrefix","autoStart","autoDigits","groupSize"].forEach(function(id){
+  ["namesInput","infixesInput","autoPrefix","autoStart","autoDigits","groupSize"].forEach(function(id){
     $(id).addEventListener("input", render);
   });
-  // Each infix / suffix blank feeds its own position in the group;
-  // render() updates the preview and download names but does not
-  // rebuild the blanks while the count is unchanged, so typing keeps
-  // focus.
+  // Each suffix blank feeds its own position in the group; render()
+  // updates the preview and download names but does not rebuild the
+  // blanks while the count is unchanged, so typing keeps focus.
   function wireTokenBoxes(boxId, values, inputClass){
     $(boxId).addEventListener("input", function(e){
       var input = e.target.closest ? e.target.closest("." + inputClass) : null;
@@ -4344,7 +4630,6 @@
       render();
     });
   }
-  wireTokenBoxes("infixBoxes", state.infixes, "infix-input");
   wireTokenBoxes("suffixBoxes", state.suffixes, "suffix-input");
   $("exampleBtn").addEventListener("click", function(){
     var groups = state.files.length ? Math.ceil(state.files.length / groupSize()) : 3;
@@ -4363,7 +4648,7 @@
      、/ | / space separated text (e.g. copied from Excel or LINE)
      becomes one entry per line, so entry 1 goes to group 1, entry 2
      to group 2, ... Pasting 10 fills 10 groups in one go. Infixes
-     paste the same way, but into the per-photo boxes below. */
+     paste exactly the same way, one per group. */
   function parsePastedList(text, clean){
     var raw = String(text || "").replace(/\u00a0/g, " ");
     if (!raw.trim()) return [];
@@ -4438,59 +4723,45 @@
   wirePasteList({ inputId: "namesInput", buttonId: "pasteNamesBtn",
     statusId: "pasteStatus", noun: "主檔名", clean: cleanName,
     switchToManual: true });
-  // Paste many infixes at once into the boxes, in order: the button
-  // replaces every box from the first one; pasting several values
-  // into one box fills from that box onward. Boxes past the current
-  // 每組幾張 keep their values and reappear when the group grows.
-  (function wireInfixPaste(){
-    function status(msg){ $("pasteInfixStatus").textContent = msg; }
-    function applyInfixes(entries, startPos, replaceAll){
-      entries = entries.slice(0, 52 - startPos);
-      if (!entries.length){
-        status("剪貼簿裡沒有可用的中綴，先複製幾個中綴再貼上。");
-        return false;
-      }
-      if (replaceAll){
-        for (var i = 0; i < 52; i++) state.infixes[i] = "";
-      }
-      entries.forEach(function(v, k){ state.infixes[startPos + k] = v; });
-      markUserInteracted();
-      $("infixBoxes").innerHTML = ""; // force rebuild with pasted values
-      render();
-      var endPos = startPos + entries.length;
-      status("已一次貼上 " + entries.length + " 個中綴，自動填到第 " +
-        (startPos + 1) + "～" + endPos + " 格。");
-      showOk("已一次貼上 " + entries.length + " 個中綴，自動填到第 " +
-        (startPos + 1) + "～" + endPos + " 格，預覽已更新。");
-      return true;
+  wirePasteList({ inputId: "infixesInput", buttonId: "pasteInfixesBtn",
+    statusId: "pasteInfixStatus", noun: "中綴", clean: cleanSuffixToken,
+    switchToManual: false });
+
+  /* ---------- 實測點位：設施類型一鍵套用 ----------
+     Pick once in the 實測點位 Excel bar (keyword search + dropdown)
+     and apply to every group; each group can still be changed on
+     its own beside its heading afterwards. */
+  $("facAllSelect").innerHTML = facilityOptionsHtml("", "");
+  function syncFacAllCode(){
+    var code = facilityCode($("facAllSelect").value);
+    var chip = $("facAllCode");
+    chip.textContent = "類別碼 " + (code || "—");
+    chip.classList.toggle("dim", !code);
+  }
+  $("facAllSearch").addEventListener("input", function(){
+    var current = $("facAllSelect").value;
+    $("facAllSelect").innerHTML = facilityOptionsHtml(current, this.value);
+    $("facAllSelect").value = current;
+    syncFacAllCode();
+  });
+  $("facAllSelect").addEventListener("change", syncFacAllCode);
+  $("facApplyAllBtn").addEventListener("click", function(){
+    var value = $("facAllSelect").value;
+    if (!value){
+      $("facStatus").textContent = "先在下拉選單選一個設施類型，再按「套用到全部組」。";
+      $("facAllSelect").focus();
+      return;
     }
-    $("pasteInfixesBtn").addEventListener("click", function(){
-      function fallback(){
-        var first = $("infixBoxes").querySelector(".infix-input");
-        if (first) first.focus();
-        status("瀏覽器不允許直接讀剪貼簿：請在中綴格子裡按 Ctrl+V（手機長按貼上），一樣會依序填入格子。");
-      }
-      if (navigator.clipboard && navigator.clipboard.readText){
-        navigator.clipboard.readText().then(function(text){
-          if (!applyInfixes(parsePastedList(text, cleanSuffixToken), 0, true)) fallback();
-        }, fallback);
-      } else fallback();
-    });
-    $("infixBoxes").addEventListener("paste", function(e){
-      var input = e.target.closest ? e.target.closest(".infix-input") : null;
-      if (!input) return;
-      var entries = parsePastedList(
-        e.clipboardData ? e.clipboardData.getData("text") : "", cleanSuffixToken);
-      if (entries.length < 2) return;
-      e.preventDefault();
-      var pos = parseInt(input.getAttribute("data-pos"), 10);
-      if (applyInfixes(entries, pos, false)){
-        var next = $("infixBoxes").querySelector(
-          '.infix-input[data-pos="' + pos + '"]');
-        if (next) next.focus();
-      }
-    });
-  })();
+    var groups = state.files.length
+      ? Math.ceil(state.files.length / groupSize()) : 0;
+    for (var g = 0; g < groups; g++) state.facilities[g] = value;
+    markUserInteracted();
+    $("facStatus").textContent = "已把「" + value + "」（類別碼 " +
+      facilityCode(value) + "）套用到全部 " + groups + " 組。";
+    render();
+    showOk("已把設施類型「" + value + "」（類別碼 " + facilityCode(value) +
+      "）套用到全部 " + groups + " 組，每一組旁邊還可以自己改。");
+  });
 
   /* ---------- outputs ---------- */
   function mappingText(p, idx){
@@ -5327,7 +5598,8 @@
         autoDigits: $("autoDigits").value,
         groupSize: $("groupSize").value,
         sep: state.sep,
-        infixes: state.infixes.slice(),
+        infixes: $("infixesInput").value,
+        facilities: state.facilities.slice(),
         extMode: state.extMode,
         outFormat: state.outFormat,
         suffixes: state.suffixes.slice(),
@@ -5360,8 +5632,7 @@
     syncPressed("compWidthSeg", "data-w", state.comp.width);
     syncPressed("compQualitySeg", "data-q", state.comp.quality);
     syncPressed("compTargetSeg", "data-t", state.comp.target);
-    $("infixBoxes").innerHTML = ""; // force rebuild with restored values
-    $("suffixBoxes").innerHTML = "";
+    $("suffixBoxes").innerHTML = ""; // force rebuild with restored values
   }
   function applySnapshot(data){
     var st = (data && data.settings) || {};
@@ -5371,23 +5642,28 @@
     if (st.autoDigits !== undefined) $("autoDigits").value = st.autoDigits;
     if (st.groupSize !== undefined) $("groupSize").value = st.groupSize;
     if ([".", "_", "-", ""].indexOf(st.sep) >= 0) state.sep = st.sep;
-    for (var ii = 0; ii < 52; ii++) state.infixes[ii] = "";
-    if (Array.isArray(st.infixes)){
-      for (var ia = 0; ia < 52; ia++){
-        state.infixes[ia] = typeof st.infixes[ia] === "string" ? st.infixes[ia] : "";
-      }
-    } else if (typeof st.infixes === "string" && st.infixes){
-      // Older versions kept one infix per group, line by line: move
-      // those values into the per-photo boxes in the same order, so
+    if (typeof st.infixes === "string"){
+      // One infix per group, line by line (current format).
+      $("infixesInput").value = st.infixes;
+    } else if (Array.isArray(st.infixes)){
+      // The short-lived per-photo-box version saved an array: move
+      // its values into the per-group list in the same order, so
       // nothing typed before is lost.
-      st.infixes.split(/\r?\n/).slice(0, 52).forEach(function(line, li){
-        state.infixes[li] = cleanSuffixToken(line);
+      var migrated = st.infixes.map(function(v){
+        return typeof v === "string" ? cleanSuffixToken(v) : "";
       });
+      while (migrated.length && migrated[migrated.length - 1] === "") migrated.pop();
+      $("infixesInput").value = migrated.join("\n");
     } else if (typeof st.infix === "string" && st.infix){
       // Even older versions had one global infix for every photo:
-      // fill every box with it so filenames stay exactly as they were.
-      for (var ig = 0; ig < 52; ig++) state.infixes[ig] = cleanSuffixToken(st.infix);
+      // repeat it per group so filenames stay exactly as they were.
+      var repeated = [];
+      for (var ig = 0; ig < 52; ig++) repeated.push(cleanSuffixToken(st.infix));
+      $("infixesInput").value = repeated.join("\n");
     }
+    state.facilities = Array.isArray(st.facilities)
+      ? st.facilities.map(function(v){ return typeof v === "string" ? v : ""; })
+      : [];
     if (st.extMode === "lower" || st.extMode === "keep") state.extMode = st.extMode;
     if (["keep", "jpeg", "png", "webp"].indexOf(st.outFormat) >= 0) state.outFormat = st.outFormat;
     if (Array.isArray(st.suffixes)){
@@ -5530,11 +5806,16 @@
     state.files.forEach(function(item){ revokeItemUrls(item); });
     state.files = [];
     state.sep = ".";
-    for (var ci = 0; ci < 52; ci++) state.infixes[ci] = "";
+    state.facilities = [];
+    $("facAllSelect").value = "";
+    $("facAllSearch").value = "";
+    syncFacAllCode();
+    $("facStatus").textContent = "";
     state.extMode = "lower"; state.outFormat = "keep";
     state.comp = { enabled: false, width: 1600, quality: 80, target: 0 };
     for (var i = 0; i < 52; i++) state.suffixes[i] = excelLetter(i);
     $("namesInput").value = "";
+    $("infixesInput").value = "";
     $("autoPrefix").value = "IMG"; $("autoStart").value = "1"; $("autoDigits").value = "3";
     $("groupSize").value = "5";
     syncAllControls();
@@ -6104,6 +6385,565 @@
                    tableBaseName() + "-" + stamp() + ".csv");
       state.busy = false; render();
       showOk("Excel 產生失敗，改為下載 CSV 對照表（可用 Excel 開啟，內容相同）。");
+    });
+  });
+
+
+  /* ---------- 實測點位 Excel export ----------
+     The user's 實測點位輸入表 template (5 sheets: 使用說明 / 專案設定 /
+     類別碼總表 / 輸入表 / 實測點位資料表） is embedded below so the
+     export works offline and wherever this single page is hosted.
+     Only 標案名稱 was blanked in the embedded copy (it is left blank
+     on export, to fill in per project) and a yyyy/mm/dd date style
+     was added for 測量日期. Export keeps every sheet, setting,
+     format and formula, and fills only 輸入表, one row per group:
+       編號 = 主檔名, ID = 主檔名-中綴, 設施類型 = the group's pick
+       （類別碼 follows by the template's own VLOOKUP formula),
+       施測方式 = 衛星定位儀, 測量日期 = first photo's 拍攝／截圖日期,
+       遠照/近照/測量坐標讀數A = renamed filenames of photos 1/2/3.
+     X(E), Y(N), Z(H), 測量紀錄, 標案名稱 and 點號順序 stay blank.
+     ID / 遠照 / 近照 / 讀數 / 點號順序 are written as the values
+     above instead of the template's auto formulas for those five
+     columns (their calculated-column formulas are removed so Excel
+     does not overwrite them); every other formula — 類別碼, 檢查,
+     the hidden output columns and 實測點位資料表's FILTER — is
+     preserved and recalculates on open. */
+  var POINT_TEMPLATE_B64 =
+    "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" +
+    "3KNlmSu54EBwpLvfuEnc+op7qTu/hp2w3lYvk3mObIWnrcV5CoHRKgL7OE3X38ehNS95eUNeZ3GPspRb61BNd2ta2URGYnG4piwq" +
+    "4zFUMtr4BYHTWE05lSPUNDqlKHA1kyM1ZVIOhhuHy0lMjtaUiRp3pzIpRZurmQSDte0y8nZPk/6i6BDp1HbXM97WaUynpEOk013b" +
+    "Tdjyoxov5+OtnEFjbkQAkahuYzXDEHR6a1uZbVrKI9WubxuaQbMUaOL/8hSZQG2vI2ql+q8s5ZZn4CQ7v/Jzqf6Ea/RXXYO2g0B7" +
+    "GWtzSPRgdNP3o1fqu5kz8MeTTHqiUXJLhWo7nLy4DdWKd7+WY8OGg0qFpo5aRQ6Gz04Ohu+vmINhrVJvOQfDGsl3PwfDWj3eeg5G" +
+    "zWluTw5GzWluTw6Gr56DYQlRz8Gwh6jnYNRzMOo5GPUcjHoORj0Ho56DQah4PQejnoNRz8EwMFvPwTCNYdRzMOo5GO/8Rvh6DoZF" +
+    "AvUcjFp3vXoORj0HowYxwHoORj0Ho56DYYt5PQfDBq6eg1HPwajnYNRzMOo5GBaR9RyMeg5GPQdj23MwfO9GDoY5jXcnB8PJXrC3" +
+    "n4PhhPXbyMHYCk9bi/O0HIwqAvt82hwMnz4Hg6PlYNR0t6bjHIyasqhRDkZNOW0pB6OmTLaUg1FTJlvLwahtl9lyDkZN6Ww9B6O2" +
+    "m7C3MQfDZyEHo7aVeZM5GNvQDLXKwXBEzWYORtU13t0cjNoOJ7XMwfBoTghKTwgpXoxHDmZATEiJ6DyxZkj8TJoPMCmhW0gpJ+bh" +
+    "04lS0Tg61CucwOdwifHUeOn0riDnH2S9TW3NrS0ocSM2NJngFTv8VDrDZ/GxbdGpGD6zDKQzcSETF8/I27I70FF1k4lw585BTeon" +
+    "5K6IIXvZonzIEYFFZ0cUVudQOBGP4gPyQESYRHkkrYy+SCGFj09iQDiREE53JcKpk/icpAnhdCiVnhQPQMbhcV4V9mYyQkYr5JFg" +
+    "JC6io68KG2vS+R+k6Q20d+nx9/l760p5QNnshjZtzD/dfIl6j/YlErwHPgY7wE7wPjgO5I4PPgS7gB988PmkIH4EkC8AcgbYAwJA" +
+    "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" +
+    "DBEOSoQBS84BYUi+WeduIliOFFkQStTWYgGHJYNXSy4kWlBNdeO3UeJs/I4MnI3cGbGz9+wwkkhRiEzdaFwosowk+D7dPuxDlNRI" +
+    "GvkyJD+EXnDg+0ZeiNSGEt8Rs31gNORrFjNVOIlYcxWBYD/llM2rVO9xV0eqDOhEpDpO3o3neQAeFe0eim71BzIG09TIw8rcaJgJ" +
+    "XlvV8DbIgzdcvOWxWdJQoJQaDYt3zh2iesY3GImgQjpKe4yNkGGBGC4lPr3/+NfvHz99+PmfX38xKxlihG7LtcBM2EhVwozojbes" +
+    "SjPl7wI2DLbOhy+5rZAsdH5X2p3H0Z9A/jz0Y4GSy0UE4rjnme/zu3NgtPw8l5f984FbDwE/lg+2MalKKN2nagjKidFQ1xKFJY/1" +
+    "wKn6822uc5LrslfCWLkT0kuJtn4Qnq9QCEpSw2I5+U+sg8nEwjRUrwT14/as2/vMoHUqHgW1jQ77QshUnzLNylROjYYUZ0qrS7Jc" +
+    "mVaJHJpFpXTVGw1TgpaCI2oM7DSamo49iCKgVsRUwIOMHduv5WZEKxtnalhZS+dMBS25432mRil83Meqo0OXYEpvDd532T5+ppxu" +
+    "skap9kyh5vuuDnrVLWHKgcFvopXYTdjLcJ1NtjfwkLZ/WttBeU635sCw4nb0kpIlZ3jnM9oNzZ1FkcT803XcgfNWonyON6oqO3CT" +
+    "XeXI8xl/chweiWnwGbEaQQmaWP49LC1V78/YCp7Abl3Ls7qzPHH7vl6zBZaxvb+cYNiuMVtPyM7DWDyYLishyTutaBIm0RNYnkyT" +
+    "BqH2/0eougBeH3dYFZpGNTuoZftZx1wBIvDnHz/+/dNvDeDFmlBF+JE6pjHTzWFlTI0jlx68k+5k9vBxZqHNrzarzDvj0BfNNMUZ" +
+    "WlM13y9GoO5/hVOyZv291DfkTqhKqu6/NkePb680uqq8LpRtnbUkEfh+Nu72p7M4cHveuOe2Wzh0++F46obtyXg6jfte4E1+aLx2" +
+    "rnjr2AeKTgm/PSiolpKVsxX523ouAo1BSd/GUNNucu8HHe9l6Htu3PJ8t91BPbfXaYVuHPrBtNMez8I4bHAPL3wTedD3a/LhQBGG" +
+    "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";
+  function pointTemplateBytes(){
+    var bin = atob(POINT_TEMPLATE_B64);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+  // Unzip the embedded template into {order, parts:{name:bytes}}.
+  // JSZip when available; otherwise a small built-in reader
+  // (store + deflate-raw) so offline use still exports.
+  function unzipParts(bytes){
+    if (typeof JSZip !== "undefined"){
+      return JSZip.loadAsync(bytes).then(function(zip){
+        var order = [], parts = {}, chain = Promise.resolve();
+        zip.forEach(function(path, file){
+          if (file.dir) return;
+          order.push(path);
+          chain = chain.then(function(){
+            return file.async("uint8array").then(function(data){
+              parts[path] = data;
+            });
+          });
+        });
+        return chain.then(function(){ return { order: order, parts: parts }; });
+      });
+    }
+    return unzipPartsManual(bytes);
+  }
+  function unzipPartsManual(bytes){
+    var view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    var eocd = -1;
+    for (var i = bytes.length - 22; i >= 0 && i >= bytes.length - 22 - 65536; i--){
+      if (view.getUint32(i, true) === 0x06054b50){ eocd = i; break; }
+    }
+    if (eocd < 0) return Promise.reject(new Error("bad-zip"));
+    var count = view.getUint16(eocd + 10, true);
+    var cdOff = view.getUint32(eocd + 16, true);
+    var decoder = new TextDecoder();
+    var entries = [], p = cdOff;
+    for (var n = 0; n < count; n++){
+      var method = view.getUint16(p + 10, true);
+      var compSize = view.getUint32(p + 20, true);
+      var nameLen = view.getUint16(p + 28, true);
+      var extraLen = view.getUint16(p + 30, true);
+      var commentLen = view.getUint16(p + 32, true);
+      var localOff = view.getUint32(p + 42, true);
+      var name = decoder.decode(bytes.subarray(p + 46, p + 46 + nameLen));
+      var localNameLen = view.getUint16(localOff + 26, true);
+      var localExtraLen = view.getUint16(localOff + 28, true);
+      var dataOff = localOff + 30 + localNameLen + localExtraLen;
+      entries.push({ name: name, method: method,
+                     data: bytes.subarray(dataOff, dataOff + compSize) });
+      p += 46 + nameLen + extraLen + commentLen;
+    }
+    var order = [], parts = {}, chain = Promise.resolve();
+    entries.forEach(function(entry){
+      if (entry.name.slice(-1) === "/") return;
+      order.push(entry.name);
+      chain = chain.then(function(){
+        if (entry.method === 0){
+          parts[entry.name] = new Uint8Array(entry.data);
+          return null;
+        }
+        if (entry.method === 8 && typeof DecompressionStream !== "undefined"){
+          var stream = new Blob([entry.data]).stream()
+            .pipeThrough(new DecompressionStream("deflate-raw"));
+          return new Response(stream).arrayBuffer().then(function(buf){
+            parts[entry.name] = new Uint8Array(buf);
+          });
+        }
+        throw new Error("unsupported-zip-method");
+      });
+    });
+    return chain.then(function(){ return { order: order, parts: parts }; });
+  }
+  function xmlUnescape(text){
+    return String(text).replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+      .replace(/&quot;/g, '"').replace(/&apos;/g, "'")
+      .replace(/&#(\d+);/g, function(_, n){ return String.fromCharCode(+n); })
+      .replace(/&amp;/g, "&");
+  }
+  function excelDateSerial(ymd){
+    var m = /^(\d{4})\/(\d{1,2})\/(\d{1,2})$/.exec(ymd || "");
+    if (!m) return null;
+    return Math.round(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000) + 25569;
+  }
+  function buildPointXlsxBlob(rows){
+    return unzipParts(pointTemplateBytes()).then(function(unzipped){
+      var order = unzipped.order, parts = unzipped.parts;
+      var decoder = new TextDecoder(), encoder = new TextEncoder();
+      function partText(name){ return decoder.decode(parts[name]); }
+      function setPartText(name, text){ parts[name] = encoder.encode(text); }
+
+      // Shared strings: reuse existing entries, append new ones.
+      var ss = partText("xl/sharedStrings.xml");
+      var stringIndex = {}, nextIndex = 0;
+      ss.replace(/<si>([\s\S]*?)<\/si>/g, function(_, inner){
+        var text = "";
+        inner.replace(/<t[^>]*>([\s\S]*?)<\/t>/g, function(__, t){
+          text += xmlUnescape(t); return "";
+        });
+        if (!(text in stringIndex)) stringIndex[text] = nextIndex;
+        nextIndex++;
+        return "";
+      });
+      var refCount = parseInt((/<sst[^>]* count="(\d+)"/.exec(ss) || [])[1], 10);
+      if (!isFinite(refCount)) refCount = nextIndex;
+      var appended = [];
+      function sharedIdx(text){
+        refCount++;
+        if (text in stringIndex) return stringIndex[text];
+        stringIndex[text] = nextIndex++;
+        appended.push(text);
+        return stringIndex[text];
+      }
+      function textCell(ref, text){
+        if (!text) return "";
+        return '<c r="' + ref + '" t="s"><v>' + sharedIdx(text) + "</v></c>";
+      }
+
+      // Clone the template's formula cells from its first data row.
+      var sheet = partText("xl/worksheets/sheet4.xml"); // 輸入表
+      var row2 = (/<row r="2"[^>]*>[\s\S]*?<\/row>/.exec(sheet) || [])[0];
+      if (!row2) throw new Error("template-row-missing");
+      var formulaCells = {};
+      row2.replace(/<c r="([A-Z]+)2"[^>]*>[\s\S]*?<\/c>/g, function(cell, col){
+        formulaCells[col] = cell;
+        return "";
+      });
+      function formulaCell(col, row){
+        var cell = formulaCells[col];
+        if (!cell) return "";
+        cell = cell.replace('r="' + col + '2"', 'r="' + col + row + '"');
+        if (col === "U"){ // 日期沿用： =IF(J2<>"",J2,IF(ROW()>2,U1,""))
+          cell = cell.replace(/J2/g, "J" + row).replace(/U1/g, "U" + (row - 1));
+        }
+        return cell;
+      }
+      var FORMULA_COLS = ["D","O","P","Q","R","S","T","U","V","W","X","Y","Z",
+                          "AA","AB","AC","AD","AE","AF","AG","AH","AI"];
+      var dataRows = rows.map(function(r, i){
+        var row = i + 2, cells = [];
+        cells.push(textCell("A" + row, r.main));       // 編號 = 主檔名
+        cells.push(textCell("B" + row, r.id));         // ID = 主檔名-中綴
+        cells.push(textCell("C" + row, r.facility));   // 設施類型
+        cells.push(formulaCell("D", row));             // 類別碼 (VLOOKUP)
+        // E/F/G X(E)/Y(N)/Z(H) and I 測量紀錄 stay blank.
+        cells.push(textCell("H" + row, "衛星定位儀"));  // 施測方式
+        var serial = excelDateSerial(r.dateStr);       // 測量日期
+        if (serial !== null){
+          cells.push('<c r="J' + row + '" s="10"><v>' + serial + "</v></c>");
+        }
+        // K 點號順序 stays blank.
+        cells.push(textCell("L" + row, r.far));        // 遠照 (photo 1)
+        cells.push(textCell("M" + row, r.near));       // 近照 (photo 2)
+        cells.push(textCell("N" + row, r.read));       // 測量坐標讀數A (photo 3)
+        FORMULA_COLS.slice(1).forEach(function(col){
+          cells.push(formulaCell(col, row));
+        });
+        return '<row r="' + row + '" spans="1:35" x14ac:dyDescent="0.3">' +
+          cells.join("") + "</row>";
+      });
+      var lastRow = rows.length + 1;
+      var headerRow = (/<row r="1"[^>]*>[\s\S]*?<\/row>/.exec(sheet) || [])[0];
+      sheet = sheet.replace(/<sheetData>[\s\S]*?<\/sheetData>/,
+        "<sheetData>" + headerRow + dataRows.join("") + "</sheetData>");
+      sheet = sheet.replace(/<dimension ref="[^"]*"\/>/,
+        '<dimension ref="A1:AI' + lastRow + '"/>');
+      setPartText("xl/worksheets/sheet4.xml", sheet);
+
+      // Table range follows the group count; the five columns filled
+      // with values above lose their calculated-column formulas so
+      // Excel keeps the filled values instead of recalculating them.
+      var table = partText("xl/tables/table1.xml");
+      table = table.replace(/ ref="A1:AI\d+"/, ' ref="A1:AI' + lastRow + '"');
+      ["ID", "點號順序", "遠照", "近照", "測量坐標讀數A"].forEach(function(name){
+        var re = new RegExp('(<tableColumn[^>]*name="' + name +
+          '"[^>]*>)<calculatedColumnFormula>[\\s\\S]*?<\\/calculatedColumnFormula>');
+        table = table.replace(re, "$1");
+      });
+      setPartText("xl/tables/table1.xml", table);
+
+      if (appended.length){
+        ss = ss.replace("</sst>", appended.map(function(text){
+          return '<si><t xml:space="preserve">' + escXml(text) + "</t></si>";
+        }).join("") + "</sst>");
+      }
+      ss = ss.replace(/(<sst[^>]* count=")\d+(")/, "$1" + refCount + "$2")
+             .replace(/(<sst[^>]* uniqueCount=")\d+(")/, "$1" + nextIndex + "$2");
+      setPartText("xl/sharedStrings.xml", ss);
+
+      var mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+      if (typeof JSZip !== "undefined"){
+        var zip = new JSZip();
+        order.forEach(function(name){ zip.file(name, parts[name]); });
+        return zip.generateAsync({ type: "blob", compression: "DEFLATE",
+                                   mimeType: mime });
+      }
+      return buildStoreZipBlob(order.map(function(name){
+        return { name: name, blob: new Blob([parts[name]]) };
+      }), mime);
+    });
+  }
+  // One row per group, in group order (勾選 only affects photo
+  // downloads; the point table always covers every group).
+  function collectPointRows(){
+    var p = plan(), gs = groupSize(), total = state.files.length;
+    var groups = total ? Math.ceil(total / gs) : 0;
+    var jobs = [];
+    for (var g = 0; g < groups; g++){
+      jobs.push(ensurePhotoDate(state.files[g * gs]));
+    }
+    return Promise.all(jobs).then(function(dates){
+      var rows = [];
+      for (var g2 = 0; g2 < groups; g2++){
+        var start = g2 * gs, first = p[start];
+        rows.push({
+          main: first.main,
+          id: pointIdFor(first.main, first.infix),
+          facility: facilityFor(g2),
+          dateStr: dates[g2] || "",
+          far: first.newName,
+          near: gs >= 2 && start + 1 < total ? p[start + 1].newName : "",
+          read: gs >= 3 && start + 2 < total ? p[start + 2].newName : ""
+        });
+      }
+      return rows;
+    });
+  }
+  $("pointXlsxBtn").addEventListener("click", function(){
+    if (state.busy || !state.files.length) return;
+    state.busy = true; render();
+    var gs = groupSize(), total = state.files.length;
+    var groups = Math.ceil(total / gs);
+    collectPointRows().then(function(rows){
+      return buildPointXlsxBlob(rows).then(function(blob){
+        return downloadBlobWithRetry(blob,
+          "實測點位輸入表-" + stamp() + ".xlsx").then(function(ok){
+          return { ok: ok, rows: rows };
+        });
+      });
+    }).then(function(result){
+      state.busy = false; render();
+      if (!result.ok){
+        showOk("實測點位 Excel 下載失敗（已自動重試 3 次），請再按一次「下載實測點位 Excel」。");
+        return;
+      }
+      fxCelebrate(false);
+      var notes = [];
+      var noFacility = result.rows.filter(function(r){ return !r.facility; }).length;
+      var noMain = result.rows.filter(function(r){ return !r.main; }).length;
+      var incomplete = result.rows.filter(function(r){
+        return !r.near || !r.read;
+      }).length;
+      if (noFacility) notes.push(noFacility + " 組還沒選設施類型（Excel「檢查」欄會提醒）");
+      if (noMain) notes.push(noMain + " 組沒有主檔名，編號是空的");
+      if (gs !== 3) notes.push("目前每組 " + gs + " 張，Excel 只取每組前 3 張當遠照／近照／讀數");
+      else if (incomplete) notes.push(incomplete + " 組不足 3 張，近照或讀數是空的");
+      if (selectedIndices().length) notes.push("實測點位 Excel 以全部組匯出，不看勾選");
+      showOk("實測點位 Excel 已下載（.xlsx）：共 " + groups +
+        " 組、每一組在「輸入表」是一列，編號、ID、設施類型、類別碼、施測方式、測量日期與遠照／近照／讀數檔名都填好了；" +
+        "X、Y、Z 坐標、測量紀錄、標案名稱、點號順序留空，開啟 Excel 後再填。" +
+        (notes.length ? "注意：" + notes.join("；") + "。" : ""));
+    }).catch(function(){
+      state.busy = false; render();
+      showOk("實測點位 Excel 產生失敗，請重新整理頁面後再按一次「下載實測點位 Excel」。");
     });
   });
 
@@ -10647,10 +11487,10 @@ loadAdminData();
     "編號位數": "Digits",
     "例如開頭填 IMG、起始 1、位數 3，主檔名就是 IMG001、IMG002、IMG003…。開頭文字或起始編號留白，該部分就不會出現在檔名上（編號位數留白則不補 0）；兩個都留白，檔名就只剩 A、B、C…。": "Example: prefix IMG, start 1, 3 digits gives IMG001, IMG002, IMG003… Leave the prefix or start number blank and that part is omitted (blank digits = no zero-padding); blank both and filenames are just A, B, C…",
     "每組幾張": "Photos per group",
-    "預設 5 張；下面的中綴與後綴空格數量會跟著這個數字變。": "Default 5; the number of infix and suffix boxes below follows this.",
+    "預設 5 張；下面的後綴空格數量會跟著這個數字變。": "Default 5; the number of suffix boxes below follows this.",
     "主檔名、中綴與後綴之間": "Between main name, infix and suffix",
-    "自訂中綴（一個空格填一個，放在主檔名和後綴中間）": "Custom infixes (one per box, between main name and suffix)",
-    "跟後綴一樣一格一張：空格數量跟著「每組幾張」變，每組 5 張就有 5 格、3 張就 3 格、7 張就 7 格，依序對應每組的第 1、2、3…張照片，每一張可以填自己的中綴。也可以一次複製貼上很多個：換行、逗號、Tab 或空白分隔都可以，會依序填入格子。例如主檔名 aaa、第 1 格中綴 2024、後綴 A，分隔符選 _ 時第 1 張就是 aaa_2024_A.jpg；中間的分隔符跟上面選的一樣（. / _ / - / 無）。某一格留白，那一張就沒有中綴，也不留多餘分隔符號，例如第 2 格留白時第 2 張就是 aaa_B.jpg。": "One box per photo, just like suffixes: the box count follows “photos per group” (5 → 5 boxes, 3 → 3, 7 → 7), matching each photo's position in its group, so every photo can have its own infix. You can also paste many at once — separated by line breaks, commas, tabs or spaces — and they fill the boxes in order. Example: main name aaa, box 1 infix 2024, suffix A, with _ as the separator makes photo 1 aaa_2024_A.jpg. The separator between the parts is the one chosen above (. / _ / - / none). A blank box means that photo gets no infix and no extra separator — e.g. box 2 blank makes photo 2 aaa_B.jpg.",
+    "自訂中綴清單（一行一個）": "Custom infixes (one per line)",
+    "中綴是一組一個，放在主檔名和後綴中間：第 1 行給第 1 組、第 2 行給第 2 組，依此類推，同一組的照片共用同一個中綴。也可以一次複製貼上很多個：換行、逗號、Tab 或空白分隔都可以，會自動分到各組。例如主檔名 aaa、第 1 行中綴 2024、後綴 A／B，分隔符選 _ 時第 1 組就是 aaa_2024_A.jpg、aaa_2024_B.jpg；中間的分隔符跟上面選的一樣（. / _ / - / 無）。某一行留白（或沒填到那一組），那一組就沒有中綴，也不留多餘分隔符號，例如第 2 組留白時就是 bbb_A.jpg。": "One infix per group, between the main name and the suffix: line 1 goes to group 1, line 2 to group 2, and so on — photos in a group share its infix. You can also paste many at once (line breaks, commas, tabs or spaces) and they split across groups automatically. Example: main name aaa, line 1 infix 2024, suffixes A/B, with _ as the separator makes group 1 aaa_2024_A.jpg, aaa_2024_B.jpg. The separator is the one chosen above (. / _ / - / none). A blank line (or a group you have not reached) gets no infix and no extra separator — e.g. group 2 blank makes bbb_A.jpg.",
     "無": "None",
     "後綴（一個空格填一個）": "Suffixes (one per box)",
     "空格數量跟著「每組幾張」變：每組 5 張就有 5 格、3 張就 3 格、7 張就 7 格，依序對應每組的第 1、2、3…張照片。可以填 A、B、C，或 1、2、3、甲、乙、丙，也可以一格填多個字。某一格留白，那一張就不顯示後綴，也不留分隔符號，例如 aaa.jpg；同組因此同名時會提醒撞名。": "The box count follows “photos per group” (5 → 5 boxes, 3 → 3, 7 → 7), matching each photo's position in its group. Use A, B, C or 1, 2, 3, or several characters per box. A blank box means no suffix and no separator (e.g. aaa.jpg); duplicate names are flagged.",
@@ -10748,10 +11588,10 @@ loadAdminData();
     "已加到主畫面": "On home screen",
     "看加入主畫面步驟": "See home-screen steps",
     "解鎖成就徽章！": "Achievement unlocked!",
-    "選好照片、填上每一組的主檔名，工具會照順序幫你改名；改好後可以直接一張一張下載照片（不用解壓縮），也可以打包成 ZIP 下載；副檔名可以保持原格式、全部轉成 JPG、PNG 或 WEBP，也可以每張照片自己選（例如第 1、2、3 張 JPG、第 4、5 張 PNG，一次改完、一次下載完）；照片與設定會自動保存在這台裝置的瀏覽器裡，關掉頁面再開還在；照片太大時，下載前還可以一鍵壓縮，自己選要壓到多大。照片只在你的裝置上處理，不會上傳到任何地方。一次加很多張也沒關係，縮圖會先顯示小圖、慢慢載入，不會卡住；點縮圖可以放大看，確認沒選錯張再下載；對照表可以直接下載 Excel 方便對帳；手機還可以把這個工具加到主畫面，點圖示就打開；加到主畫面後離線也能開工具改名下載。右上角可以切換英文版，電腦版上方分頁可以切換壓縮、格式與風格（手機的風格在右上角），也能釘選常用風格，每張照片還可以打勾只下載選中的幾張。下載列會先顯示預估時間（例如 100 張直接下載約 36 秒、ZIP 約幾秒），有一張沒下到會自動重試，不用整批重下；下載完會跳出完成清單，顯示下了幾張、總共多大、有沒有哪張失敗；改了 50 張還沒下載時，會提醒你先下載備份再關掉頁面。照片可以用拖的換組，主檔名可以一次貼上很多個自動分組；頁面下方有留言板與今天的使用人數，留言會即時同步給所有打開工具的人。": "Pick photos, fill in each group's main name, and the tool renames them in order. Download photos one by one (no unzipping) or packed as a ZIP. Extensions can stay original, all become JPG/PNG/WEBP, or be chosen per photo (1–3 JPG, 4–5 PNG) in one pass. Photos and settings auto-save in this device's browser; large photos can be compressed to a size you choose. Everything is processed on your device, never uploaded. Adding 100+ photos is fine — small thumbnails load gradually. Tap a thumbnail to enlarge and check it; download the mapping table as Excel; add the tool to your home screen and it even works offline. Top-right switches language; on desktop the top tabs switch compression, format and style (on phones the style picker is top-right), and favourite styles can be pinned, and each photo can be ticked to download only the selected ones. The download bar shows an estimated time first (100 photos direct ≈ 36s, ZIP a few seconds); a photo that fails retries automatically instead of redoing the batch; a completion list pops up showing how many downloaded, the total size, and any failures; and at 50 renamed-but-not-downloaded photos it reminds you to download a backup before closing. Photos can be dragged between groups, many main names can be pasted at once and split across groups automatically, and a message board plus today's user count sit at the bottom of the page, with comments syncing live to everyone who opens the tool.",
+    "選好照片、填上每一組的主檔名，工具會照順序幫你改名；改好後可以直接一張一張下載照片（不用解壓縮），也可以打包成 ZIP 下載；副檔名可以保持原格式、全部轉成 JPG、PNG 或 WEBP，也可以每張照片自己選（例如第 1、2、3 張 JPG、第 4、5 張 PNG，一次改完、一次下載完）；照片與設定會自動保存在這台裝置的瀏覽器裡，關掉頁面再開還在；照片太大時，下載前還可以一鍵壓縮，自己選要壓到多大。照片只在你的裝置上處理，不會上傳到任何地方。一次加很多張也沒關係，縮圖會先顯示小圖、慢慢載入，不會卡住；點縮圖可以放大看，確認沒選錯張再下載；對照表可以直接下載 Excel 方便對帳；手機還可以把這個工具加到主畫面，點圖示就打開；加到主畫面後離線也能開工具改名下載。右上角可以切換英文版，電腦版上方分頁可以切換壓縮、格式與風格（手機的風格在右上角），也能釘選常用風格，每張照片還可以打勾只下載選中的幾張。下載列會先顯示預估時間（例如 100 張直接下載約 36 秒、ZIP 約幾秒），有一張沒下到會自動重試，不用整批重下；下載完會跳出完成清單，顯示下了幾張、總共多大、有沒有哪張失敗；改了 50 張還沒下載時，會提醒你先下載備份再關掉頁面。照片可以用拖的換組，主檔名與中綴（每一組一個）都可以一次貼上很多個自動分組；預覽裡還能選每一組的設施類型，一鍵匯出實測點位 Excel（照範本、每一組一列）；頁面下方有留言板與今天的使用人數，留言會即時同步給所有打開工具的人。": "Pick photos, fill in each group's main name, and the tool renames them in order. Download photos one by one (no unzipping) or packed as a ZIP. Extensions can stay original, all become JPG/PNG/WEBP, or be chosen per photo (1–3 JPG, 4–5 PNG) in one pass. Photos and settings auto-save in this device's browser; large photos can be compressed to a size you choose. Everything is processed on your device, never uploaded. Adding 100+ photos is fine — small thumbnails load gradually. Tap a thumbnail to enlarge and check it; download the mapping table as Excel; add the tool to your home screen and it even works offline. Top-right switches language; on desktop the top tabs switch compression, format and style (on phones the style picker is top-right), and favourite styles can be pinned, and each photo can be ticked to download only the selected ones. The download bar shows an estimated time first (100 photos direct ≈ 36s, ZIP a few seconds); a photo that fails retries automatically instead of redoing the batch; a completion list pops up showing how many downloaded, the total size, and any failures; and at 50 renamed-but-not-downloaded photos it reminds you to download a backup before closing. Photos can be dragged between groups, many main names and infixes (one per group) can be pasted at once and split across groups automatically, each group's facility type can be picked in the preview and exported as the survey-point Excel (template format, one row per group), and a message board plus today's user count sit at the bottom of the page, with comments syncing live to everyone who opens the tool.",
     "還沒有照片。按上方「＋ 加入照片」開始，可以分批一直加。": "No photos yet. Tap “＋ Add photos” above to start; batches are fine.",
     "加入後，這裡會即時顯示每一張改名後的檔名。": "Once added, every renamed filename shows here live.",
-    "照片、主檔名、中綴、後綴、每張照片的副檔名選擇、風格和壓縮設定，都會自動存在": "Photos, main names, infix, suffixes, per-photo extension choices, style and compression settings auto-save in ",
+    "照片、主檔名、中綴、後綴、每一組的設施類型、每張照片的副檔名選擇、風格和壓縮設定，都會自動存在": "Photos, main names, infixes, suffixes, per-group facility types, per-photo extension choices, style and compression settings auto-save in ",
     "同一台裝置、同一瀏覽器": "the same device and browser",
     "裡。照片只存在你自己的裝置裡處理與保存，": ". Photos are processed and stored only on your device and ",
     "不會上傳到伺服器": "never uploaded to a server",
@@ -10827,6 +11667,27 @@ loadAdminData();
     "拖曳換組：": "Drag between groups: ",
     "按住每張照片左邊的 ⠿ 拖（電腦也可以直接拖整列），拖到另一組的組別標題或照片上放開，主檔名就跟著換成那一組的；被擠到的照片會依序往後排。": "hold the ⠿ handle at the left of a photo and drag (on desktop you can drag the whole row); drop it on another group's heading or photo and its main name follows that group. Photos pushed past the boundary shift into the next group in order.",
     "拖到這裡換到這一組": "drop here to move into this group",
+    "· 中綴": "· infix",
+    "設施類型": "Facility type",
+    "（未選設施類型）": "(no facility type)",
+    "實測點位 Excel": "Survey-point Excel",
+    "每一組照片是一列，照你提供的範本匯出（5 張表、原設定與公式保留），只把下面這些自動填入「輸入表」。": "One row per group, exported from your template (5 sheets, original settings and formulas kept); only the fields below are filled into the input sheet.",
+    "套用到全部組": "Apply to all groups",
+    "下載實測點位 Excel": "Download survey-point Excel",
+    "也可以在下方每一組的標題旁邊自己選設施類型，選完類別碼會自動帶出。匯出時：": "You can also pick each group's facility type beside its heading below; the category code follows automatically. On export: ",
+    "編號": "Number",
+    "＝主檔名、": " = main name, ",
+    "＝主檔名-中綴（例如 ZS-DN300-1，中綴留白就只有主檔名）、": " = main name-infix (e.g. ZS-DN300-1; blank infix = main name only), ",
+    "施測方式": "Survey method",
+    "自動填「衛星定位儀」、": " is filled as the satellite positioning instrument, ",
+    "測量日期": "Survey date",
+    "用每組第 1 張照片的拍攝／截圖日期（西元/月/日）、": " uses each group's first photo's taken/screenshot date (yyyy/mm/dd), ",
+    "遠照／近照／測量坐標讀數": "far / near / reading photos",
+    "＝每組第 1／2／3 張改名後的檔名；X(E)、Y(N)、Z(H)、測量紀錄、標案名稱、點號順序留空，匯出後在 Excel 裡填。": " are the renamed filenames of photos 1/2/3 in each group; X(E), Y(N), Z(H), survey record, project name and point order stay blank to fill in Excel.",
+    "：預覽上方「實測點位 Excel」可以一鍵把設施類型套用到全部組，每一組標題旁邊也能自己搜尋、選擇設施類型（類別碼自動帶出）；按「下載實測點位 Excel」會照範本匯出 .xlsx（使用說明、專案設定、類別碼總表、輸入表、實測點位資料表都在，原公式保留），每一組照片在「輸入表」是一列，編號、ID、設施類型、施測方式、測量日期與遠照／近照／讀數檔名都自動填好，坐標等留空的欄位匯出後再填。": ": in the preview, apply one facility type to all groups at once, or search and pick per group beside its heading (category code follows automatically). “Download survey-point Excel” exports the template .xlsx (all 5 sheets, original formulas kept), one input-sheet row per group with number, ID, facility type, survey method, date and far/near/reading filenames filled in; coordinates and other blanks are filled afterwards in Excel.",
+    "先在下拉選單選一個設施類型，再按「套用到全部組」。": "Pick a facility type in the dropdown first, then tap “Apply to all groups”.",
+    "實測點位 Excel 下載失敗（已自動重試 3 次），請再按一次「下載實測點位 Excel」。": "Survey-point Excel download failed (retried 3 times automatically) — tap “Download survey-point Excel” again.",
+    "實測點位 Excel 產生失敗，請重新整理頁面後再按一次「下載實測點位 Excel」。": "Could not build the survey-point Excel — refresh the page and tap “Download survey-point Excel” again.",
     "留言板 · 使用人數": "Message board · usage count",
     "哪裡好用、哪裡要改，都可以在這裡留言，不用登入、可以匿名，名字留白會顯示「匿名」。留言會即時同步，所有打開工具的人都看得到，所以請不要寫電話、地址等個人資料。今天的使用人數以裝置計算：同一台裝置今天第一次打開計 1 人，重複打開不重複計。連不上網路時，留言會先存在這台裝置，連上後自動同步，改名與下載照常使用。": "Leave a note about what works well or what should change — no sign-in needed, anonymous is fine, and a blank name shows as “Anonymous”. Comments sync live and everyone who opens the tool can see them, so please do not post phone numbers, addresses or other personal details. Today's user count is per device: the first open of the day counts 1, repeat opens do not count again. If the network is unreachable, comments wait on this device and sync automatically once you are back online; renaming and downloading keep working either way.",
     "今天使用人數（人）": "People using it today",
@@ -10868,7 +11729,7 @@ loadAdminData();
     "剪貼簿裡沒有可用的主檔名，先複製幾個主檔名再貼上。": "No usable main names on the clipboard — copy a few names first, then paste.",
     "瀏覽器不允許直接讀剪貼簿：請在主檔名清單裡按 Ctrl+V（手機長按貼上），一樣會自動分組。": "The browser will not let the page read the clipboard directly: press Ctrl+V in the main-name list (long-press to paste on a phone) and they still split across groups automatically.",
     "剪貼簿裡沒有可用的中綴，先複製幾個中綴再貼上。": "No usable infixes on the clipboard — copy a few infixes first, then paste.",
-    "瀏覽器不允許直接讀剪貼簿：請在中綴格子裡按 Ctrl+V（手機長按貼上），一樣會依序填入格子。": "The browser will not let the page read the clipboard directly: press Ctrl+V in an infix box (long-press to paste on a phone) and they still fill the boxes in order.",
+    "瀏覽器不允許直接讀剪貼簿：請在中綴清單裡按 Ctrl+V（手機長按貼上），一樣會自動分組。": "The browser will not let the page read the clipboard directly: press Ctrl+V in the infix list (long-press to paste on a phone) and they still split across groups automatically.",
     "輸入邀請碼進入工具": "Enter your invite code",
     "這個工具採": "This tool uses ",
     "一人一碼": "one code per device",
@@ -11111,8 +11972,8 @@ loadAdminData();
       "Downloaded “$1” — already renamed, no unzipping."],
     [/^有照片的主檔名、中綴和後綴都留白，檔名會是空的，請至少填其中一個。$/,
       "Some photos have main name, infix and suffix all blank, leaving an empty filename. Fill at least one."],
-    [/^有重複的檔名：(.+)。請檢查主檔名、中綴或後綴空格是否有重複；中綴或後綴空格留白時同組照片可能同名，可以把留白的格子填上，或改成每組 1 張。$/,
-      "Duplicate filenames: $1. Check main names / infix / suffix boxes; blank infix or suffix boxes can make group-mates collide — fill them or use 1 photo per group."],
+    [/^有重複的檔名：(.+)。請檢查主檔名、中綴清單或後綴空格是否有重複；後綴空格留白時同組照片可能同名，可以把留白的格子填上，或改成每組 1 張。$/,
+      "Duplicate filenames: $1. Check main names / infix list / suffix boxes; blank suffix boxes can make group-mates collide — fill them or use 1 photo per group."],
     [/^下載中… (\d+)\/(\d+)$/, "Downloading… $1/$2"],
     [/^壓縮中… (\d+)\/(\d+)$/, "Compressing… $1/$2"],
     [/^轉換中… (\d+)\/(\d+)$/, "Converting… $1/$2"],
@@ -11127,10 +11988,16 @@ loadAdminData();
     [/^今天這台裝置開啟 (\d+) 次$/, "Opened $1 time(s) today on this device"],
     [/^已一次貼上 (\d+) 個主檔名，自動分到第 (\d+)～(\d+) 組。$/, "Pasted $1 main names at once, split across groups $2-$3 automatically."],
     [/^已一次貼上 (\d+) 個主檔名，自動分到第 (\d+)～(\d+) 組，預覽已更新。$/, "Pasted $1 main names at once, split across groups $2-$3 automatically; preview updated."],
-    [/^已一次貼上 (\d+) 個中綴，自動填到第 (\d+)～(\d+) 格。$/, "Pasted $1 infixes at once, filled into boxes $2-$3 automatically."],
-    [/^已一次貼上 (\d+) 個中綴，自動填到第 (\d+)～(\d+) 格，預覽已更新。$/, "Pasted $1 infixes at once, filled into boxes $2-$3 automatically; preview updated."],
+    [/^已一次貼上 (\d+) 個中綴，自動分到第 (\d+)～(\d+) 組。$/, "Pasted $1 infixes at once, split across groups $2-$3 automatically."],
+    [/^已一次貼上 (\d+) 個中綴，自動分到第 (\d+)～(\d+) 組，預覽已更新。$/, "Pasted $1 infixes at once, split across groups $2-$3 automatically; preview updated."],
     [/^已把照片從第 (\d+) 組移到第 (\d+) 組，主檔名跟著換成「(.+)」，新檔名是 (.+)。$/, "Moved the photo from group $1 to group $2; its main name is now “$3” and the new filename is $4."],
     [/^已把照片從第 (\d+) 組移到第 (\d+) 組，主檔名跟著換成（無主檔名），新檔名是 (.+)。$/, "Moved the photo from group $1 to group $2; it now has no main name and the new filename is $3."],
+    [/^類別碼 (.+)$/, "Code $1"],
+    [/^測量日期 (.+)$/, "Date $1"],
+    [/^已把「(.+)」（類別碼 (\d+)）套用到全部 (\d+) 組。$/, "Applied “$1” (code $2) to all $3 groups."],
+    [/^已把設施類型「(.+)」（類別碼 (\d+)）套用到全部 (\d+) 組，每一組旁邊還可以自己改。$/, "Facility type “$1” (code $2) applied to all $3 groups; each group can still be changed beside its heading."],
+    [/^實測點位 Excel 已下載（\.xlsx）：共 (\d+) 組、每一組在「輸入表」是一列，編號、ID、設施類型、類別碼、施測方式、測量日期與遠照／近照／讀數檔名都填好了；X、Y、Z 坐標、測量紀錄、標案名稱、點號順序留空，開啟 Excel 後再填。(.*)$/,
+      "Survey-point Excel downloaded (.xlsx): $1 groups, one input-sheet row each, with number, ID, facility type, code, survey method, date and far/near/reading filenames filled in; X/Y/Z, survey record, project name and point order stay blank to fill in Excel. $2"],
   ];
   var EN_ATTR_EXACT = {
     "留白": "blank",
@@ -11179,6 +12046,9 @@ loadAdminData();
     "留言板與使用人數": "Message board and usage count",
     "使用人數與留言統計": "User count and comment statistics",
     "按住拖曳換組": "Hold and drag to change group",
+    "搜尋關鍵字或類別碼": "Search keyword or code",
+    "搜尋設施類型（套用到全部組）": "Search facility types (apply to all groups)",
+    "設施類型（套用到全部組）": "Facility type (apply to all groups)",
     "今天第一次打開工具的裝置計 1 人，同一台裝置今天重複打開不重複計；連不上時顯示這台裝置的本機備份": "Each device counts once on its first open today; repeat opens on the same device do not count again. If unreachable, this device's local backup is shown",
   };
   var EN_ATTR_PATTERNS = [
@@ -11186,7 +12056,8 @@ loadAdminData();
     [/^選取第 (\d+) 張照片（(.+)），只下載選中的$/, "Select photo $1 ($2) for selected-only download"],
     [/^第 (\d+) 張照片的副檔名（目前新檔名 (.+)）$/, "Extension for photo $1 (currently $2)"],
     [/^第 (\d+) 張照片的後綴$/, "Suffix for photo $1"],
-    [/^第 (\d+) 張照片的中綴$/, "Infix for photo $1"],
+    [/^第 (\d+) 組的設施類型$/, "Facility type for group $1"],
+    [/^搜尋第 (\d+) 組的設施類型$/, "Search facility types for group $1"],
     [/^下載這張照片（(.+)）$/, "Download this photo ($1)"],
     [/^放大預覽：(.+)（原始檔名 (.+)）$/, "Enlarged preview: $1 (original $2)"],
     [/^這個瀏覽器不支援轉出 (.+)$/, "This browser cannot encode $1"],
