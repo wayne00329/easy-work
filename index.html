@@ -5133,7 +5133,7 @@
   function wirePasteList(cfg){
     function status(msg){ $(cfg.statusId).textContent = msg; }
     function parseCfg(text){
-      var entries = parseCfg(text);
+      var entries = parsePastedList(text, cfg.clean, cfg.expandRanges);
       // Pasted main names: consecutive duplicates collapse into one
       // compact line (24 lines of CE06 -> CE06×24) instead of
       // unfolding in the list; the group count still counts all 24.
