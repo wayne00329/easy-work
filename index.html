@@ -2035,7 +2035,7 @@
           <div class="field">
             <label for="infixesInput">自訂中綴清單（一行一個）</label>
             <textarea id="infixesInput" rows="4" class="mono" placeholder="1&#10;2&#10;3" autocomplete="off" spellcheck="false"></textarea>
-            <p class="hint" id="infixesHint">中綴是一組一個，放在主檔名和後綴中間：第 1 行給第 1 組、第 2 行給第 2 組，依此類推，同一組的照片共用同一個中綴。也可以一次複製貼上很多個：換行、逗號、Tab 或空白分隔都可以，會自動分到各組。例如主檔名 aaa、第 1 行中綴 2024、後綴 A／B，分隔符選 _ 時第 1 組就是 aaa_2024_A.jpg、aaa_2024_B.jpg；中間的分隔符跟上面選的一樣（. / _ / - / 無）。某一行留白（或沒填到那一組），那一組就沒有中綴，也不留多餘分隔符號，例如第 2 組留白時就是 bbb_A.jpg。也可以填一個範圍：在下方輸入 1～5 按「填入範圍」，清單就會直接出現 1、2、3、4、5（一行一個），自動填到第 1～5 組；輸入 10～12 就會出現 10、11、12。直接在清單裡打 1～5 也會自動展開。</p>
+            <p class="hint" id="infixesHint">中綴是一組一個，放在主檔名和後綴中間：第 1 行給第 1 組、第 2 行給第 2 組，依此類推，同一組的照片共用同一個中綴。也可以一次複製貼上很多個：換行、逗號、Tab 或空白分隔都可以，會自動分到各組。例如主檔名 aaa、第 1 行中綴 2024、後綴 A／B，分隔符選 _ 時第 1 組就是 aaa_2024_A.jpg、aaa_2024_B.jpg；中間的分隔符跟上面選的一樣（. / _ / - / 無）。某一行留白（或沒填到那一組），那一組就沒有中綴，也不留多餘分隔符號，例如第 2 組留白時就是 bbb_A.jpg。也可以填一個範圍：在下方輸入 1～5 按「填入範圍」，清單只會留一行「1～5」、不會展開成 1、2、3、4、5 五行，預覽與檔名會自動照 1、2、3、4、5 填到第 1～5 組；輸入 10～12 就照 10、11、12 填。直接在清單裡打 1～5 也一樣保持一行、不展開。</p>
             <div class="list-tools">
               <label for="infixRangeInput">範圍中綴</label>
               <input type="text" class="range-input mono" id="infixRangeInput" placeholder="例如 1～5 或 10～12" autocomplete="off" spellcheck="false" aria-label="輸入中綴範圍，例如 1～5">
@@ -3428,8 +3428,11 @@
   // to group 1, line 2 to group 2, ... A blank line (or a group the
   // list has not reached) means that whole group gets no infix and
   // no extra separator.
-  // A range fills many groups at once: "1～5" becomes 1, 2, 3, 4, 5
-  // (one per line, groups 1-5), "10～12" becomes 10, 11, 12. A
+  // A range fills many groups at once while staying a single
+  // compact line in the list (never expanded into 1, 2, 3, 4, 5
+  // lines): "1～5" fills groups 1-5 with 1, 2, 3, 4, 5 and
+  // "10～12" fills 10, 11, 12, expanded here only for the preview
+  // and filenames. A
   // leading-zero range keeps its width (01～05 -> 01, 02, ...), a
   // reversed range counts down, and an optional shared prefix is
   // kept (CE1～CE5). Returns the list of values, [] when the range
@@ -5037,17 +5040,14 @@
       return clean(String(token)
         .replace(/^\s*(?:[-*\u2022\u00b7]\s+|\d+\s*[.\u3001)]\s+)/, ""));
     }
-    // Pasted infixes may contain a range ("1～5"): expand it into
-    // one entry per group, exactly like typing it in the list.
+    // Pasted infixes may contain a range ("1～5"): keep it as one
+    // compact line in the list, exactly like typing it in the list
+    // or filling it from the 範圍中綴 box; manualInfixes() expands
+    // it for the preview and filenames, so the list never unfolds
+    // into 1, 2, 3, 4, 5 lines. Group counts below therefore count
+    // a range entry as the groups it covers, not as one line.
     function finish(entries){
-      if (!expandRanges) return entries;
-      var out = [];
-      entries.forEach(function(entry){
-        var range = expandInfixRange(entry, false);
-        if (range && range.length) out = out.concat(range);
-        else out.push(entry);
-      });
-      return out;
+      return entries;
     }
     if (/[\t,\uff0c;\uff1b\u3001|]/.test(raw)){
       return finish(raw.split(/[\r\n\t,\uff0c;\uff1b\u3001|]+/).map(tidy)
@@ -5063,8 +5063,23 @@
     while (entries.length && entries[0] === "") entries.shift();
     return finish(entries);
   }
+  // How many groups one infix list line covers: a range line
+  // ("1～5") covers 5 groups while staying one line; any other
+  // line (blank included) covers exactly one group.
+  function infixLineSpan(line){
+    var range = expandInfixRange(line, false);
+    return range && range.length ? range.length : 1;
+  }
+  function infixEntriesSpan(entries){
+    return entries.reduce(function(sum, entry){
+      return sum + infixLineSpan(entry);
+    }, 0);
+  }
   function wirePasteList(cfg){
     function status(msg){ $(cfg.statusId).textContent = msg; }
+    function entryTotal(entries){
+      return cfg.countEntries ? cfg.countEntries(entries) : entries.length;
+    }
     function applyPasted(entries, startGroup){
       if (!entries.length){
         status("剪貼簿裡沒有可用的" + cfg.noun + "，先複製幾個" + cfg.noun + "再貼上。");
@@ -5074,10 +5089,11 @@
       $(cfg.inputId).value = entries.join("\n");
       markUserInteracted();
       render();
-      var endGroup = (startGroup || 1) + entries.length - 1;
-      status("已一次貼上 " + entries.length + " 個" + cfg.noun + "，自動分到第 " +
+      var total = entryTotal(entries);
+      var endGroup = (startGroup || 1) + total - 1;
+      status("已一次貼上 " + total + " 個" + cfg.noun + "，自動分到第 " +
         (startGroup || 1) + "～" + endGroup + " 組。");
-      showOk("已一次貼上 " + entries.length + " 個" + cfg.noun + "，自動分到第 " +
+      showOk("已一次貼上 " + total + " 個" + cfg.noun + "，自動分到第 " +
         (startGroup || 1) + "～" + endGroup + " 組，預覽已更新。");
       return true;
     }
@@ -5095,22 +5111,31 @@
     $(cfg.inputId).addEventListener("paste", function(e){
       var text = e.clipboardData ? e.clipboardData.getData("text") : "";
       var entries = parsePastedList(text, cfg.clean, cfg.expandRanges);
-      if (entries.length < 2) return;
+      var total = entryTotal(entries);
+      if (total < 2) return;
       e.preventDefault();
       var ta = $(cfg.inputId);
       var start = ta.selectionStart || 0, end = ta.selectionEnd || 0;
       var before = ta.value.slice(0, start), after = ta.value.slice(end);
-      var startGroup = before.split(/\r?\n/).length;
+      // Groups already covered before the cursor: a range line
+      // above ("1～5") covers 5 groups on its single line.
+      var startGroup = 1;
+      if (before){
+        var beforeLines = (/\n$/.test(before) ? before.slice(0, -1) : before)
+          .split(/\r?\n/);
+        startGroup = (cfg.countEntries
+          ? infixEntriesSpan(beforeLines) : beforeLines.length) + 1;
+      }
       var insert = entries.join("\n");
-      if (before && !/\n$/.test(before)){ insert = "\n" + insert; startGroup++; }
+      if (before && !/\n$/.test(before)) insert = "\n" + insert;
       if (after && !/^\n/.test(after)) insert += "\n";
       ta.value = before + insert + after;
       markUserInteracted();
       render();
-      status("已一次貼上 " + entries.length + " 個" + cfg.noun + "，自動分到第 " +
-        startGroup + "～" + (startGroup + entries.length - 1) + " 組。");
-      showOk("已一次貼上 " + entries.length + " 個" + cfg.noun + "，自動分到第 " +
-        startGroup + "～" + (startGroup + entries.length - 1) + " 組，預覽已更新。");
+      status("已一次貼上 " + total + " 個" + cfg.noun + "，自動分到第 " +
+        startGroup + "～" + (startGroup + total - 1) + " 組。");
+      showOk("已一次貼上 " + total + " 個" + cfg.noun + "，自動分到第 " +
+        startGroup + "～" + (startGroup + total - 1) + " 組，預覽已更新。");
     });
   }
   wirePasteList({ inputId: "namesInput", buttonId: "pasteNamesBtn",
@@ -5118,7 +5143,8 @@
     switchToManual: true });
   wirePasteList({ inputId: "infixesInput", buttonId: "pasteInfixesBtn",
     statusId: "pasteInfixStatus", noun: "中綴", clean: cleanSuffixToken,
-    switchToManual: false, expandRanges: true });
+    switchToManual: false, expandRanges: true,
+    countEntries: infixEntriesSpan });
 
   /* Repeat the same main name to a chosen number of lines: fill in
      one name first (e.g. CE06), pick how many lines it should
@@ -5202,10 +5228,15 @@
   });
 
   /* Fill an infix range: type 1～5 (or 10～12) in the 範圍中綴 box
-     and the list itself shows 1, 2, 3, 4, 5, one per line, filling
-     groups 1-5; lines already below the filled range are kept.
-     Typing a range on a line of the list expands it in place too,
-     so a range typed on line 3 starts at group 3. */
+     and press 填入範圍 — the list itself keeps ONE compact line
+     ("1～5") and its original collapsed height; it never expands
+     into 1, 2, 3, 4, 5 lines. manualInfixes() expands the range
+     internally, so the preview and filenames still fill groups
+     1-5 with 1, 2, 3, 4, 5 in order. Infixes already covering
+     groups below the filled range are kept (a previous range line
+     partly overlapped keeps its tail, still as one compact line).
+     Typing a range on a line of the list likewise stays one line,
+     starting at that line's group. */
   function applyInfixRange(){
     var input = $("infixRangeInput");
     var raw = input.value.trim();
@@ -5222,78 +5253,64 @@
       input.focus();
       return;
     }
+    // Store the range itself as the single list line. A hyphen is
+    // only a range mark in this box (inside the list "1-5" may be a
+    // literal infix), so normalise it to ～ for the stored line.
+    var stored = raw.replace(/(\d)\s*-\s*(?=[^\d-]*\d)/, "$1～");
     var ta = $("infixesInput");
     var existing = ta.value ? ta.value.split(/\r?\n/) : [];
-    var lines = values.concat(existing.slice(values.length));
-    ta.value = lines.join("\n");
-    ta.rows = Math.min(15, Math.max(4, lines.length));
+    var kept = [], cover = values.length;
+    existing.forEach(function(line){
+      if (cover <= 0){ kept.push(line); return; }
+      var range = expandInfixRange(line, false);
+      var span = range && range.length ? range.length : 1;
+      if (span <= cover){ cover -= span; return; }
+      // Partly overlapped range line: keep its uncovered tail as
+      // one compact range line (e.g. 1～24 filled over by 1～5
+      // leaves 6～24), never as expanded lines.
+      var tail = range.slice(cover);
+      kept.push(tail.length > 1 ? tail[0] + "～" + tail[tail.length - 1] : tail[0]);
+      cover = 0;
+    });
+    while (kept.length && kept[kept.length - 1].trim() === "") kept.pop();
+    ta.value = [stored].concat(kept).join("\n");
+    ta.rows = 4; // keep the list at its original collapsed height
+    ta.scrollTop = 0;
     markUserInteracted();
     render();
-    var msg = "已把 " + raw + " 展開成 " + values.join("、") +
-      "，一行一個，填到第 1～" + values.length + " 組。";
+    var msg = "已填入範圍 " + stored + "，第 1～" + values.length +
+      " 組中綴照範圍依序填入，清單保持一行不展開，預覽已更新。";
     $("pasteInfixStatus").textContent = msg;
     showOk(msg);
-    ta.focus();
-    var cursor = values.join("\n").length;
-    try { ta.setSelectionRange(cursor, cursor); } catch (e) {}
-    ta.scrollTop = 0;
   }
   $("applyInfixRangeBtn").addEventListener("click", applyInfixRange);
   $("infixRangeInput").addEventListener("keydown", function(e){
     if (e.key === "Enter"){ e.preventDefault(); applyInfixRange(); }
   });
-  var expandingInfixRange = false;
+  // A range typed directly in the list stays one compact line too
+  // (manualInfixes expands it for preview/filenames); the only
+  // check needed is warning when a typed range is too large.
   var infixRangeTimer = null;
-  function expandInfixRangesInList(){
-    if (expandingInfixRange) return;
-    var ta = $("infixesInput");
-    var lines = ta.value.split(/\r?\n/);
-    var changed = false, tooLarge = false, out = [], firstAt = -1, firstRaw = "";
-    lines.forEach(function(line){
+  function checkInfixRangesInList(){
+    var tooLarge = $("infixesInput").value.split(/\r?\n/).some(function(line){
       var values = expandInfixRange(line, false);
-      if (values && values.length){
-        if (firstAt < 0){ firstAt = out.length; firstRaw = line.trim(); }
-        out = out.concat(values);
-        changed = true;
-      } else {
-        if (values && !values.length) tooLarge = true;
-        out.push(line);
-      }
+      return values && !values.length;
     });
-    if (tooLarge && !changed){
+    if (tooLarge){
       $("pasteInfixStatus").textContent =
         "這個範圍太大了，一次最多填 " + INFIX_RANGE_MAX + " 個中綴，請分段填。";
-      return;
-    }
-    if (!changed) return;
-    var cursorLine = ta.value.slice(0, ta.selectionStart || 0).split(/\r?\n/).length - 1;
-    expandingInfixRange = true;
-    ta.value = out.join("\n");
-    ta.rows = Math.min(15, Math.max(4, out.length));
-    expandingInfixRange = false;
-    markUserInteracted();
-    render();
-    var values = expandInfixRange(firstRaw, false) || [];
-    $("pasteInfixStatus").textContent = "已把 " + firstRaw + " 展開成 " +
-      values.join("、") + "，一行一個，填到第 " + (firstAt + 1) + "～" +
-      (firstAt + values.length) + " 組。";
-    // Keep the cursor at the end of the block just expanded when
-    // the range was typed on the cursor's own line.
-    if (cursorLine >= firstAt && cursorLine < firstAt + values.length){
-      var cursor = out.slice(0, firstAt + values.length).join("\n").length;
-      try { ta.setSelectionRange(cursor, cursor); } catch (e) {}
     }
   }
-  // Expand shortly after typing stops (and on leaving the list),
+  // Check shortly after typing stops (and on leaving the list),
   // not on every keystroke: "10～12" passes through "10～1" on the
-  // way, and that must not expand into 10, 9, 8, ... first.
+  // way, and intermediate text must not trigger warnings first.
   $("infixesInput").addEventListener("input", function(){
     if (infixRangeTimer) clearTimeout(infixRangeTimer);
-    infixRangeTimer = setTimeout(expandInfixRangesInList, 900);
+    infixRangeTimer = setTimeout(checkInfixRangesInList, 900);
   });
   $("infixesInput").addEventListener("change", function(){
     if (infixRangeTimer) clearTimeout(infixRangeTimer);
-    expandInfixRangesInList();
+    checkInfixRangesInList();
   });
 
   /* ---------- 實測點位：設施類型一鍵套用 ----------
@@ -12289,7 +12306,7 @@ loadAdminData();
     "預設 5 張；下面的後綴空格數量會跟著這個數字變。": "Default 5; the number of suffix boxes below follows this.",
     "主檔名、中綴與後綴之間": "Between main name, infix and suffix",
     "自訂中綴清單（一行一個）": "Custom infixes (one per line)",
-    "中綴是一組一個，放在主檔名和後綴中間：第 1 行給第 1 組、第 2 行給第 2 組，依此類推，同一組的照片共用同一個中綴。也可以一次複製貼上很多個：換行、逗號、Tab 或空白分隔都可以，會自動分到各組。例如主檔名 aaa、第 1 行中綴 2024、後綴 A／B，分隔符選 _ 時第 1 組就是 aaa_2024_A.jpg、aaa_2024_B.jpg；中間的分隔符跟上面選的一樣（. / _ / - / 無）。某一行留白（或沒填到那一組），那一組就沒有中綴，也不留多餘分隔符號，例如第 2 組留白時就是 bbb_A.jpg。也可以填一個範圍：在下方輸入 1～5 按「填入範圍」，清單就會直接出現 1、2、3、4、5（一行一個），自動填到第 1～5 組；輸入 10～12 就會出現 10、11、12。直接在清單裡打 1～5 也會自動展開。": "One infix per group, between the main name and the suffix: line 1 goes to group 1, line 2 to group 2, and so on — photos in a group share its infix. You can also paste many at once (line breaks, commas, tabs or spaces) and they split across groups automatically. Example: main name aaa, line 1 infix 2024, suffixes A/B, with _ as the separator makes group 1 aaa_2024_A.jpg, aaa_2024_B.jpg. The separator is the one chosen above (. / _ / - / none). A blank line (or a group you have not reached) gets no infix and no extra separator — e.g. group 2 blank makes bbb_A.jpg. You can also fill a range: type 1～5 below and tap “Fill range” and the list shows 1, 2, 3, 4, 5, one per line, filling groups 1-5; 10～12 gives 10, 11, 12. Typing 1～5 directly in the list expands it too.",
+    "中綴是一組一個，放在主檔名和後綴中間：第 1 行給第 1 組、第 2 行給第 2 組，依此類推，同一組的照片共用同一個中綴。也可以一次複製貼上很多個：換行、逗號、Tab 或空白分隔都可以，會自動分到各組。例如主檔名 aaa、第 1 行中綴 2024、後綴 A／B，分隔符選 _ 時第 1 組就是 aaa_2024_A.jpg、aaa_2024_B.jpg；中間的分隔符跟上面選的一樣（. / _ / - / 無）。某一行留白（或沒填到那一組），那一組就沒有中綴，也不留多餘分隔符號，例如第 2 組留白時就是 bbb_A.jpg。也可以填一個範圍：在下方輸入 1～5 按「填入範圍」，清單只會留一行「1～5」、不會展開成 1、2、3、4、5 五行，預覽與檔名會自動照 1、2、3、4、5 填到第 1～5 組；輸入 10～12 就照 10、11、12 填。直接在清單裡打 1～5 也一樣保持一行、不展開。": "One infix per group, between the main name and the suffix: line 1 goes to group 1, line 2 to group 2, and so on — photos in a group share its infix. You can also paste many at once (line breaks, commas, tabs or spaces) and they split across groups automatically. Example: main name aaa, line 1 infix 2024, suffixes A/B, with _ as the separator makes group 1 aaa_2024_A.jpg, aaa_2024_B.jpg. The separator is the one chosen above (. / _ / - / none). A blank line (or a group you have not reached) gets no infix and no extra separator — e.g. group 2 blank makes bbb_A.jpg. You can also fill a range: type 1～5 below and tap “Fill range” and the list keeps a single “1～5” line instead of expanding into five lines 1, 2, 3, 4, 5, while the preview and filenames fill groups 1-5 with 1, 2, 3, 4, 5 in order; 10～12 fills 10, 11, 12. Typing 1～5 directly in the list likewise stays on one line, unexpanded.",
     "無": "None",
     "後綴（一個空格填一個）": "Suffixes (one per box)",
     "空格數量跟著「每組幾張」變：每組 5 張就有 5 格、3 張就 3 格、7 張就 7 格，依序對應每組的第 1、2、3…張照片。可以填 A、B、C，或 1、2、3、甲、乙、丙，也可以一格填多個字。某一格留白，那一張就不顯示後綴，也不留分隔符號，例如 aaa.jpg；同組因此同名時會提醒撞名。": "The box count follows “photos per group” (5 → 5 boxes, 3 → 3, 7 → 7), matching each photo's position in its group. Use A, B, C or 1, 2, 3, or several characters per box. A blank box means no suffix and no separator (e.g. aaa.jpg); duplicate names are flagged.",
@@ -12815,7 +12832,7 @@ loadAdminData();
     [/^請先在主檔名清單填一個主檔名（例如 CE06），再選相同檔名共要幾行。$/, "Fill in one main name first (e.g. CE06), then pick how many lines it should appear on in total."],
     [/^「(.+)」已經有 (\d+) 行，達到選的共 (\d+) 行，沒有刪掉任何行；想再增加請選更大的行數。$/, "“$1” already appears on $2 line(s), reaching the chosen $3 in total — nothing was removed; pick a larger number to add more."],
     [/^已把「(.+)」補成共 (\d+) 行（新增 (\d+) 行相同檔名），游標停在最後一行，可以繼續填。$/, "“$1” now appears on $2 lines in total (added $3 identical line(s)); the cursor is on the last line — keep typing there."],
-    [/^已把 (.+) 展開成 (.+)，一行一個，填到第 (\d+)～(\d+) 組。$/, "Expanded $1 into $2, one per line, filling groups $3-$4."],
+    [/^已填入範圍 (.+)，第 1～(\d+) 組中綴照範圍依序填入，清單保持一行不展開，預覽已更新。$/, "Filled range $1 into groups 1-$2 in order; the list stays on one line without expanding, and the preview is updated."],
     [/^這個範圍太大了，一次最多填 (\d+) 個中綴，請分段填。$/, "That range is too large — at most $1 infixes at a time; fill it in parts."],
     [/^類別碼 (.+)$/, "Code $1"],
     [/^測量日期 (.+)$/, "Date $1"],
