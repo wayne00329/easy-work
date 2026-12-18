@@ -210,7 +210,7 @@
   body{
     margin:0; background:var(--bg); color:var(--ink);
     font-family:"Noto Sans TC",-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
-    padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 118px);
+    padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 168px);
   }
   button,input,select,textarea{font:inherit;color:inherit}
   button{min-height:40px;cursor:pointer}
@@ -575,6 +575,22 @@
   /* The long explanation lives in the preview footer; the bar stays slim. */
   .actionbar .summary .fine{display:none}
   .download-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  /* Download-folder row: full-width second row of the download bar.
+     Desktop Chrome/Edge can pick a folder (showDirectoryPicker) and
+     direct downloads then save straight into it, one by one; other
+     browsers (mobile Safari etc.) just see the explanation here and
+     keep downloading to the default download folder. */
+  .folder-row{
+    flex:1 1 100%;order:4;display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;
+    border-top:1px dashed var(--line);padding-top:8px;
+  }
+  .folder-status{flex:1 1 280px;min-width:0;font-size:13px;color:var(--muted);line-height:1.55}
+  .folder-status b{color:var(--accent);font-weight:900;overflow-wrap:anywhere}
+  .folder-actions{display:flex;gap:6px;flex-wrap:wrap}
+  .actionbar .folder-actions .btn{min-height:36px;padding:5px 12px;font-size:13px}
+  .actionbar .folder-actions .btn:disabled{opacity:.45;cursor:not-allowed}
+  /* .btn sets display:inline-flex, which would override [hidden] */
+  .folder-actions .btn[hidden]{display:none}
   .actionbar .btn{min-height:40px;padding:7px 13px;font-size:13.5px;white-space:nowrap}
   .actionbar .btn.primary{padding:8px 16px;font-size:14px;border-radius:11px}
   /* Parentheticals show in the roomy mobile menu, not in the slim bar. */
@@ -595,6 +611,7 @@
     .actionbar.auto-hidden{transform:translateY(105%)}
     .actionbar.collapsed{padding-top:4px;padding-bottom:calc(4px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
     .actionbar.collapsed .download-actions{display:none}
+    .actionbar.collapsed .folder-row{display:none}
     .actionbar.collapsed .summary{font-size:13px}
     .actionbar.collapsed .bar-toggle{min-height:34px}
     .actionbar.collapsed .bar-toggle-text{display:inline}
@@ -656,6 +673,10 @@
       border-radius:12px;white-space:normal;line-height:1.35;
     }
     .actionbar .btn-sub{display:inline}
+    .folder-row{flex:none}
+    .folder-status{flex:none;font-size:13.5px}
+    .folder-actions{width:100%}
+    .actionbar .folder-actions .btn{width:auto;flex:1;min-height:44px;font-size:14px}
     .bar-toggle{display:none}
   }
   @keyframes fab-pulse{50%{transform:scale(1.07)}}
@@ -2075,7 +2096,7 @@
       <div class="list-foot" id="listFoot" hidden>
         <button class="btn" type="button" id="addBtn2">＋ 加入更多照片（接在最後面）</button>
         <p>還可以繼續分批加入，新的照片會照加入順序排進清單；也可以直接把照片拖到這個清單上。</p>
-        <p><b>直接下載照片（不用解壓縮）</b>：手機按右下角圓形「下載」按鈕開啟選單（電腦版在下方細下載列），改好名字的照片會一張一張直接下載，不用解壓縮；副檔名照每一張照片旁邊「副檔名」選單的選擇，保持原格式就是原本的 .jpg、.png 等格式，選了 JPG／PNG／WEBP 就會轉成那個格式再下載，所以一組裡混著 JPG 和 PNG 也能一次下載完。第一次這樣下載，瀏覽器可能會跳出「允許下載多個檔案」的提示，請按「允許」，不然可能只下載到第一張。每張照片右邊的 ⬇ 按鈕，可以單張下載那一張改好名字的照片。</p>
+        <p><b>直接下載照片（不用解壓縮）</b>：手機按右下角圓形「下載」按鈕開啟選單（電腦版在下方細下載列），改好名字的照片會一張一張直接下載，不用解壓縮；副檔名照每一張照片旁邊「副檔名」選單的選擇，保持原格式就是原本的 .jpg、.png 等格式，選了 JPG／PNG／WEBP 就會轉成那個格式再下載，所以一組裡混著 JPG 和 PNG 也能一次下載完。第一次這樣下載，瀏覽器可能會跳出「允許下載多個檔案」的提示，請按「允許」，不然可能只下載到第一張。每張照片右邊的 ⬇ 按鈕，可以單張下載那一張改好名字的照片。電腦版 Chrome／Edge 還可以在下載列按「選擇下載資料夾」先選好一個資料夾，之後直接下載（和單張 ⬇）的照片會一張一張直接存進那個資料夾，不用解壓縮、不用每張問存哪裡，頁面會顯示目前選的資料夾名稱，也可以換資料夾或清除；資料夾裡若已有同名照片會直接覆蓋。手機 Safari 不支援選擇下載資料夾，維持下載到預設下載資料夾。ZIP 下載不受影響，還是會另外跳出視窗選儲存位置。</p>
         <p>每張照片右邊的「副檔名」選單可以自己選保持原格式、JPG、PNG 或 WEBP，預覽的新檔名會即時跟著變；選了轉格式，或開啟「下載前一鍵壓縮」後，這裡每一張都會顯示轉換／壓縮前後的檔案大小；ZIP、直接下載和單張 ⬇ 下載用的都是處理後的照片，主檔名與後綴不變，原照片不會被更動。</p>
         <p><b>點縮圖可以放大看</b>，確認沒選錯張再下載；放大時可以按左右箭頭（或滑動）換上一張／下一張，點照片本身可以再放大，右上角也能直接下載那一張。一次加很多張（例如 100 張以上）時，縮圖會先顯示小圖、慢慢載入，捲到哪裡載到哪裡，不會卡住。</p>
         <p><b>對照表下載 Excel</b>：下載選單裡的「下載 Excel 對照表」會直接下載 .xlsx，內容有原始檔名、新檔名、大小與格式（原始與下載後都有），還有合計，方便對帳；ZIP 裡也會附同一份 Excel 對照表（另外還有 CSV 版）。</p>
@@ -2187,6 +2208,14 @@
       <button class="btn" type="button" id="xlsxBtn" disabled><span class="btn-sub">下載 </span>Excel 對照表</button>
       <button class="btn primary" type="button" id="directBtn" disabled>直接下載照片<span class="btn-sub">（不用解壓縮）</span></button>
       <button class="btn primary" type="button" id="zipBtn" disabled>一鍵下載全部照片<span class="btn-sub">（ZIP）</span></button>
+    </div>
+    <div class="folder-row" id="folderRow">
+      <span class="folder-status" id="folderStatus" role="status">下載資料夾：尚未選擇，直接下載會存到預設下載資料夾。選好後照片一張一張直接存進去，不用解壓縮、不用每張問存哪裡。</span>
+      <span class="folder-actions">
+        <button class="btn" type="button" id="folderPickBtn">選擇下載資料夾</button>
+        <button class="btn" type="button" id="folderChangeBtn" hidden>換資料夾</button>
+        <button class="btn" type="button" id="folderClearBtn" hidden>清除</button>
+      </span>
     </div>
     <button class="bar-toggle" type="button" id="barToggleBtn" aria-expanded="true" aria-controls="downloadPanel" aria-label="收起下載列" title="收起下載列">
       <span class="bar-toggle-text">下載</span>
@@ -2657,6 +2686,11 @@
     favThemes: [],        // pinned styles, shown first in the picker
     btnColor: ""          // custom download-button colour ("" = theme)
   };
+  // Folder chosen via showDirectoryPicker (desktop Chrome/Edge) for
+  // direct one-by-one downloads; null = browser's default download
+  // folder. Kept in memory only: after a reload it is picked again,
+  // which is also when the browser re-checks write permission.
+  var downloadDirHandle = null;
   try {
     if (localStorage.getItem("photo-rename-lang") === "en") state.lang = "en";
     var favSaved = JSON.parse(localStorage.getItem("photo-rename-fav-themes") || "[]");
@@ -3823,6 +3857,7 @@
     $("copyBtn").disabled = !ready;
     $("csvBtn").disabled = !ready;
     $("xlsxBtn").disabled = !ready;
+    updateFolderRow();
     if (!state.busy){
       $("directBtn").innerHTML = selIdx.length
         ? ("只下載選中的 " + selIdx.length + " 張" + '<span class="btn-sub">（不用解壓縮）</span>')
@@ -3852,7 +3887,9 @@
         (processingActive() && !state.comp.enabled
           ? "副檔名：" + formatSummaryText() + "，選了轉格式的會真的轉換檔案內容；" : "") +
         (state.comp.enabled ? "已開啟一鍵壓縮，下載的是壓縮後的照片；" : "") +
-        "「直接下載照片」不用解壓縮，一張一張下載，瀏覽器跳出「允許下載多個檔案」提示請按允許；" +
+        (downloadDirHandle
+          ? "「直接下載照片」不用解壓縮，一張一張直接存進你選的資料夾「" + downloadDirHandle.name + "」，不用每張問存哪裡；"
+          : "「直接下載照片」不用解壓縮，一張一張下載，瀏覽器跳出「允許下載多個檔案」提示請按允許；") +
         "對照表可直接下載 Excel（原始檔名、新檔名、大小、格式）方便對帳；" +
         (canPickSaveLocation()
           ? "「ZIP」會先跳出視窗讓你選儲存位置與檔名，裡面附對照表"
@@ -3895,8 +3932,8 @@
 
     scheduleSave();
     $("saveHint").textContent = canPickSaveLocation()
-      ? "下載 ZIP 時會先跳出視窗，讓你選要存到哪個資料夾、存什麼檔名，選好才開始打包下載。"
-      : "這個瀏覽器不支援下載前選儲存位置，ZIP 會直接存到預設下載資料夾；想每次自己選位置，可在瀏覽器設定開啟「下載前先詢問儲存位置」（Chrome／Edge：設定 → 下載）。";
+      ? "下載 ZIP 時會先跳出視窗，讓你選要存到哪個資料夾、存什麼檔名，選好才開始打包下載。直接下載想存到指定資料夾，按下載列的「選擇下載資料夾」選一次就好，之後照片一張一張直接存進去。"
+      : "這個瀏覽器不支援下載前選儲存位置，ZIP 會直接存到預設下載資料夾；想每次自己選位置，可在瀏覽器設定開啟「下載前先詢問儲存位置」（Chrome／Edge：設定 → 下載）。直接下載也會存到預設下載資料夾（手機 Safari 不支援選擇下載資料夾，電腦版 Chrome／Edge 可以）。";
   }
 
   /* ---------- file intake ---------- */
@@ -4568,7 +4605,13 @@
       }).join("");
     }
     var notes = (report.notes || []).slice();
-    if (report.method === "direct" || report.method === "zip-fallback"){
+    // Photos written straight into the chosen folder are verified
+    // writes, not browser hand-offs, so the multiple-download note
+    // only applies when at least one photo went the normal way.
+    var allInFolder = report.success.length > 0 && report.success.every(function(en){
+      return en.savedToFolder;
+    });
+    if ((report.method === "direct" || report.method === "zip-fallback") && !allInFolder){
       notes.push("「成功送出」表示工具已把檔案交給瀏覽器下載；如果下載資料夾裡少了照片，通常是瀏覽器擋住多檔案下載，請在提示按「允許」後，用下面「只重試失敗的」或再按一次下載。");
     }
     if (en) notes = notes.map(function(n){
@@ -4627,6 +4670,7 @@
       if (result.success.length && !result.failed.length){
         lastReport.notes = (lastReport.notes || []).concat(["剛才失敗的照片已重試成功，全部下載完了。"]);
       }
+      lastReport.notes = (lastReport.notes || []).concat(folderNotes(result));
       render();
       showDownloadReport(lastReport);
       showOk(result.failed.length
@@ -4647,6 +4691,164 @@
     });
   }
   var SAVE_SETTING_HINT = "想每次自己選儲存位置，可在瀏覽器設定開啟「下載前先詢問儲存位置」（Chrome／Edge：設定 → 下載）。";
+
+  /* ---------- choose a download folder (direct downloads) ----------
+     Desktop Chrome / Edge expose showDirectoryPicker: pick a folder
+     once and every direct one-by-one photo (batch, single ⬇, retries,
+     ZIP-packing fallback) is written straight into it — no unzipping,
+     no per-file save dialog, no multiple-download prompt. ZIP keeps
+     its own showSaveFilePicker. Browsers without the picker (mobile
+     Safari etc.) show the explanation in the folder row and keep
+     downloading to the default download folder. A same-name file in
+     the folder is overwritten, like saving over it by hand. */
+  function canPickDownloadFolder(){
+    return typeof window.showDirectoryPicker === "function";
+  }
+  var folderRowKey = "";
+  function updateFolderRow(){
+    var status = $("folderStatus");
+    if (!status) return;
+    var pickBtn = $("folderPickBtn"), changeBtn = $("folderChangeBtn"),
+        clearBtn = $("folderClearBtn");
+    // render() runs often; only rebuild the row when the folder
+    // state actually changes (busy just toggles the buttons).
+    var key = !canPickDownloadFolder() ? "unsupported"
+      : downloadDirHandle ? "folder:" + downloadDirHandle.name : "none";
+    if (key === folderRowKey){
+      pickBtn.disabled = state.busy;
+      changeBtn.disabled = state.busy;
+      clearBtn.disabled = state.busy;
+      return;
+    }
+    folderRowKey = key;
+    if (!canPickDownloadFolder()){
+      status.textContent = "這個瀏覽器不支援選擇下載資料夾（例如手機 Safari），直接下載的照片會存到預設下載資料夾；電腦版 Chrome／Edge 可以選資料夾，選好後照片一張一張直接存進去。";
+      pickBtn.hidden = true; changeBtn.hidden = true; clearBtn.hidden = true;
+      return;
+    }
+    if (downloadDirHandle){
+      // Folder name rides in a .mono node so the English UI never
+      // tries to translate the user's own folder name.
+      status.textContent = "";
+      status.appendChild(document.createTextNode("下載資料夾："));
+      var nameEl = document.createElement("b");
+      nameEl.className = "mono";
+      nameEl.textContent = downloadDirHandle.name;
+      status.appendChild(nameEl);
+      status.appendChild(document.createTextNode(
+        "（直接下載會一張一張存進這個資料夾，不用每張問存哪裡；同名照片會直接覆蓋）"));
+      pickBtn.hidden = true; changeBtn.hidden = false; clearBtn.hidden = false;
+    } else {
+      status.textContent = "下載資料夾：尚未選擇，直接下載會存到預設下載資料夾。選好後照片一張一張直接存進去，不用解壓縮、不用每張問存哪裡。";
+      pickBtn.hidden = false; changeBtn.hidden = true; clearBtn.hidden = true;
+    }
+    pickBtn.disabled = state.busy;
+    changeBtn.disabled = state.busy;
+    clearBtn.disabled = state.busy;
+  }
+  function ensureDirPermission(handle){
+    if (!handle.queryPermission) return Promise.resolve(true);
+    return handle.queryPermission({ mode: "readwrite" }).then(function(perm){
+      if (perm === "granted") return true;
+      if (!handle.requestPermission) return false;
+      return handle.requestPermission({ mode: "readwrite" }).then(function(perm2){
+        return perm2 === "granted";
+      });
+    }).catch(function(){ return false; });
+  }
+  function pickDownloadFolder(){
+    if (state.busy || !canPickDownloadFolder()) return;
+    var picker;
+    try {
+      // Opened synchronously inside the click (user gesture), like
+      // the ZIP save picker; mode readwrite asks for write access up
+      // front, id reopens at the folder chosen last time.
+      picker = window.showDirectoryPicker({
+        id: "photo-rename-downloads", mode: "readwrite"
+      });
+    } catch (e) {
+      picker = Promise.reject(e);
+    }
+    picker.then(function(handle){
+      return ensureDirPermission(handle).then(function(ok){
+        if (!ok){
+          showOk("沒有取得「" + handle.name + "」的寫入權限，還沒有選好資料夾。請再按一次「選擇下載資料夾」，並在瀏覽器跳出的提示允許存取。");
+          return;
+        }
+        downloadDirHandle = handle;
+        updateFolderRow();
+        render();
+        showOk("已選好下載資料夾「" + handle.name + "」：之後按「直接下載照片」（或單張 ⬇），照片會一張一張直接存進這個資料夾，不用解壓縮、不用每張問存哪裡；資料夾裡若已有同名照片會直接覆蓋。ZIP 下載還是會另外問儲存位置。重新整理頁面後要再選一次。");
+      });
+    }).catch(function(err){
+      if (err && err.name === "AbortError"){
+        showOk(downloadDirHandle
+          ? "已取消，沒有換資料夾，直接下載還是存到「" + downloadDirHandle.name + "」。"
+          : "已取消，沒有選資料夾，直接下載還是存到預設下載資料夾。");
+        return;
+      }
+      // Picker unavailable in this context (e.g. embedded frame):
+      // keep the default download folder rather than failing.
+      showOk("這個瀏覽器環境無法跳出選資料夾的視窗，直接下載會存到預設下載資料夾；電腦版 Chrome／Edge 可以選資料夾。");
+    });
+  }
+  $("folderPickBtn").addEventListener("click", pickDownloadFolder);
+  $("folderChangeBtn").addEventListener("click", pickDownloadFolder);
+  $("folderClearBtn").addEventListener("click", function(){
+    if (state.busy || !downloadDirHandle) return;
+    downloadDirHandle = null;
+    updateFolderRow();
+    render();
+    showOk("已清除下載資料夾：直接下載改回存到瀏覽器預設的下載資料夾。");
+  });
+  function writeBlobToFolder(handle, blob, name){
+    return handle.getFileHandle(name, { create: true }).then(function(fileHandle){
+      return saveBlobToHandle(fileHandle, blob);
+    });
+  }
+  // Save one photo: into the chosen folder when there is one (each
+  // write retries on its own), otherwise a normal browser download.
+  // If the folder write keeps failing (folder moved/deleted, write
+  // permission revoked), fall back to the default download folder so
+  // the photo is never lost, and flag it for the completion report.
+  // Resolves {ok, savedToFolder, folderFallback}.
+  function savePhotoWithRetry(blob, name){
+    if (!downloadDirHandle){
+      return downloadBlobWithRetry(blob, name).then(function(ok){
+        return { ok: ok, savedToFolder: false, folderFallback: false };
+      });
+    }
+    var handle = downloadDirHandle;
+    var attempt = 0;
+    function tryWrite(){
+      attempt++;
+      return writeBlobToFolder(handle, blob, name).then(function(){
+        return { ok: true, savedToFolder: true, folderFallback: false };
+      }).catch(function(){
+        if (attempt >= 3){
+          return downloadBlobWithRetry(blob, name).then(function(ok){
+            return { ok: ok, savedToFolder: false, folderFallback: true };
+          });
+        }
+        return delayMs(attempt * 600).then(tryWrite);
+      });
+    }
+    return tryWrite();
+  }
+  // Completion-report notes about where direct downloads landed.
+  function folderNotes(result){
+    var notes = [];
+    var inFolder = result.success.filter(function(en){ return en.savedToFolder; }).length;
+    var fellBack = result.success.filter(function(en){ return en.folderFallback; }).length;
+    if (inFolder && downloadDirHandle){
+      notes.push("其中 " + inFolder + " 張已一張一張直接存進你選的資料夾「" +
+        downloadDirHandle.name + "」，不用解壓縮。");
+    }
+    if (fellBack){
+      notes.push("有 " + fellBack + " 張沒能寫入選好的資料夾（已自動重試），已改下載到瀏覽器預設的下載資料夾；請檢查那個資料夾是否還在、瀏覽器是否還允許存取，必要時重新選一次下載資料夾。");
+    }
+    return notes;
+  }
   // Send entries ({item, name, blob, size}) one by one, 350ms apart so
   // the browser keeps up. Each file retries on its own (see
   // downloadBlobWithRetry); the rest of the batch carries on either way.
@@ -4656,8 +4858,10 @@
     var chain = Promise.resolve();
     entries.forEach(function(en, i){
       chain = chain.then(function(){
-        return downloadBlobWithRetry(en.blob, en.name).then(function(ok){
-          if (ok) success.push(en);
+        return savePhotoWithRetry(en.blob, en.name).then(function(res){
+          en.savedToFolder = res.savedToFolder;
+          en.folderFallback = res.folderFallback;
+          if (res.ok) success.push(en);
           else failed.push({ item: en.item, name: en.name, blob: en.blob,
                              size: en.size, reason: "重試 3 次都沒送出" });
           if (onEach) onEach(i + 1, entries.length);
@@ -4721,8 +4925,11 @@
     btn.disabled = true;
     showOk((state.comp.enabled ? "正在壓縮並逐張下載 " : (processingActive() ? "正在轉換格式並逐張下載 " : "正在逐張下載 ")) + total +
            " 張改好名字的照片（共 " + fmtBytes(est.bytes) + "，預估" + fmtDuration(est.directSec) +
-           "），不用解壓縮，照片會存到瀏覽器預設的下載資料夾；有一張沒送出會自動重試，不用整批重下，下載完會跳出完成清單。" +
-           "如果瀏覽器跳出「允許下載多個檔案」的提示，請按「允許」，不然可能只下載到第一張。");
+           (downloadDirHandle
+             ? "），不用解壓縮，照片會一張一張直接存進你選的資料夾「" + downloadDirHandle.name +
+               "」，不用每張問存哪裡；有一張沒存好會自動重試，不用整批重下，下載完會跳出完成清單。"
+             : "），不用解壓縮，照片會存到瀏覽器預設的下載資料夾；有一張沒送出會自動重試，不用整批重下，下載完會跳出完成清單。" +
+               "如果瀏覽器跳出「允許下載多個檔案」的提示，請按「允許」，不然可能只下載到第一張。"));
     ensureBlobs(items, function(doneCount){
       if (processingActive()) btn.textContent = (state.comp.enabled ? "壓縮中… " : "轉換中… ") + doneCount + "/" + total;
     }).then(function(blobs){
@@ -4741,17 +4948,24 @@
         markDownloaded(result.success);
         if (result.success.length) recordRenamed(result.success.length);
         render();
+        var allInFolder = result.success.length === total &&
+          result.success.every(function(en){ return en.savedToFolder; });
         showOk(result.failed.length
           ? "逐張下載結束：成功送出 " + result.success.length + " 張，失敗 " + result.failed.length +
             " 張。完成清單已跳出，可以只重試失敗的那幾張，不用整批重下。"
-          : "已送出 " + total + " 張照片逐張下載，不用解壓縮，完成清單已跳出。" +
-            "如果只下載到第一張，表示瀏覽器擋住了多檔案下載：請在瀏覽器跳出的提示按「允許」，" +
-            "或到瀏覽器設定允許這個網站下載多個檔案後，再按一次「直接下載照片（不用解壓縮）」。");
+          : allInFolder
+            ? "已把 " + total + " 張照片一張一張直接存進資料夾「" + downloadDirHandle.name +
+              "」，不用解壓縮，完成清單已跳出。"
+            : "已送出 " + total + " 張照片逐張下載，不用解壓縮，完成清單已跳出。" +
+              "如果只下載到第一張，表示瀏覽器擋住了多檔案下載：請在瀏覽器跳出的提示按「允許」，" +
+              "或到瀏覽器設定允許這個網站下載多個檔案後，再按一次「直接下載照片（不用解壓縮）」。");
         showDownloadReport({
           method: "direct",
-          methodText: "直接逐張下載（不用解壓縮），共 " + total + " 張",
+          methodText: downloadDirHandle
+            ? "直接逐張下載到資料夾「" + downloadDirHandle.name + "」（不用解壓縮），共 " + total + " 張"
+            : "直接逐張下載（不用解壓縮），共 " + total + " 張",
           success: result.success, failed: result.failed,
-          notes: convertFailedNotes(items, p),
+          notes: convertFailedNotes(items, p).concat(folderNotes(result)),
           elapsedSec: (Date.now() - startedAt) / 1000
         });
       });
@@ -4877,7 +5091,9 @@
         // back to downloading the renamed files one by one, each with
         // its own automatic retry, instead of failing the batch.
         btn.textContent = "打包失敗，改逐張下載中…";
-        showOk("ZIP 打包重試後還是失敗，改為逐張下載改好名的照片（每一張都會自動重試），對照表會一併下載，請允許瀏覽器的多檔案下載。");
+        showOk(downloadDirHandle
+          ? "ZIP 打包重試後還是失敗，改為逐張把改好名的照片直接存進你選的資料夾「" + downloadDirHandle.name + "」（每一張都會自動重試），對照表會一併下載。"
+          : "ZIP 打包重試後還是失敗，改為逐張下載改好名的照片（每一張都會自動重試），對照表會一併下載，請允許瀏覽器的多檔案下載。");
         return downloadEntries(entries, function(doneCount){
           btn.textContent = "逐張下載中… " + doneCount + "/" + entries.length;
         }).then(function(result){
@@ -4896,7 +5112,8 @@
               method: "zip-fallback",
               methodText: "ZIP 打包失敗（已自動重試），改為逐張下載，共 " + entries.length + " 張",
               success: result.success, failed: result.failed,
-              notes: notes.concat(["對照表（CSV）已另外下載。也可以分批處理後再試一次 ZIP。"]),
+              notes: notes.concat(folderNotes(result),
+                ["對照表（CSV）已另外下載。也可以分批處理後再試一次 ZIP。"]),
               elapsedSec: (Date.now() - startedAt) / 1000
             });
           });
@@ -5497,16 +5714,20 @@
     ensureBlobs([item]).then(function(blobs){
       var idx = state.files.indexOf(item);
       var name = idx >= 0 ? plan()[idx].newName : r.newName;
-      return downloadBlobWithRetry(blobs[0], name).then(function(ok){
+      return savePhotoWithRetry(blobs[0], name).then(function(res){
         state.busy = false;
-        if (ok){
+        if (res.ok){
           markDownloaded([{ item: item, name: name }]);
           recordRenamed(1);
           fxCelebrate(false);
         }
         render();
-        showOk(ok
-          ? "已下載「" + name + "」，不用解壓縮，直接就是改好名字的照片" +
+        showOk(res.ok
+          ? (res.savedToFolder
+              ? "已把「" + name + "」直接存進下載資料夾「" + downloadDirHandle.name + "」，不用解壓縮"
+              : res.folderFallback
+                ? "「" + name + "」沒能寫入選好的資料夾（已自動重試），已改下載到瀏覽器預設的下載資料夾，不用解壓縮"
+                : "已下載「" + name + "」，不用解壓縮，直接就是改好名字的照片") +
             (itemProcessingActive(item) && compReady(item) && !item.comp.keptOriginal
               ? "（已" + (state.comp.enabled ? "壓縮" : "轉換") + "：" +
                 fmtBytes(item.file.size) + " → " + fmtBytes(item.comp.outSize) + "）" : "") + "。"
@@ -10377,6 +10598,16 @@ loadAdminData();
     "（不用解壓縮）": " (no unzipping)",
     "一鍵下載全部照片": "Download all photos",
     "（ZIP）": " (ZIP)",
+    "選擇下載資料夾": "Choose download folder",
+    "換資料夾": "Change folder",
+    "清除": "Clear",
+    "下載資料夾：": "Download folder: ",
+    "（直接下載會一張一張存進這個資料夾，不用每張問存哪裡；同名照片會直接覆蓋）": " (direct downloads save into this folder one by one, no per-file prompt; same-name photos are overwritten)",
+    "下載資料夾：尚未選擇，直接下載會存到預設下載資料夾。選好後照片一張一張直接存進去，不用解壓縮、不用每張問存哪裡。": "Download folder: none chosen yet — direct downloads go to the default download folder. Pick one and photos save straight into it one by one, no unzipping, no per-file prompt.",
+    "這個瀏覽器不支援選擇下載資料夾（例如手機 Safari），直接下載的照片會存到預設下載資料夾；電腦版 Chrome／Edge 可以選資料夾，選好後照片一張一張直接存進去。": "This browser cannot choose a download folder (mobile Safari, for example), so direct downloads go to the default download folder. Desktop Chrome/Edge can pick a folder and photos then save straight into it one by one.",
+    "已取消，沒有選資料夾，直接下載還是存到預設下載資料夾。": "Cancelled — no folder chosen; direct downloads still go to the default download folder.",
+    "這個瀏覽器環境無法跳出選資料夾的視窗，直接下載會存到預設下載資料夾；電腦版 Chrome／Edge 可以選資料夾。": "This browser context cannot show the folder picker, so direct downloads go to the default download folder. Desktop Chrome/Edge can pick a folder.",
+    "已清除下載資料夾：直接下載改回存到瀏覽器預設的下載資料夾。": "Download folder cleared — direct downloads go back to the browser's default download folder.",
     "下載": "Download",
     "關閉": "Close",
     "放大": "Zoom in",
@@ -10408,14 +10639,14 @@ loadAdminData();
     "清除瀏覽器資料（網站資料）時，保存的照片與設定也會一起被清掉": "clearing browser site data deletes saved photos and settings too",
     "。想主動清掉，按下面的按鈕即可。": ". Use the button below to clear them yourself.",
     "直接下載照片（不用解壓縮）": "Download photos directly (no unzipping)",
-    "：手機按右下角圓形「下載」按鈕開啟選單（電腦版在下方細下載列），改好名字的照片會一張一張直接下載，不用解壓縮；副檔名照每一張照片旁邊「副檔名」選單的選擇，保持原格式就是原本的 .jpg、.png 等格式，選了 JPG／PNG／WEBP 就會轉成那個格式再下載，所以一組裡混著 JPG 和 PNG 也能一次下載完。第一次這樣下載，瀏覽器可能會跳出「允許下載多個檔案」的提示，請按「允許」，不然可能只下載到第一張。每張照片右邊的 ⬇ 按鈕，可以單張下載那一張改好名字的照片。": ": on a phone, tap the round Download button at bottom-right (on desktop, the slim bar below). Renamed photos download one by one, no unzipping; extensions follow each photo's Extension menu, so mixed JPG/PNG groups finish in one pass. The first time, allow “multiple downloads” if the browser asks, or only the first photo may arrive. The ⬇ button beside a photo downloads just that one.",
+    "：手機按右下角圓形「下載」按鈕開啟選單（電腦版在下方細下載列），改好名字的照片會一張一張直接下載，不用解壓縮；副檔名照每一張照片旁邊「副檔名」選單的選擇，保持原格式就是原本的 .jpg、.png 等格式，選了 JPG／PNG／WEBP 就會轉成那個格式再下載，所以一組裡混著 JPG 和 PNG 也能一次下載完。第一次這樣下載，瀏覽器可能會跳出「允許下載多個檔案」的提示，請按「允許」，不然可能只下載到第一張。每張照片右邊的 ⬇ 按鈕，可以單張下載那一張改好名字的照片。電腦版 Chrome／Edge 還可以在下載列按「選擇下載資料夾」先選好一個資料夾，之後直接下載（和單張 ⬇）的照片會一張一張直接存進那個資料夾，不用解壓縮、不用每張問存哪裡，頁面會顯示目前選的資料夾名稱，也可以換資料夾或清除；資料夾裡若已有同名照片會直接覆蓋。手機 Safari 不支援選擇下載資料夾，維持下載到預設下載資料夾。ZIP 下載不受影響，還是會另外跳出視窗選儲存位置。": ": on a phone, tap the round Download button at bottom-right (on desktop, the slim bar below). Renamed photos download one by one, no unzipping; extensions follow each photo's Extension menu, so mixed JPG/PNG groups finish in one pass. The first time, allow “multiple downloads” if the browser asks, or only the first photo may arrive. The ⬇ button beside a photo downloads just that one. On desktop Chrome/Edge you can also tap “Choose download folder” in the download bar first: direct downloads (and single ⬇) then save one by one straight into that folder, no unzipping and no per-file prompt; the page shows the chosen folder's name and you can change or clear it, and same-name photos already in the folder are overwritten. Mobile Safari cannot choose a download folder and keeps using the default one. ZIP downloads are unaffected and still ask where to save.",
     "每張照片右邊的「副檔名」選單可以自己選保持原格式、JPG、PNG 或 WEBP，預覽的新檔名會即時跟著變；選了轉格式，或開啟「下載前一鍵壓縮」後，這裡每一張都會顯示轉換／壓縮前後的檔案大小；ZIP、直接下載和單張 ⬇ 下載用的都是處理後的照片，主檔名與後綴不變，原照片不會被更動。": "Each photo's Extension menu (keep original / JPG / PNG / WEBP) updates its preview name live. With conversion or compression on, before/after sizes show here; ZIP, direct and single downloads all use the processed photo, names unchanged, originals untouched.",
     "點縮圖可以放大看": "Tap a thumbnail to enlarge it",
     "，確認沒選錯張再下載；放大時可以按左右箭頭（或滑動）換上一張／下一張，點照片本身可以再放大，右上角也能直接下載那一張。一次加很多張（例如 100 張以上）時，縮圖會先顯示小圖、慢慢載入，捲到哪裡載到哪裡，不會卡住。": " and check it's the right one before downloading; use arrows or swipe to move between photos, tap the photo to zoom further, and download it from the top-right. With 100+ photos, small thumbnails load gradually as you scroll, without freezing.",
     "對照表下載 Excel": "Mapping table as Excel",
     "：下載選單裡的「下載 Excel 對照表」會直接下載 .xlsx，內容有原始檔名、新檔名、大小與格式（原始與下載後都有），還有合計，方便對帳；ZIP 裡也會附同一份 Excel 對照表（另外還有 CSV 版）。": ": “Download Excel mapping table” in the download menu saves a real .xlsx with original/new names, sizes and formats plus totals; the ZIP includes the same Excel table (and a CSV).",
-    "下載 ZIP 時會先跳出視窗，讓你選要存到哪個資料夾、存什麼檔名，選好才開始打包下載。": "Downloading the ZIP first asks which folder and filename to save as, then packs it.",
-    "這個瀏覽器不支援下載前選儲存位置，ZIP 會直接存到預設下載資料夾；想每次自己選位置，可在瀏覽器設定開啟「下載前先詢問儲存位置」（Chrome／Edge：設定 → 下載）。": "This browser can't pick a save location first, so the ZIP goes to the default download folder. To choose each time, enable “Ask where to save” in browser settings (Chrome/Edge: Settings → Downloads).",
+    "下載 ZIP 時會先跳出視窗，讓你選要存到哪個資料夾、存什麼檔名，選好才開始打包下載。直接下載想存到指定資料夾，按下載列的「選擇下載資料夾」選一次就好，之後照片一張一張直接存進去。": "Downloading the ZIP first asks which folder and filename to save as, then packs it. To send direct downloads to a folder of your choice, pick it once with “Choose download folder” in the download bar and photos then save straight into it one by one.",
+    "這個瀏覽器不支援下載前選儲存位置，ZIP 會直接存到預設下載資料夾；想每次自己選位置，可在瀏覽器設定開啟「下載前先詢問儲存位置」（Chrome／Edge：設定 → 下載）。直接下載也會存到預設下載資料夾（手機 Safari 不支援選擇下載資料夾，電腦版 Chrome／Edge 可以）。": "This browser can't pick a save location first, so the ZIP goes to the default download folder. To choose each time, enable “Ask where to save” in browser settings (Chrome/Edge: Settings → Downloads). Direct downloads also use the default folder (mobile Safari cannot choose a download folder; desktop Chrome/Edge can).",
     "未開啟：下載的是原圖，檔案大小與副檔名都不變。": "Off: originals download unchanged in size and extension.",
     "已經加到主畫面了：現在就是從主畫面圖示打開的，點圖示就能直接用這個工具。": "Already on your home screen: this was opened from its icon — just tap it to use the tool.",
     "這台裝置可以直接安裝：按下面按鈕，確認後主畫面就會出現「照片改名」圖示，點開就是工具。": "This device can install directly: tap below and confirm, and a “照片改名” icon appears on your home screen.",
@@ -10573,6 +10804,40 @@ loadAdminData();
       "Backup reminder: $1 renamed photos have not been downloaded yet. Download before closing so they are not lost — auto-save lives only in this device's browser; another device or cleared browser data means they are gone."],
     [/^下載完成，但有 (\d+) 張失敗$/, "Download complete, but $1 failed"],
     [/^直接逐張下載（不用解壓縮），共 (\d+) 張$/, "Direct one-by-one download (no unzipping), $1 photos"],
+    [/^直接逐張下載到資料夾「(.+)」（不用解壓縮），共 (\d+) 張$/,
+      "Direct one-by-one download into folder “$1” (no unzipping), $2 photos"],
+    [/^已選好下載資料夾「(.+)」：之後按「直接下載照片」（或單張 ⬇），照片會一張一張直接存進這個資料夾，不用解壓縮、不用每張問存哪裡；資料夾裡若已有同名照片會直接覆蓋。ZIP 下載還是會另外問儲存位置。重新整理頁面後要再選一次。$/,
+      "Download folder set to “$1”: “Download photos directly” (and single ⬇) now saves photos one by one straight into this folder, no unzipping and no per-file prompt; same-name photos already there are overwritten. ZIP downloads still ask where to save. Pick the folder again after reloading the page."],
+    [/^沒有取得「(.+)」的寫入權限，還沒有選好資料夾。請再按一次「選擇下載資料夾」，並在瀏覽器跳出的提示允許存取。$/,
+      "No write permission for “$1” yet, so no folder is set. Tap “Choose download folder” again and allow access when the browser asks."],
+    [/^已取消，沒有換資料夾，直接下載還是存到「(.+)」。$/,
+      "Cancelled — folder unchanged; direct downloads still save into “$1”."],
+    [/^其中 (\d+) 張已一張一張直接存進你選的資料夾「(.+)」，不用解壓縮。$/,
+      "$1 of them saved one by one straight into your chosen folder “$2”, no unzipping."],
+    [/^有 (\d+) 張沒能寫入選好的資料夾（已自動重試），已改下載到瀏覽器預設的下載資料夾；請檢查那個資料夾是否還在、瀏覽器是否還允許存取，必要時重新選一次下載資料夾。$/,
+      "$1 could not be written into the chosen folder (retried automatically) and downloaded to the default folder instead; check that the folder still exists and the browser still has access, and pick the download folder again if needed."],
+    [/^正在(壓縮並逐張下載|轉換格式並逐張下載|逐張下載) (\d+) 張改好名字的照片（共 (.+)，預估(.+)），不用解壓縮，照片會一張一張直接存進你選的資料夾「(.+)」，不用每張問存哪裡；有一張沒存好會自動重試，不用整批重下，下載完會跳出完成清單。$/,
+      function(m, verb, n, size, est, folder){
+        return "Downloading " + n + " renamed photos one by one (" + size + " total, estimated " +
+          durEn(est) + "), no unzipping, straight into your chosen folder “" + folder +
+          "” with no per-file prompt. Any photo that fails retries automatically, and a completion list pops up at the end.";
+      }],
+    [/^已把 (\d+) 張照片一張一張直接存進資料夾「(.+)」，不用解壓縮，完成清單已跳出。$/,
+      "Saved $1 photos one by one straight into folder “$2”, no unzipping; the completion list is open."],
+    [/^ZIP 打包重試後還是失敗，改為逐張把改好名的照片直接存進你選的資料夾「(.+)」（每一張都會自動重試），對照表會一併下載。$/,
+      "ZIP packing still failed after retrying, so renamed photos save one by one straight into your chosen folder “$1” instead (each retries automatically), with the mapping table."],
+    [/^已把「(.+)」直接存進下載資料夾「(.+)」，不用解壓縮(（已(壓縮|轉換)：(.+)）)?。$/,
+      function(m, name, folder, tail, verb, sizes){
+        return "Saved “" + name + "” straight into download folder “" + folder +
+          "”, no unzipping" + (tail ? " (" + (verb === "壓縮" ? "compressed" : "converted") +
+          ": " + sizes + ")" : "") + ".";
+      }],
+    [/^「(.+)」沒能寫入選好的資料夾（已自動重試），已改下載到瀏覽器預設的下載資料夾，不用解壓縮(（已(壓縮|轉換)：(.+)）)?。$/,
+      function(m, name, tail, verb, sizes){
+        return "“" + name + "” could not be written into the chosen folder (retried automatically), " +
+          "so it downloaded to the default folder instead, no unzipping" +
+          (tail ? " (" + (verb === "壓縮" ? "compressed" : "converted") + ": " + sizes + ")" : "") + ".";
+      }],
     [/^ZIP 打包下載，共 (\d+) 張（(.+)，裡面附對照表）$/, "ZIP download, $1 photos ($2, mapping table inside)"],
     [/^ZIP 打包下載，共 (\d+) 張（(.+)）$/, "ZIP download, $1 photos ($2)"],
     [/^ZIP 打包失敗（已自動重試），改為逐張下載，共 (\d+) 張$/,
