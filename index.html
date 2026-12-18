@@ -388,6 +388,9 @@
   }
   .mini-select:focus{border-color:var(--accent);outline:none}
   .range-input{flex:1 1 150px;min-width:0;width:auto;min-height:38px;padding:7px 10px}
+  .custom-rows{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:900;white-space:nowrap}
+  .custom-rows[hidden]{display:none}
+  .custom-rows input{width:88px;min-height:38px;padding:7px 10px;border-radius:8px;font-size:14px;font-weight:700}
 
   /* ---------- form controls ---------- */
   .field{margin-top:14px}
@@ -1294,6 +1297,85 @@
   body.dragging-photo .group-sep{outline:1.5px dashed var(--accent);outline-offset:-1px}
   body.dragging-photo .group-sep .drop-hint{display:inline}
   .group-sep.drop-target{background:var(--accent-soft);color:var(--accent);outline:2px solid var(--accent)}
+  /* ---------- collapsible photo groups ----------
+     Every group starts collapsed: the heading bar shows only the
+     group name, main name, photo count and the new filenames.
+     Tapping a group opens just that group (the others close);
+     全部展開 / 全部收合 in the group bar open or close them all.
+     Collapsed photo rows and the per-group facility controls stay
+     in the DOM but hidden, so ticking, dragging onto a collapsed
+     heading, downloads and the survey-point export keep working
+     exactly as before. Same behaviour on phones and desktop. */
+  .group-bar{
+    display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+    padding:10px 16px;border-bottom:1px dashed var(--line);
+    background:var(--panel2);font-size:13.5px;
+  }
+  .group-bar[hidden]{display:none}
+  .group-bar-label{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;min-width:0}
+  .group-bar-label b{font-size:14px;white-space:nowrap}
+  .group-bar-label span{color:var(--muted);font-size:12.5px;line-height:1.55}
+  .group-bar .spacer{flex:1}
+  .group-bar-status{color:var(--muted);font-size:12.5px;font-weight:900;white-space:nowrap}
+  .group-bar .btn{min-height:40px}
+  .group-bar .btn:disabled{opacity:.45;cursor:not-allowed}
+  .group-sep{
+    margin:10px 6px 4px;padding:8px 10px;border:1px solid var(--line);
+    border-radius:12px;background:var(--panel2);letter-spacing:0;
+  }
+  .group-sep.is-open{background:var(--panel);border-color:var(--accent)}
+  .group-sep.has-selected{border-color:var(--accent)}
+  .group-sep.has-dup{border-color:var(--danger)}
+  .group-head-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .group-toggle{
+    flex:1 1 220px;min-width:0;display:flex;align-items:center;gap:8px;
+    min-height:44px;padding:6px 8px;border:0;border-radius:9px;background:transparent;
+    color:var(--ink);font:inherit;font-size:13.5px;font-weight:900;text-align:left;cursor:pointer;
+  }
+  .group-toggle:hover{background:var(--accent-soft)}
+  .group-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .group-chevron{
+    flex:none;width:26px;height:26px;border-radius:50%;display:inline-flex;
+    align-items:center;justify-content:center;background:var(--accent-soft);
+    color:var(--accent);font-size:15px;line-height:1;transition:transform .18s ease;
+  }
+  .group-sep.is-open .group-chevron{transform:rotate(90deg)}
+  @media (prefers-reduced-motion:reduce){.group-chevron{transition:none}}
+  .group-title{min-width:0;overflow-wrap:anywhere;line-height:1.5}
+  .group-sep .gname{font-size:14px}
+  .group-state{
+    flex:none;margin-left:auto;background:var(--accent);color:var(--accent-ink);
+    border-radius:999px;padding:4px 11px;font-size:12px;font-weight:900;white-space:nowrap;
+  }
+  .group-sep.is-open .group-state{background:var(--panel2);color:var(--muted);border:1px solid var(--line)}
+  .group-badge{
+    flex:none;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:900;white-space:nowrap;
+    background:var(--accent-soft);color:var(--accent);
+  }
+  .group-badge.dup{background:var(--danger);color:var(--danger-ink)}
+  .group-badge.fac{background:var(--panel);color:var(--muted);border:1px solid var(--line)}
+  .group-sel{
+    flex:none;display:inline-flex;align-items:center;gap:5px;min-height:44px;
+    padding:4px 6px;border-radius:9px;cursor:pointer;font-size:12.5px;font-weight:900;color:var(--muted);
+  }
+  .group-sel:hover{background:var(--accent-soft);color:var(--accent)}
+  .group-check{width:21px;height:21px;accent-color:var(--accent);cursor:pointer;margin:0}
+  .group-names{
+    margin:2px 8px 4px 42px;color:var(--muted);font-size:12.5px;font-weight:700;
+    line-height:1.65;overflow-wrap:anywhere;cursor:pointer;
+  }
+  .group-sep.is-open .group-names{display:none}
+  .group-sep.is-closed .fac-controls{display:none}
+  .group-sep .fac-controls{margin:4px 8px 4px 42px}
+  .row.row-closed{display:none}
+  @media (max-width:560px){
+    .group-bar{padding:10px 12px}
+    .group-bar-label{flex:1 1 100%}
+    .group-bar .btn{flex:1}
+    .group-names{margin-left:8px}
+    .group-sep .fac-controls{margin-left:8px;margin-right:0}
+    .group-toggle{flex-basis:180px;padding:6px 4px}
+  }
   .drag-ghost{
     position:fixed;z-index:96;pointer-events:none;max-width:min(320px,80vw);
     background:var(--panel-solid);color:var(--ink);border:2px solid var(--accent);
@@ -1888,7 +1970,7 @@
             <div class="field">
               <label for="namesInput">主檔名清單（一行一個）</label>
               <textarea id="namesInput" rows="6" class="mono" placeholder="aaa&#10;bbb&#10;ccc" autocomplete="off" spellcheck="false"></textarea>
-              <p class="hint" id="namesHint">第 1 行給第 1 組、第 2 行給第 2 組，依此類推。也可以一次複製貼上很多個：換行、逗號、Tab 或空白分隔都可以，例如一次貼 10 個主檔名，就會自動分到第 1～10 組。某一行留白（或沒填到那一組），該組就不加主檔名，檔名只會有 A、B、C…，例如 A.jpg、B.jpg。同一個主檔名要出現很多行時，先填好一個（例如 CE06），再到下方「新增相同檔名行數」選共要幾行（例如共 5 行），按「加到清單後面」，清單就會變成 5 行 CE06，游標停在最後一行讓你繼續填。</p>
+              <p class="hint" id="namesHint">第 1 行給第 1 組、第 2 行給第 2 組，依此類推。也可以一次複製貼上很多個：換行、逗號、Tab 或空白分隔都可以，例如一次貼 10 個主檔名，就會自動分到第 1～10 組。某一行留白（或沒填到那一組），該組就不加主檔名，檔名只會有 A、B、C…，例如 A.jpg、B.jpg。同一個主檔名要出現很多行時，先填好一個（例如 CE06），再到下方「新增相同檔名行數」選共要幾行（例如共 5 行），也可以選「自訂行數（自己填）」自己填一個數字（例如填 7 行、24 行），按「加到清單後面」，清單就會補成那麼多行 CE06，游標停在最後一行讓你繼續填。</p>
             </div>
             <div class="btnrow" style="margin-top:10px">
               <button class="btn small primary" type="button" id="pasteNamesBtn">從剪貼簿一次貼上主檔名</button>
@@ -1904,7 +1986,12 @@
                 <option value="5" selected>共 5 行</option>
                 <option value="10">共 10 行</option>
                 <option value="20">共 20 行</option>
+                <option value="custom">自訂行數（自己填）</option>
               </select>
+              <label class="custom-rows" id="addNameRowsCustomWrap" hidden>
+                <input type="number" id="addNameRowsCustom" min="1" max="500" step="1" inputmode="numeric" placeholder="例如 24" autocomplete="off" aria-label="自訂相同主檔名共要出現幾行，例如 7 或 24">
+                <span>行</span>
+              </label>
               <button class="btn small" type="button" id="addNameRowsBtn">＋ 加到清單後面</button>
               <span class="paste-status" id="addNameRowsStatus" role="status"></span>
             </div>
@@ -2154,16 +2241,23 @@
           <button class="btn small" type="button" id="facApplyAllBtn">套用到全部組</button>
           <button class="btn small primary" type="button" id="pointXlsxBtn">下載實測點位 Excel</button>
         </div>
-        <p class="hint">在上方選好設施類型，會自動套用到全部組；也可以在下方每一組的標題旁邊自己選設施類型，選完類別碼會自動帶出。匯出時：<b>編號</b>＝主檔名、<b>ID</b>＝主檔名-中綴（例如 ZS-DN300-1，中綴留白就只有主檔名）、<b>施測方式</b>自動填「衛星定位儀」、<b>測量日期</b>用每組第 1 張照片的拍攝／截圖日期（西元/月/日）、<b>遠照／近照／測量坐標讀數</b>＝每組第 1／2／3 張改名後的檔名；點號順序保留範本公式；所有公式欄位都寫入快取值，Excel 2010 開啟也能完整呈現每一欄，不重算也看得到。X(E)、Y(N)、Z(H)、測量紀錄、標案名稱留空，匯出後在 Excel 裡填。</p>
+        <p class="hint">在上方選好設施類型，會自動套用到全部組；也可以展開下方某一組，在組名下方自己選設施類型，選完類別碼會自動帶出。匯出時：<b>編號</b>＝主檔名、<b>ID</b>＝主檔名-中綴（例如 ZS-DN300-1，中綴留白就只有主檔名）、<b>施測方式</b>自動填「衛星定位儀」、<b>測量日期</b>用每組第 1 張照片的拍攝／截圖日期（西元/月/日）、<b>遠照／近照／測量坐標讀數</b>＝每組第 1／2／3 張改名後的檔名；點號順序保留範本公式；所有公式欄位都寫入快取值，Excel 2010 開啟也能完整呈現每一欄，不重算也看得到。X(E)、Y(N)、Z(H)、測量紀錄、標案名稱留空，匯出後在 Excel 裡填。</p>
         <span class="paste-status" id="facStatus" role="status"></span>
       </div>
-      <p class="drag-hint" id="dragHint" hidden><b>拖曳換組：</b>按住每張照片左邊的 ⠿ 拖（電腦也可以直接拖整列），拖到另一組的組別標題或照片上放開，主檔名就跟著換成那一組的；被擠到的照片會依序往後排。</p>
+      <p class="drag-hint" id="dragHint" hidden><b>拖曳換組：</b>按住每張照片左邊的 ⠿ 拖（電腦也可以直接拖整列），拖到另一組的組別標題或照片上放開，主檔名就跟著換成那一組的；被擠到的照片會依序往後排。收合中的組也可以直接拖到它的組名上放開。</p>
       <div class="alert err" id="alertBox" role="alert"></div>
       <div class="alert ok" id="okBox" role="status"></div>
       <div class="alert warn backup-box" id="backupBox" role="alert">
         <span class="backup-text" id="backupText"></span>
         <button class="btn small primary" type="button" id="backupZipBtn">立即下載 ZIP 備份</button>
         <button class="btn small" type="button" id="backupDismissBtn">知道了，先不用</button>
+      </div>
+      <div class="group-bar" id="groupBar" hidden>
+        <span class="group-bar-label"><b>分組收合</b><span>預設每組收起，只看組名、主檔名、張數與新檔名；點一組展開那組照片，其他組自動收合。</span></span>
+        <span class="spacer"></span>
+        <span class="group-bar-status" id="groupBarStatus" role="status"></span>
+        <button class="btn small" type="button" id="expandAllBtn">全部展開</button>
+        <button class="btn small" type="button" id="collapseAllBtn">全部收合</button>
       </div>
       <div id="emptyBox" class="empty">
         還沒有照片。按上方「＋ 加入照片」開始，可以分批一直加。<br>加入後，這裡會即時顯示每一張改名後的檔名。
@@ -2179,9 +2273,10 @@
         <p>還可以繼續分批加入，新的照片會照加入順序排進清單；也可以直接把照片拖到這個清單上。</p>
         <p><b>直接下載照片（不用解壓縮）</b>：手機按右下角圓形「下載」按鈕開啟選單（電腦版在下方細下載列），改好名字的照片會一張一張直接下載，不用解壓縮；副檔名照每一張照片旁邊「副檔名」選單的選擇，保持原格式就是原本的 .jpg、.png 等格式，選了 JPG／PNG／WEBP 就會轉成那個格式再下載，所以一組裡混著 JPG 和 PNG 也能一次下載完。第一次這樣下載，瀏覽器可能會跳出「允許下載多個檔案」的提示，請按「允許」，不然可能只下載到第一張。每張照片右邊的 ⬇ 按鈕，可以單張下載那一張改好名字的照片。電腦版 Chrome／Edge 還可以在下載列按「選擇下載資料夾」先選好一個資料夾，之後直接下載（和單張 ⬇）的照片會一張一張直接存進那個資料夾，不用解壓縮、不用每張問存哪裡，頁面會顯示目前選的資料夾名稱，也可以換資料夾或清除；資料夾裡若已有同名照片會直接覆蓋。手機 Safari 不支援選擇下載資料夾，維持下載到預設下載資料夾。ZIP 下載不受影響，還是會另外跳出視窗選儲存位置。</p>
         <p>每張照片右邊的「副檔名」選單可以自己選保持原格式、JPG、PNG 或 WEBP，預覽的新檔名會即時跟著變；選了轉格式，或開啟「下載前一鍵壓縮」後，這裡每一張都會顯示轉換／壓縮前後的檔案大小；ZIP、直接下載和單張 ⬇ 下載用的都是處理後的照片，主檔名與後綴不變，原照片不會被更動。</p>
+        <p><b>分組收合</b>：照片預設每一組收起來，只顯示組名、主檔名、張數與新檔名，頁面不會拉得太長；點某一組就展開那組的照片（其他組自動收合），再點一次收起來，也可以按清單上方的「全部展開」或「全部收合」。收合時組名旁邊的勾選框可以一次勾選或取消整組，已勾選幾張、撞名與設施類型也會顯示在組名旁邊；改名、預覽、下載、勾選與拖曳換組都照常，手機版與電腦版都一樣。</p>
         <p><b>點縮圖可以放大看</b>，確認沒選錯張再下載；放大時可以按左右箭頭（或滑動）換上一張／下一張，點照片本身可以再放大，右上角也能直接下載那一張。一次加很多張（例如 100 張以上）時，縮圖會先顯示小圖、慢慢載入，捲到哪裡載到哪裡，不會卡住。</p>
         <p><b>對照表下載 Excel</b>：下載選單裡的「下載 Excel 對照表」會直接下載 .xlsx，內容有原始檔名、新檔名、大小與格式（原始與下載後都有），還有合計，方便對帳；ZIP 裡也會附同一份 Excel 對照表（另外還有 CSV 版）。</p>
-        <p><b>實測點位 Excel</b>：預覽上方「實測點位 Excel」可以一鍵把設施類型套用到全部組，每一組標題旁邊也能自己搜尋、選擇設施類型（類別碼自動帶出）；按「下載實測點位 Excel」會照範本匯出 .xlsx（使用說明、專案設定、類別碼總表、輸入表、實測點位資料表都在，原公式保留），每一組照片在「輸入表」是一列，編號、ID、設施類型、施測方式、測量日期與遠照／近照／讀數檔名都自動填好，坐標等留空的欄位匯出後再填。</p>
+        <p><b>實測點位 Excel</b>：預覽上方「實測點位 Excel」可以一鍵把設施類型套用到全部組，展開某一組後也能在組名下方自己搜尋、選擇設施類型（類別碼自動帶出）；按「下載實測點位 Excel」會照範本匯出 .xlsx（使用說明、專案設定、類別碼總表、輸入表、實測點位資料表都在，原公式保留），每一組照片在「輸入表」是一列，編號、ID、設施類型、施測方式、測量日期與遠照／近照／讀數檔名都自動填好，坐標等留空的欄位匯出後再填。</p>
         <p id="saveHint"></p>
       </div>
     </section>
@@ -4008,6 +4103,111 @@
     return { orig: orig, out: out, done: done, total: state.files.length, failed: failed };
   }
 
+  /* ---------- collapsible photo groups ----------
+     Groups start collapsed so a long list stays short: a collapsed
+     heading shows only the group name, main name, photo count and
+     the new filenames. Opening one group closes the others;
+     全部展開 opens every group (including groups added later,
+     until one is closed by hand) and 全部收合 closes them all.
+     Toggling only flips classes on the existing DOM — no full
+     re-render — so scroll position, focus, thumbnails and a
+     half-typed facility search all survive, on phones and desktop
+     alike. Collapsed rows stay in the DOM (hidden), which keeps
+     ticking, drag-onto-heading, downloads and the survey-point
+     export reading exactly the same nodes as before. */
+  var openGroups = {};       // group index -> true when expanded
+  var groupExpandAll = false;
+  function isGroupOpen(g){ return groupExpandAll || !!openGroups[g]; }
+  function groupCount(){
+    return state.files.length
+      ? Math.ceil(state.files.length / groupSize()) : 0;
+  }
+  function updateGroupBar(){
+    var groups = groupCount(), open = 0;
+    for (var g = 0; g < groups; g++) if (isGroupOpen(g)) open++;
+    $("groupBar").hidden = !state.files.length;
+    $("groupBarStatus").textContent = groups
+      ? ("已展開 " + open + " / " + groups + " 組") : "";
+    $("expandAllBtn").disabled = !groups || open === groups;
+    $("collapseAllBtn").disabled = !groups || open === 0;
+  }
+  function syncGroupCollapseDom(){
+    Array.prototype.forEach.call(
+      document.querySelectorAll("#rows .group-sep"), function(sep){
+        var g = parseInt(sep.getAttribute("data-group"), 10);
+        var open = isGroupOpen(g);
+        sep.classList.toggle("is-open", open);
+        sep.classList.toggle("is-closed", !open);
+        var btn = sep.querySelector(".group-toggle");
+        if (btn){
+          btn.setAttribute("aria-expanded", open ? "true" : "false");
+          var lab = btn.querySelector(".group-state");
+          if (lab) lab.textContent = open ? "收合照片" : "展開照片";
+        }
+      });
+    Array.prototype.forEach.call(
+      document.querySelectorAll("#rows .row"), function(row){
+        var g = parseInt(row.getAttribute("data-group"), 10);
+        row.classList.toggle("row-closed", !isGroupOpen(g));
+      });
+    updateGroupBar();
+    observeThumbs(); // newly shown rows may need their thumbnails
+  }
+  function toggleGroup(g, sepEl){
+    // Keep the tapped heading where it is on screen: closing the
+    // group above it would otherwise pull it up out of view.
+    var beforeTop = sepEl ? sepEl.getBoundingClientRect().top : null;
+    if (isGroupOpen(g)){
+      if (groupExpandAll){
+        groupExpandAll = false;
+        openGroups = {};
+        for (var k = 0; k < groupCount(); k++){
+          if (k !== g) openGroups[k] = true;
+        }
+      } else {
+        delete openGroups[g];
+      }
+    } else {
+      groupExpandAll = false;
+      openGroups = {};
+      openGroups[g] = true;
+    }
+    syncGroupCollapseDom();
+    if (sepEl && beforeTop !== null){
+      var delta = sepEl.getBoundingClientRect().top - beforeTop;
+      if (delta) window.scrollBy(0, delta);
+    }
+  }
+  // The group checkbox is ticked when the whole group is ticked,
+  // half-ticked (indeterminate) when only some photos are.
+  function syncGroupCheckStates(){
+    var gs = groupSize();
+    Array.prototype.forEach.call(
+      document.querySelectorAll("#rows .group-check"), function(box){
+        var g = parseInt(box.getAttribute("data-group"), 10);
+        var start = g * gs, end = Math.min(start + gs, state.files.length);
+        var sel = 0;
+        for (var i = start; i < end; i++){
+          if (state.files[i].selected) sel++;
+        }
+        box.checked = end > start && sel === end - start;
+        box.indeterminate = sel > 0 && sel < end - start;
+      });
+  }
+  // Rows are inserted in idle-time slices (see render); these hold
+  // the not-yet-inserted slice so an interaction far down the list
+  // can flush the rest at once instead of losing its place.
+  var pendingRowParts = null, pendingRowOffset = 0, pendingRenderToken = 0;
+  function flushPendingRows(){
+    if (!pendingRowParts || pendingRenderToken !== renderToken) return;
+    $("rows").insertAdjacentHTML("beforeend",
+      pendingRowParts.slice(pendingRowOffset).join(""));
+    pendingRowParts = null;
+    syncGroupCollapseDom();
+    syncGroupCheckStates();
+    observeThumbs();
+  }
+
   /* ---------- render ---------- */
   function fmtExample(){
     var main = state.mode === "auto" ? autoName(0) : (manualNames()[0] || "");
@@ -4054,6 +4254,22 @@
       var k = r.newName.toLowerCase(); dupCount[k] = (dupCount[k] || 0) + 1;
     });
 
+    // Per-group summary for the collapsed heading: new filenames,
+    // how many are ticked, and whether any name collides — so all
+    // of that stays visible without expanding the group.
+    Object.keys(openGroups).forEach(function(k){
+      if (parseInt(k, 10) >= groups) delete openGroups[k];
+    });
+    updateGroupBar();
+    var groupInfo = [];
+    p.forEach(function(r, idx){
+      var info = groupInfo[r.group] ||
+        (groupInfo[r.group] = { names: [], sel: 0, dup: false });
+      info.names.push(r.newName);
+      if (state.files[idx].selected) info.sel++;
+      if (dupCount[r.newName.toLowerCase()] > 1) info.dup = true;
+    });
+
     var rowParts = [];
     var lastGroup = -1;
     state.files.forEach(function(item, i){
@@ -4069,12 +4285,41 @@
         if (!item.dateDone && !item.datePending){
           ensurePhotoDate(item).then(function(){ render(); });
         }
-        rowParts.push('<li class="group-sep" data-group="' + r.group + '">' +
-          '<span class="group-sep-head">第 ' + (r.group + 1) + ' 組 · ' + inGroup + ' 張' +
-          (r.main ? ' · <span class="gname mono">' + esc(r.main) + '</span>'
-                  : ' · <span class="gname">（無主檔名）</span>') +
-          (r.infix ? ' · 中綴 <span class="gname mono">' + esc(r.infix) + '</span>' : '') +
+        var gOpen = isGroupOpen(r.group);
+        var gInfo = groupInfo[r.group] || { names: [], sel: 0, dup: false };
+        // Collapsed heading lists the new filenames; a very large
+        // group shows the first few and the last instead of all.
+        var namesShown = gInfo.names.length <= 6
+          ? gInfo.names.map(esc).join('、')
+          : gInfo.names.slice(0, 3).map(esc).join('、') + '、…、' +
+            esc(gInfo.names[gInfo.names.length - 1]);
+        rowParts.push('<li class="group-sep ' + (gOpen ? 'is-open' : 'is-closed') +
+          (gInfo.sel ? ' has-selected' : '') + (gInfo.dup ? ' has-dup' : '') +
+          '" data-group="' + r.group + '">' +
+          '<span class="group-head-row">' +
+          '<button type="button" class="group-toggle" data-group-toggle="' + r.group +
+            '" aria-expanded="' + (gOpen ? 'true' : 'false') +
+            '" aria-label="第 ' + (r.group + 1) + ' 組，' + inGroup + ' 張照片，' +
+            (gOpen ? '收合' : '展開') + '這一組">' +
+            '<span class="group-chevron" aria-hidden="true">▸</span>' +
+            '<span class="group-title">第 ' + (r.group + 1) + ' 組 · ' + inGroup + ' 張' +
+            (r.main ? ' · <span class="gname mono">' + esc(r.main) + '</span>'
+                    : ' · <span class="gname">（無主檔名）</span>') +
+            (r.infix ? ' · <span>中綴</span> <span class="gname mono">' + esc(r.infix) + '</span>' : '') +
+            '</span>' +
+            '<span class="group-state">' + (gOpen ? '收合照片' : '展開照片') + '</span>' +
+          '</button>' +
+          (gInfo.sel ? '<span class="group-badge">已勾選 ' + gInfo.sel + ' 張</span>' : '') +
+          (gInfo.dup ? '<span class="group-badge dup">撞名</span>' : '') +
+          (fac ? '<span class="group-badge fac">' + esc(fac) + '</span>' : '') +
+          '<label class="group-sel" title="勾選這一組全部照片，只下載選中的">' +
+            '<input type="checkbox" class="group-check" data-group="' + r.group + '"' +
+            (state.busy ? ' disabled' : '') +
+            ' aria-label="勾選第 ' + (r.group + 1) + ' 組全部 ' + inGroup + ' 張照片">' +
+            '<span>全組</span></label>' +
           ' <span class="drop-hint">拖到這裡換到這一組</span></span>' +
+          '<div class="group-names mono" title="' + esc(gInfo.names.join('、')) + '">' +
+            namesShown + '</div>' +
           '<span class="fac-controls">' +
             '<span class="fac-lab">設施類型</span>' +
             '<input type="text" class="fac-search" data-group="' + r.group +
@@ -4129,7 +4374,9 @@
       // Small lazy thumbnail (never the full-size photo), click to enlarge.
       var thumbSrc = item.thumbUrl || (item.thumbDirect ? item.url : "");
       var needThumb = !thumbSrc && !item.thumbFailed;
-      rowParts.push('<li class="row' + (isDup ? ' dup' : '') + (item.selected ? ' selected' : '') + '" draggable="true" data-i="' + i + '" data-group="' + r.group + '">' +
+      rowParts.push('<li class="row' + (isDup ? ' dup' : '') + (item.selected ? ' selected' : '') +
+        (isGroupOpen(r.group) ? '' : ' row-closed') +
+        '" draggable="true" data-i="' + i + '" data-group="' + r.group + '">' +
         '<span class="drag-handle" data-i="' + i + '" title="按住拖曳換組" aria-hidden="true">⠿</span>' +
         '<label class="sel-wrap" title="打勾只下載選中的照片"><input type="checkbox" class="sel-check" data-i="' + i + '"' +
           (item.selected ? ' checked' : '') + (state.busy ? ' disabled' : '') +
@@ -4176,15 +4423,23 @@
     var rowsEl = $("rows");
     var ROW_CHUNK = 60;
     rowsEl.innerHTML = rowParts.slice(0, ROW_CHUNK).join("");
-    if (rowParts.length > ROW_CHUNK){
-      var rowOffset = ROW_CHUNK;
+    pendingRowParts = rowParts.length > ROW_CHUNK ? rowParts : null;
+    pendingRowOffset = ROW_CHUNK;
+    pendingRenderToken = myRenderToken;
+    if (pendingRowParts){
       var appendRows = function(){
-        if (myRenderToken !== renderToken) return;
+        if (myRenderToken !== renderToken || !pendingRowParts) return;
         rowsEl.insertAdjacentHTML("beforeend",
-          rowParts.slice(rowOffset, rowOffset + ROW_CHUNK).join(""));
-        rowOffset += ROW_CHUNK;
+          pendingRowParts.slice(pendingRowOffset,
+            pendingRowOffset + ROW_CHUNK).join(""));
+        pendingRowOffset += ROW_CHUNK;
+        // A group may have been opened/closed (or ticked) while
+        // this slice was waiting; re-sync the fresh nodes.
+        syncGroupCollapseDom();
+        syncGroupCheckStates();
         observeThumbs();
-        if (rowOffset < rowParts.length) scheduleRows();
+        if (pendingRowOffset < pendingRowParts.length) scheduleRows();
+        else pendingRowParts = null;
       };
       var scheduleRows = function(){
         if (window.requestIdleCallback) requestIdleCallback(appendRows, { timeout: 120 });
@@ -4192,6 +4447,7 @@
       };
       scheduleRows();
     }
+    syncGroupCheckStates();
     observeThumbs();
     updateThumbStatus();
 
@@ -4377,6 +4633,21 @@
 
   /* ---------- list ops ---------- */
   $("rows").addEventListener("click", function(e){
+    // Group collapse: the toggle button, or anywhere on the group
+    // heading / filename line except its own controls (whole-group
+    // checkbox, facility search + dropdown) opens or closes it.
+    var toggle = e.target.closest ? e.target.closest(".group-toggle") : null;
+    if (toggle){
+      toggleGroup(parseInt(toggle.getAttribute("data-group-toggle"), 10),
+        toggle.closest(".group-sep"));
+      return;
+    }
+    var sep = e.target.closest ? e.target.closest(".group-sep") : null;
+    if (sep && !(e.target.closest &&
+        e.target.closest("input,select,button,label,a,.fac-controls"))){
+      toggleGroup(parseInt(sep.getAttribute("data-group"), 10), sep);
+      return;
+    }
     var btn = e.target.closest ? e.target.closest("button[data-act]") : null;
     if (!btn) return;
     var i = parseInt(btn.getAttribute("data-i"), 10);
@@ -4411,6 +4682,33 @@
         chip.classList.toggle("dim", !code);
       }
       scheduleSave();
+      return;
+    }
+    var groupCheck = e.target.closest ? e.target.closest(".group-check") : null;
+    if (groupCheck){
+      // Tick / untick the whole group from its heading, collapsed
+      // or not; downloads then take exactly the ticked photos.
+      var gg = parseInt(groupCheck.getAttribute("data-group"), 10);
+      var gStart = gg * groupSize();
+      var gEnd = Math.min(gStart + groupSize(), state.files.length);
+      var sepEl = groupCheck.closest(".group-sep");
+      var beforeTop = sepEl ? sepEl.getBoundingClientRect().top : null;
+      for (var gi = gStart; gi < gEnd; gi++){
+        state.files[gi].selected = !!groupCheck.checked;
+      }
+      markUserInteracted();
+      render();
+      flushPendingRows();
+      var newBox = document.querySelector(
+        '.group-check[data-group="' + gg + '"]');
+      if (newBox){
+        var newSep = newBox.closest(".group-sep");
+        if (newSep && beforeTop !== null){
+          var delta = newSep.getBoundingClientRect().top - beforeTop;
+          if (delta) window.scrollBy(0, delta);
+        }
+        newBox.focus({ preventScroll: true });
+      }
       return;
     }
     var check = e.target.closest ? e.target.closest(".sel-check") : null;
@@ -4607,6 +4905,17 @@
     state.files.sort(function(a, b){ return (a.file.lastModified || 0) - (b.file.lastModified || 0); });
     render();
   });
+  $("expandAllBtn").addEventListener("click", function(){
+    groupExpandAll = true;
+    openGroups = {};
+    flushPendingRows();
+    syncGroupCollapseDom();
+  });
+  $("collapseAllBtn").addEventListener("click", function(){
+    groupExpandAll = false;
+    openGroups = {};
+    syncGroupCollapseDom();
+  });
   $("selAllBtn").addEventListener("click", function(){
     state.files.forEach(function(item){ item.selected = true; });
     markUserInteracted(); render();
@@ -4618,6 +4927,8 @@
   $("clearBtn").addEventListener("click", function(){
     state.files.forEach(function(it){ revokeItemUrls(it); });
     state.files = [];
+    groupExpandAll = false;
+    openGroups = {};
     hideOk();
     render();
   });
@@ -4811,18 +5122,47 @@
 
   /* Repeat the same main name to a chosen number of lines: fill in
      one name first (e.g. CE06), pick how many lines it should
-     appear on in total (1, 2, 3, 5, 10, 20), press the button and
-     copies are appended to the end of the list until that name
-     reaches the chosen total (CE06 + "5 lines total" = 5 lines of
-     CE06). The last filled-in name in the list is the one
-     repeated, so the copies form one block at the end. Existing
-     lines are never removed: if the name already reaches the
-     chosen total, nothing changes. The cursor lands at the end of
-     the last line so typing can continue there. */
+     appear on in total (1, 2, 3, 5, 10, 20, or a custom number
+     typed in by hand, e.g. 7 or 24), press the button and copies
+     are appended to the end of the list until that name reaches
+     the chosen total (CE06 + "5 lines total" = 5 lines of CE06).
+     The last filled-in name in the list is the one repeated, so
+     the copies form one block at the end. Existing lines are
+     never removed: if the name already reaches the chosen total,
+     nothing changes. The cursor lands at the end of the last line
+     so typing can continue there. */
+  $("addNameRowsCount").addEventListener("change", function(){
+    var custom = this.value === "custom";
+    $("addNameRowsCustomWrap").hidden = !custom;
+    if (custom){
+      var input = $("addNameRowsCustom");
+      input.focus();
+      input.select();
+    }
+  });
+  $("addNameRowsCustom").addEventListener("keydown", function(e){
+    if (e.key === "Enter"){
+      e.preventDefault();
+      $("addNameRowsBtn").click();
+    }
+  });
   $("addNameRowsBtn").addEventListener("click", function(){
-    var n = parseInt($("addNameRowsCount").value, 10);
-    if (!isFinite(n) || n < 1) n = 1;
-    if (n > 100) n = 100;
+    var n;
+    if ($("addNameRowsCount").value === "custom"){
+      var raw = $("addNameRowsCustom").value.trim();
+      n = Number(raw);
+      if (!raw || !isFinite(n) || Math.floor(n) !== n || n < 1 || n > 500){
+        $("addNameRowsStatus").textContent =
+          "請填自訂行數，例如 7 或 24（1～500 的整數），再按「加到清單後面」。";
+        $("addNameRowsCustom").focus();
+        $("addNameRowsCustom").select();
+        return;
+      }
+    } else {
+      n = parseInt($("addNameRowsCount").value, 10);
+      if (!isFinite(n) || n < 1) n = 1;
+      if (n > 100) n = 100;
+    }
     var ta = $("namesInput");
     var lines = ta.value.split(/\r?\n/);
     var cleaned = lines.map(cleanName);
@@ -12123,13 +12463,25 @@ loadAdminData();
     "從剪貼簿一次貼上主檔名": "Paste main names from clipboard",
     "從剪貼簿一次貼上中綴": "Paste infixes from clipboard",
     "新增相同檔名行數": "Repeat same name",
+    "自訂行數（自己填）": "Custom (type your own)",
+    "行": "lines",
+    "請填自訂行數，例如 7 或 24（1～500 的整數），再按「加到清單後面」。": "Type a custom number of lines, e.g. 7 or 24 (a whole number from 1 to 500), then tap “Add to end of list”.",
+    "分組收合": "Collapsible groups",
+    "預設每組收起，只看組名、主檔名、張數與新檔名；點一組展開那組照片，其他組自動收合。": "Groups start collapsed, showing only the group name, main name, photo count and new filenames; tap a group to expand its photos while the others close.",
+    "全部展開": "Expand all",
+    "全部收合": "Collapse all",
+    "展開照片": "Expand",
+    "收合照片": "Collapse",
+    "全組": "Whole group",
+    "中綴": "infix",
+    "：照片預設每一組收起來，只顯示組名、主檔名、張數與新檔名，頁面不會拉得太長；點某一組就展開那組的照片（其他組自動收合），再點一次收起來，也可以按清單上方的「全部展開」或「全部收合」。收合時組名旁邊的勾選框可以一次勾選或取消整組，已勾選幾張、撞名與設施類型也會顯示在組名旁邊；改名、預覽、下載、勾選與拖曳換組都照常，手機版與電腦版都一樣。": ": photos start collapsed group by group, showing only the group name, main name, photo count and new filenames, so the page stays short. Tap a group to expand its photos (the others close automatically), tap again to collapse it, or use “Expand all” / “Collapse all” above the list. While collapsed, the tick box beside the group name ticks or unticks the whole group at once, and the ticked count, duplicate warnings and facility type show beside the group name. Renaming, preview, downloads, ticking and drag-between-groups all work as before, on phones and desktop alike.",
     "＋ 加到清單後面": "＋ Add to end of list",
     "範圍中綴": "Infix range",
     "填入範圍": "Fill range",
     "請輸入一個範圍，例如 1～5 或 10～12，再按「填入範圍」。": "Type a range first, e.g. 1～5 or 10～12, then tap “Fill range”.",
-    "第 1 行給第 1 組、第 2 行給第 2 組，依此類推。也可以一次複製貼上很多個：換行、逗號、Tab 或空白分隔都可以，例如一次貼 10 個主檔名，就會自動分到第 1～10 組。某一行留白（或沒填到那一組），該組就不加主檔名，檔名只會有 A、B、C…，例如 A.jpg、B.jpg。同一個主檔名要出現很多行時，先填好一個（例如 CE06），再到下方「新增相同檔名行數」選共要幾行（例如共 5 行），按「加到清單後面」，清單就會變成 5 行 CE06，游標停在最後一行讓你繼續填。": "Line 1 goes to group 1, line 2 to group 2, and so on. You can also paste many at once — separated by line breaks, commas, tabs or spaces; paste 10 names and they fill groups 1-10 automatically. A blank line (or a group you have not reached) gets no main name, just A, B, C… (e.g. A.jpg, B.jpg). To repeat one main name over many lines, fill it in once (e.g. CE06), pick how many lines it should appear on in total under “Repeat same name” (e.g. 5 lines total), then tap “Add to end of list” — the list becomes 5 lines of CE06 with the cursor on the last line so you can keep typing.",
+    "第 1 行給第 1 組、第 2 行給第 2 組，依此類推。也可以一次複製貼上很多個：換行、逗號、Tab 或空白分隔都可以，例如一次貼 10 個主檔名，就會自動分到第 1～10 組。某一行留白（或沒填到那一組），該組就不加主檔名，檔名只會有 A、B、C…，例如 A.jpg、B.jpg。同一個主檔名要出現很多行時，先填好一個（例如 CE06），再到下方「新增相同檔名行數」選共要幾行（例如共 5 行），也可以選「自訂行數（自己填）」自己填一個數字（例如填 7 行、24 行），按「加到清單後面」，清單就會補成那麼多行 CE06，游標停在最後一行讓你繼續填。": "Line 1 goes to group 1, line 2 to group 2, and so on. You can also paste many at once — separated by line breaks, commas, tabs or spaces; paste 10 names and they fill groups 1-10 automatically. A blank line (or a group you have not reached) gets no main name, just A, B, C… (e.g. A.jpg, B.jpg). To repeat one main name over many lines, fill it in once (e.g. CE06), pick how many lines it should appear on in total under “Repeat same name” (e.g. 5 lines total), or choose “Custom (type your own)” and type a number yourself (e.g. 7 or 24 lines), then tap “Add to end of list” — the list fills up to that many lines of CE06 with the cursor on the last line so you can keep typing.",
     "拖曳換組：": "Drag between groups: ",
-    "按住每張照片左邊的 ⠿ 拖（電腦也可以直接拖整列），拖到另一組的組別標題或照片上放開，主檔名就跟著換成那一組的；被擠到的照片會依序往後排。": "hold the ⠿ handle at the left of a photo and drag (on desktop you can drag the whole row); drop it on another group's heading or photo and its main name follows that group. Photos pushed past the boundary shift into the next group in order.",
+    "按住每張照片左邊的 ⠿ 拖（電腦也可以直接拖整列），拖到另一組的組別標題或照片上放開，主檔名就跟著換成那一組的；被擠到的照片會依序往後排。收合中的組也可以直接拖到它的組名上放開。": "hold the ⠿ handle at the left of a photo and drag (on desktop you can drag the whole row); drop it on another group's heading or photo and its main name follows that group. Photos pushed past the boundary shift into the next group in order. A collapsed group works too — drop straight onto its heading.",
     "拖到這裡換到這一組": "drop here to move into this group",
     "· 中綴": "· infix",
     "設施類型": "Facility type",
@@ -12138,7 +12490,7 @@ loadAdminData();
     "每一組照片是一列，照你提供的範本匯出（5 張表、原設定與公式保留），只把下面這些自動填入「輸入表」。": "One row per group, exported from your template (5 sheets, original settings and formulas kept); only the fields below are filled into the input sheet.",
     "套用到全部組": "Apply to all groups",
     "下載實測點位 Excel": "Download survey-point Excel",
-    "在上方選好設施類型，會自動套用到全部組；也可以在下方每一組的標題旁邊自己選設施類型，選完類別碼會自動帶出。匯出時：": "Picking a facility type above applies it to all groups automatically; you can also pick each group's facility type beside its heading below, and the category code follows automatically. On export: ",
+    "在上方選好設施類型，會自動套用到全部組；也可以展開下方某一組，在組名下方自己選設施類型，選完類別碼會自動帶出。匯出時：": "Picking a facility type above applies it to all groups automatically; you can also expand a group below and pick its facility type under the group heading, and the category code follows automatically. On export: ",
     "編號": "Number",
     "＝主檔名、": " = main name, ",
     "＝主檔名-中綴（例如 ZS-DN300-1，中綴留白就只有主檔名）、": " = main name-infix (e.g. ZS-DN300-1; blank infix = main name only), ",
@@ -12148,7 +12500,7 @@ loadAdminData();
     "用每組第 1 張照片的拍攝／截圖日期（西元/月/日）、": " uses each group's first photo's taken/screenshot date (yyyy/mm/dd), ",
     "遠照／近照／測量坐標讀數": "far / near / reading photos",
     "＝每組第 1／2／3 張改名後的檔名；點號順序保留範本公式；所有公式欄位都寫入快取值，Excel 2010 開啟也能完整呈現每一欄，不重算也看得到。X(E)、Y(N)、Z(H)、測量紀錄、標案名稱留空，匯出後在 Excel 裡填。": " are the renamed filenames of photos 1/2/3 in each group; point order keeps the template formula, and every formula column carries its cached value so Excel 2010 shows all columns fully even without recalculating. X(E), Y(N), Z(H), survey record and project name stay blank to fill in Excel.",
-    "：預覽上方「實測點位 Excel」可以一鍵把設施類型套用到全部組，每一組標題旁邊也能自己搜尋、選擇設施類型（類別碼自動帶出）；按「下載實測點位 Excel」會照範本匯出 .xlsx（使用說明、專案設定、類別碼總表、輸入表、實測點位資料表都在，原公式保留），每一組照片在「輸入表」是一列，編號、ID、設施類型、施測方式、測量日期與遠照／近照／讀數檔名都自動填好，坐標等留空的欄位匯出後再填。": ": in the preview, apply one facility type to all groups at once, or search and pick per group beside its heading (category code follows automatically). “Download survey-point Excel” exports the template .xlsx (all 5 sheets, original formulas kept), one input-sheet row per group with number, ID, facility type, survey method, date and far/near/reading filenames filled in; coordinates and other blanks are filled afterwards in Excel.",
+    "：預覽上方「實測點位 Excel」可以一鍵把設施類型套用到全部組，展開某一組後也能在組名下方自己搜尋、選擇設施類型（類別碼自動帶出）；按「下載實測點位 Excel」會照範本匯出 .xlsx（使用說明、專案設定、類別碼總表、輸入表、實測點位資料表都在，原公式保留），每一組照片在「輸入表」是一列，編號、ID、設施類型、施測方式、測量日期與遠照／近照／讀數檔名都自動填好，坐標等留空的欄位匯出後再填。": ": in the preview, apply one facility type to all groups at once, or expand a group and search and pick its facility type under the group heading (category code follows automatically). “Download survey-point Excel” exports the template .xlsx (all 5 sheets, original formulas kept), one input-sheet row per group with number, ID, facility type, survey method, date and far/near/reading filenames filled in; coordinates and other blanks are filled afterwards in Excel.",
     "先在下拉選單選一個設施類型，再按「套用到全部組」。": "Pick a facility type in the dropdown first, then tap “Apply to all groups”.",
     "實測點位 Excel 下載失敗（已自動重試 3 次），請再按一次「下載實測點位 Excel」。": "Survey-point Excel download failed (retried 3 times automatically) — tap “Download survey-point Excel” again.",
     "實測點位 Excel 產生失敗，請重新整理頁面後再按一次「下載實測點位 Excel」。": "Could not build the survey-point Excel — refresh the page and tap “Download survey-point Excel” again.",
@@ -12344,6 +12696,9 @@ loadAdminData();
     [/^★ (.+)$/, function(m, rest){ return "★ " + (EN_EXACT[rest] || rest); }],
     [/^共 (\d+) 張 · (\d+) 組$/, "Total $1 photos · $2 groups"],
     [/^第 (\d+) 組 · (\d+) 張 · $/, "Group $1 · $2 photos · "],
+    [/^第 (\d+) 組 · (\d+) 張$/, "Group $1 · $2 photos"],
+    [/^已展開 (\d+) \/ (\d+) 組$/, "Expanded $1 / $2 groups"],
+    [/^已勾選 (\d+) 張$/, "Ticked $1"],
     [/^第 (\d+) 組 · (.+)$/, "Group $1 · $2"],
     [/^第 (\d+) 張$/, "Photo $1"],
     [/^已勾選 (\d+) 張：只下載這 (\d+) 張$/, "Ticked $1: only these $2 will download"],
@@ -12517,6 +12872,9 @@ loadAdminData();
     "使用人數與留言統計": "User count and comment statistics",
     "按住拖曳換組": "Hold and drag to change group",
     "選擇相同主檔名共要出現幾行": "Choose how many lines the same main name should appear on in total",
+    "自訂相同主檔名共要出現幾行，例如 7 或 24": "Custom total lines for the same main name, e.g. 7 or 24",
+    "例如 24": "e.g. 24",
+    "勾選這一組全部照片，只下載選中的": "Tick this whole group to download only the selected photos",
     "例如 1～5 或 10～12": "e.g. 1～5 or 10～12",
     "輸入中綴範圍，例如 1～5": "Type an infix range, e.g. 1～5",
     "搜尋關鍵字或類別碼": "Search keyword or code",
@@ -12529,6 +12887,9 @@ loadAdminData();
     [/^選取第 (\d+) 張照片（(.+)），只下載選中的$/, "Select photo $1 ($2) for selected-only download"],
     [/^第 (\d+) 張照片的副檔名（目前新檔名 (.+)）$/, "Extension for photo $1 (currently $2)"],
     [/^第 (\d+) 張照片的後綴$/, "Suffix for photo $1"],
+    [/^第 (\d+) 組，(\d+) 張照片，展開這一組$/, "Group $1, $2 photos, expand this group"],
+    [/^第 (\d+) 組，(\d+) 張照片，收合這一組$/, "Group $1, $2 photos, collapse this group"],
+    [/^勾選第 (\d+) 組全部 (\d+) 張照片$/, "Tick all $2 photos in group $1"],
     [/^第 (\d+) 組的設施類型$/, "Facility type for group $1"],
     [/^搜尋第 (\d+) 組的設施類型$/, "Search facility types for group $1"],
     [/^下載這張照片（(.+)）$/, "Download this photo ($1)"],
