@@ -10,7 +10,7 @@
     try{
       var t = localStorage.getItem("photo-rename-theme");
       var ok = ["fresh","night","blueprint","warm","mono","film","sakura","stars","waves",
-                "auroraflies","aurora","fireflies","fireworks","bubbles","rain"];
+                "auroraflies","aurora","fireflies","fireworks","bubbles","rain","tetris"];
       // 「奧特曼」is exclusive to one device: only it may restore it.
       if (localStorage.getItem("photo-rename-device-id-v1") ===
             "d7511e7d-c84e-4114-b3f4-cc4672abc2f2") ok.push("ultraman");
@@ -195,6 +195,15 @@
     --amber:#fcd34d; --amber-soft:#38300f;
     --danger:#fca5a5; --danger-ink:#450a0a; --danger-soft:#3d2226;
     --ok:#6ee7b7; --shadow:0 1px 2px rgba(0,10,20,.5),0 10px 28px rgba(0,10,20,.45);
+  }
+  html[data-theme="tetris"]{ /* 俄羅斯方塊 (animated, every device): arcade navy */
+    color-scheme:dark;
+    --bg:#0b0e24; --panel:#171b3d; --panel-solid:#171b3d; --panel2:#20265a;
+    --ink:#f4f6ff; --muted:#bcc4f2; --line:#3d448c;
+    --accent:#ffd21f; --accent-ink:#2a2100; --accent-soft:#3d360f;
+    --amber:#ff9f1a; --amber-soft:#3d2a0d;
+    --danger:#ff6b6b; --danger-ink:#3d0a0a; --danger-soft:#3d1a2e;
+    --ok:#3ddc84; --shadow:0 1px 2px rgba(0,0,20,.5),0 10px 28px rgba(0,0,20,.45);
   }
   html[data-theme="ultraman"]{ /* 奧特曼 (animated, one device only): silver + red */
     color-scheme:light;
@@ -1000,6 +1009,7 @@
   html[data-theme="fireworks"] body{background-image:radial-gradient(ellipse at 50% -10%,#2a1a63,#07031a 70%)}
   html[data-theme="bubbles"] body{background-image:linear-gradient(180deg,#0a5a7d,#032a3d 55%,#021c2b)}
   html[data-theme="rain"] body{background-image:linear-gradient(180deg,#1b2a3d,#101a26 60%,#0b141f)}
+  html[data-theme="tetris"] body{background-image:radial-gradient(ellipse at 50% -10%,#1d2364,#0b0e24 70%)}
 
   /* Canvas for fireflies / fireworks / bubbles / rain: only while one of
      those styles is selected; never blocks taps. */
@@ -1092,6 +1102,15 @@
     background:linear-gradient(180deg,transparent,rgba(125,211,252,.16));
     border-top:1px solid rgba(186,230,253,.16);
   }
+
+  /* 俄羅斯方塊: the falling-blocks canvas lives in .fx-back
+     (z-index 0, pointer-events none), behind every card; cards use
+     the opaque --panel above, so photos, text and buttons stay
+     fully readable while blocks fall, stack and clear behind them. */
+  #fxTetris{position:absolute;inset:0;width:100%;height:100%;display:none}
+  html[data-theme="tetris"] #fxTetris{display:block}
+  html[data-theme="tetris"] .card{border-top:3px solid var(--accent)}
+  html[data-theme="tetris"] .theme-picker{border-color:var(--accent)}
 
   /* 奧特曼: silver suit ground, red stripes, a battle playing out in
      the fixed background layer (behind every card, pointer-events
@@ -1893,6 +1912,7 @@
   <div class="fx-aurora"><div class="band b1"></div><div class="band b2"></div><div class="band b3"></div><div class="rays"></div></div>
   <div class="fx-sea"><div class="ray r1"></div><div class="ray r2"></div><div class="ray r3"></div><div class="ray r4"></div></div>
   <div class="fx-rain"><div class="ground"></div></div>
+  <canvas id="fxTetris" aria-hidden="true"></canvas>
   <div class="fx-ultraman" id="fxUltraman">
     <svg viewBox="0 0 1200 520" aria-hidden="true" focusable="false">
       <defs>
@@ -2032,6 +2052,7 @@
           <option value="fireworks">煙火夜空（動畫）</option>
           <option value="bubbles">海底氣泡（動畫）</option>
           <option value="rain">下雨（動畫）</option>
+          <option value="tetris">俄羅斯方塊（動畫）</option>
         </select>
       </div>
       <button class="btn small" type="button" id="pinThemeBtn" aria-pressed="false" title="把目前的風格釘選到選單最前面">☆ 釘選風格</button>
@@ -3190,6 +3211,7 @@
     if (!fx.raf && fxOn()) fx.raf = requestAnimationFrame(fxStep);
   }
   function setFxTheme(welcome){
+    setTetrisTheme(); // 俄羅斯方塊 runs its own background canvas
     if (fx.raf) cancelAnimationFrame(fx.raf);
     fx.raf = 0;
     fx.parts = []; fx.rockets = []; fx.rings = []; fx.ripples = [];
@@ -3560,6 +3582,363 @@
       fx.raf = requestAnimationFrame(fxStep);
     }
   }
+
+  /* ---------- 俄羅斯方塊 (tetris) animated background ----------
+     Available on every device. The canvas sits in .fx-back
+     (z-index 0) behind the opaque cards, so it never covers photos,
+     text or buttons. The board is split into 10-column wells (one
+     on a phone, a few side by side on desktop); pieces fall from
+     the top, slide into place, stack up, and full rows flash and
+     clear, looping forever. Placement is chosen greedily (reward
+     line clears, penalise holes / height / bumpiness) so rows
+     complete regularly instead of the stack topping out at once;
+     if it ever does top out, the board flashes, fades and restarts.
+     Only runs while the style is selected; with reduced motion a
+     single still stack is drawn instead. */
+  var TETRIS_PIECES = [
+    { color: "#2f7bff", cells: [[0,1],[1,1],[2,1],[3,1]] },  // I 藍
+    { color: "#ffd21f", cells: [[1,0],[2,0],[1,1],[2,1]] },  // O 黃
+    { color: "#a855f7", cells: [[1,0],[0,1],[1,1],[2,1]] },  // T 紫
+    { color: "#2ecc71", cells: [[1,0],[2,0],[0,1],[1,1]] },  // S 綠
+    { color: "#ff3b30", cells: [[0,0],[1,0],[1,1],[2,1]] },  // Z 紅
+    { color: "#ff8a00", cells: [[0,0],[0,1],[1,1],[2,1]] },  // J 橘
+    { color: "#60a5fa", cells: [[2,0],[0,1],[1,1],[2,1]] }   // L 藍
+  ];
+  function tetrisRotations(cells){
+    var out = [], seen = {}, cur = cells;
+    for (var r = 0; r < 4; r++){
+      var minX = 99, minY = 99, i;
+      for (i = 0; i < cur.length; i++){
+        if (cur[i][0] < minX) minX = cur[i][0];
+        if (cur[i][1] < minY) minY = cur[i][1];
+      }
+      var norm = cur.map(function(c){ return [c[0] - minX, c[1] - minY]; });
+      norm.sort(function(a, b){ return a[1] - b[1] || a[0] - b[0]; });
+      var sig = JSON.stringify(norm);
+      if (!seen[sig]){ seen[sig] = 1; out.push(norm); }
+      cur = cur.map(function(c){ return [-c[1], c[0]]; });
+    }
+    return out;
+  }
+  TETRIS_PIECES.forEach(function(piece){
+    piece.rots = tetrisRotations(piece.cells);
+  });
+  var tet = {
+    canvas: $("fxTetris"), ctx: null, raf: 0, last: 0,
+    w: 0, h: 0, cell: 44, cols: 10, rows: 20, wells: 1,
+    board: [], piece: null, phase: "idle", phaseT: 0,
+    clearRows: [], clearWell: 0, collapse: null, alpha: 1,
+    nextWell: 0, builtW: 0, builtH: 0
+  };
+  if (tet.canvas) tet.ctx = tet.canvas.getContext("2d");
+  function tetrisActive(){ return state.theme === "tetris" && !!tet.ctx; }
+  function tetrisPrefill(){
+    tet.board = [];
+    var y, x;
+    for (y = 0; y < tet.rows; y++){
+      var row = [];
+      for (x = 0; x < tet.cols; x++) row.push(null);
+      tet.board.push(row);
+    }
+    var palette = TETRIS_PIECES.map(function(piece){ return piece.color; });
+    for (var well = 0; well < tet.wells; well++){
+      for (x = 0; x < 10; x++){
+        var height = Math.min(tet.rows - 8, 3 + Math.floor(Math.random() * 4));
+        for (y = tet.rows - height; y < tet.rows; y++){
+          if (Math.random() < .82)
+            tet.board[y][well * 10 + x] =
+              palette[Math.floor(Math.random() * palette.length)];
+        }
+      }
+      // Never start with a row already complete.
+      for (y = 0; y < tet.rows; y++){
+        var full = true;
+        for (x = 0; x < 10; x++) if (!tet.board[y][well * 10 + x]) full = false;
+        if (full) tet.board[y][well * 10 + Math.floor(Math.random() * 10)] = null;
+      }
+    }
+  }
+  function tetrisResize(rebuild){
+    tet.w = window.innerWidth; tet.h = window.innerHeight;
+    tet.wells = Math.max(1, Math.min(5, Math.round(tet.w / 480)));
+    tet.cols = tet.wells * 10;
+    tet.cell = tet.w / tet.cols;
+    tet.rows = Math.ceil(tet.h / tet.cell) + 1;
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+    tet.canvas.width = Math.round(tet.w * dpr);
+    tet.canvas.height = Math.round(tet.h * dpr);
+    tet.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // A board built for another window size (resized while another
+    // style was showing) must be rebuilt, not drawn out of bounds.
+    var dimsChanged = tet.board.length !== tet.rows ||
+      (tet.board[0] && tet.board[0].length !== tet.cols);
+    if (rebuild || dimsChanged || !tet.board.length){
+      tetrisPrefill();
+      tet.piece = null; tet.phase = "idle"; tet.collapse = null;
+      tet.clearRows = []; tet.alpha = 1;
+    }
+    tet.builtW = tet.w; tet.builtH = tet.h;
+  }
+  function tetrisChoose(){
+    var well = tet.nextWell % tet.wells;
+    tet.nextWell++;
+    var piece = TETRIS_PIECES[Math.floor(Math.random() * TETRIS_PIECES.length)];
+    var base = well * 10, best = null;
+    function collides(cells, ox, oy){
+      for (var i = 0; i < cells.length; i++){
+        var bx = ox + cells[i][0], by = oy + cells[i][1];
+        if (bx < 0 || bx >= 10 || by >= tet.rows) return true;
+        if (by >= 0 && tet.board[by][base + bx]) return true;
+      }
+      return false;
+    }
+    piece.rots.forEach(function(cells){
+      var width = 0;
+      cells.forEach(function(c){ if (c[0] + 1 > width) width = c[0] + 1; });
+      for (var ox = 0; ox <= 10 - width; ox++){
+        var oy = -4;
+        while (!collides(cells, ox, oy + 1)) oy++;
+        var aboveTop = cells.some(function(c){ return oy + c[1] < 0; });
+        if (aboveTop) continue;
+        // Score the well after this placement (and any line clear).
+        var grid = [], y, x;
+        for (y = 0; y < tet.rows; y++){
+          var row = [];
+          for (x = 0; x < 10; x++) row.push(tet.board[y][base + x] ? 1 : 0);
+          grid.push(row);
+        }
+        cells.forEach(function(c){ grid[oy + c[1]][ox + c[0]] = 1; });
+        var lines = 0, kept = [];
+        for (y = 0; y < tet.rows; y++){
+          var full = grid[y].every(function(v){ return v; });
+          if (full) lines++; else kept.push(grid[y]);
+        }
+        while (kept.length < tet.rows) kept.unshift([0,0,0,0,0,0,0,0,0,0]);
+        var holes = 0, agg = 0, bump = 0, maxH = 0, heights = [];
+        for (x = 0; x < 10; x++){
+          var seen = false, height = 0;
+          for (y = 0; y < tet.rows; y++){
+            if (kept[y][x]){ if (!seen){ seen = true; height = tet.rows - y; } }
+            else if (seen) holes++;
+          }
+          heights.push(height); agg += height;
+          if (height > maxH) maxH = height;
+        }
+        for (x = 0; x < 9; x++) bump += Math.abs(heights[x] - heights[x + 1]);
+        var score = lines * 14 - holes * 5 - agg * .55 - bump * .7 -
+          maxH * 1.2 + Math.random() * .6;
+        if (!best || score > best.score)
+          best = { score: score, cells: cells, color: piece.color,
+                   well: well, tx: base + ox, ty: oy, width: width };
+      }
+    });
+    return best;
+  }
+  function tetrisSpawn(){
+    var spot = tetrisChoose();
+    if (!spot){ // topped out: flash, fade, restart the loop
+      tet.piece = null; tet.phase = "reset"; tet.phaseT = 0;
+      return;
+    }
+    var dist = spot.ty + 3;
+    var duration = Math.max(.85, Math.min(1.5, dist / 9));
+    tet.piece = {
+      cells: spot.cells, color: spot.color, well: spot.well,
+      tx: spot.tx, ty: spot.ty,
+      x: spot.well * 10 + (10 - spot.width) / 2, y: -3,
+      vy: dist / duration
+    };
+    tet.phase = "fall"; tet.phaseT = 0;
+  }
+  function tetrisLock(){
+    var piece = tet.piece;
+    piece.cells.forEach(function(c){
+      tet.board[piece.ty + c[1]][piece.tx + c[0]] = piece.color;
+    });
+    tet.piece = null;
+    var base = piece.well * 10, fullRows = [];
+    for (var y = 0; y < tet.rows; y++){
+      var full = true;
+      for (var x = 0; x < 10; x++) if (!tet.board[y][base + x]) full = false;
+      if (full) fullRows.push(y);
+    }
+    if (fullRows.length){
+      tet.clearRows = fullRows; tet.clearWell = piece.well;
+      tet.phase = "clear"; tet.phaseT = 0;
+    } else {
+      tet.phase = "pause"; tet.phaseT = 0;
+    }
+  }
+  function tetrisCollapse(){
+    var base = tet.clearWell * 10;
+    var keptRows = [], offsets = {}, y, x;
+    for (y = 0; y < tet.rows; y++)
+      if (tet.clearRows.indexOf(y) < 0) keptRows.push(y);
+    var newBoard = [];
+    for (y = 0; y < tet.rows; y++){
+      var row = [];
+      for (x = 0; x < tet.cols; x++) row.push(null);
+      newBoard.push(row);
+    }
+    // Other wells keep their stack exactly as it was.
+    for (y = 0; y < tet.rows; y++)
+      for (x = 0; x < tet.cols; x++)
+        if (x < base || x >= base + 10) newBoard[y][x] = tet.board[y][x];
+    var shift = tet.rows - keptRows.length;
+    keptRows.forEach(function(origY, i){
+      var newY = i + shift;
+      offsets[newY] = newY - origY; // how far this row drops
+      for (x = 0; x < 10; x++) newBoard[newY][base + x] = tet.board[origY][base + x];
+    });
+    tet.board = newBoard;
+    tet.collapse = { well: tet.clearWell, offsets: offsets };
+    tet.clearRows = [];
+    tet.phase = "collapse"; tet.phaseT = 0;
+  }
+  function tetrisBlock(cx, cy, color, alpha, shrink){
+    var ctx = tet.ctx, cell = tet.cell;
+    var inset = Math.max(1.5, cell * .05) + (shrink || 0) * cell * .32;
+    var px = cx * cell + inset, py = cy * cell + inset;
+    var size = cell - inset * 2;
+    if (size <= 2) return;
+    var r = Math.min(6, size * .16);
+    ctx.globalAlpha = alpha;
+    ctx.beginPath();
+    ctx.moveTo(px + r, py);
+    ctx.arcTo(px + size, py, px + size, py + size, r);
+    ctx.arcTo(px + size, py + size, px, py + size, r);
+    ctx.arcTo(px, py + size, px, py, r);
+    ctx.arcTo(px, py, px + size, py, r);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.strokeStyle = "rgba(5,8,30,.45)";
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    // Bevel highlight so each block reads as a chunky game piece.
+    ctx.fillStyle = "rgba(255,255,255,.34)";
+    ctx.fillRect(px + size * .14, py + size * .12, size * .72, size * .16);
+    ctx.fillStyle = "rgba(255,255,255,.16)";
+    ctx.fillRect(px + size * .14, py + size * .12, size * .16, size * .72);
+    ctx.fillStyle = "rgba(0,0,0,.18)";
+    ctx.fillRect(px + size * .14, py + size * .74, size * .72, size * .14);
+    ctx.globalAlpha = 1;
+  }
+  function tetrisDraw(){
+    var ctx = tet.ctx;
+    ctx.clearRect(0, 0, tet.w, tet.h);
+    // Faint playfield grid, aligned to the blocks.
+    ctx.strokeStyle = "rgba(130,150,255,.09)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (var gx = 1; gx < tet.cols; gx++){
+      ctx.moveTo(gx * tet.cell, 0); ctx.lineTo(gx * tet.cell, tet.h);
+    }
+    for (var gy = 1; gy < tet.rows; gy++){
+      ctx.moveTo(0, gy * tet.cell); ctx.lineTo(tet.w, gy * tet.cell);
+    }
+    ctx.stroke();
+    var clearSet = {};
+    tet.clearRows.forEach(function(y){ clearSet[y] = 1; });
+    var collapseT = tet.phase === "collapse" ?
+      Math.min(1, tet.phaseT / .22) : 1;
+    var ease = 1 - Math.pow(1 - collapseT, 2);
+    for (var y = 0; y < tet.rows; y++){
+      for (var x = 0; x < tet.cols; x++){
+        var color = tet.board[y][x];
+        if (!color) continue;
+        var dy = 0;
+        if (tet.collapse && Math.floor(x / 10) === tet.collapse.well &&
+            tet.collapse.offsets[y])
+          dy = -tet.collapse.offsets[y] * (1 - ease);
+        var inClear = tet.phase === "clear" && clearSet[y] &&
+          Math.floor(x / 10) === tet.clearWell;
+        if (inClear){
+          var blink = Math.floor(tet.phaseT / .09) % 2 === 0;
+          tetrisBlock(x, y, blink ? "#ffffff" : color, tet.alpha,
+            Math.min(1, tet.phaseT / .42));
+        } else {
+          tetrisBlock(x, y + dy, color, .82 * tet.alpha, 0);
+        }
+      }
+    }
+    if (tet.piece && tet.phase === "fall"){
+      var piece = tet.piece;
+      // Ghost outline where the piece will land.
+      ctx.strokeStyle = piece.color;
+      ctx.globalAlpha = .22;
+      ctx.lineWidth = 2;
+      piece.cells.forEach(function(c){
+        ctx.strokeRect((piece.tx + c[0]) * tet.cell + 3,
+          (piece.ty + c[1]) * tet.cell + 3, tet.cell - 6, tet.cell - 6);
+      });
+      ctx.globalAlpha = 1;
+      piece.cells.forEach(function(c){
+        tetrisBlock(piece.x + c[0], piece.y + c[1], piece.color, .92, 0);
+      });
+    }
+  }
+  function tetrisStep(now){
+    tet.raf = 0;
+    if (!tetrisActive() || fxReduced) return;
+    var dt = tet.last ? Math.min(.05, (now - tet.last) / 1000) : .016;
+    tet.last = now;
+    tet.phaseT += dt;
+    if (tet.phase === "fall" && tet.piece){
+      var piece = tet.piece;
+      var dx = piece.tx - piece.x;
+      var slide = Math.max(7, Math.abs(dx) / .45) * dt;
+      piece.x += Math.max(-slide, Math.min(slide, dx));
+      piece.y += piece.vy * dt;
+      if (piece.y >= piece.ty){ piece.y = piece.ty; piece.x = piece.tx; tetrisLock(); }
+    } else if (tet.phase === "clear"){
+      if (tet.phaseT >= .42) tetrisCollapse();
+    } else if (tet.phase === "collapse"){
+      if (tet.phaseT >= .22){ tet.collapse = null; tetrisSpawn(); }
+    } else if (tet.phase === "pause"){
+      if (tet.phaseT >= .12) tetrisSpawn();
+    } else if (tet.phase === "reset"){
+      tet.alpha = Math.max(0, 1 - tet.phaseT / .7);
+      if (tet.phaseT >= .75){
+        tetrisPrefill(); tet.alpha = 1; tetrisSpawn();
+      }
+    } else if (tet.phase === "idle"){
+      tetrisSpawn();
+    }
+    tetrisDraw();
+    tet.raf = requestAnimationFrame(tetrisStep);
+  }
+  function setTetrisTheme(){
+    if (!tet.ctx) return;
+    if (!tetrisActive()){
+      if (tet.raf) cancelAnimationFrame(tet.raf);
+      tet.raf = 0; tet.last = 0;
+      tet.ctx.clearRect(0, 0, tet.w, tet.h);
+      return;
+    }
+    if (tet.builtW !== window.innerWidth || tet.builtH !== window.innerHeight)
+      tetrisResize(!tet.board.length);
+    if (fxReduced){ // still stack, no falling
+      if (tet.raf) cancelAnimationFrame(tet.raf);
+      tet.raf = 0; tet.piece = null; tet.phase = "idle"; tet.alpha = 1;
+      tetrisDraw();
+      return;
+    }
+    if (!tet.raf){
+      tet.last = 0;
+      tet.raf = requestAnimationFrame(tetrisStep);
+    }
+  }
+  var tetrisResizeTimer = 0;
+  window.addEventListener("resize", function(){
+    if (!tetrisActive()) return;
+    clearTimeout(tetrisResizeTimer);
+    tetrisResizeTimer = setTimeout(function(){
+      if (!tetrisActive()) return;
+      tetrisResize(true);
+      if (fxReduced) tetrisDraw();
+    }, 180);
+  });
 
   /* ---------- helpers ---------- */
   function esc(s){
@@ -7621,10 +8000,11 @@
 
   /* ---------- page styles ---------- */
   var THEMES = ["fresh","night","blueprint","warm","mono","film","sakura","stars","waves",
-                "auroraflies","aurora","fireflies","fireworks","bubbles","rain"];
+                "auroraflies","aurora","fireflies","fireworks","bubbles","rain","tetris"];
   /* 「奧特曼」is exclusive to this one bound device. Only it gets the
-     extra option in the picker (16 styles); every other device keeps
-     the original 15 and can never apply or restore the style. */
+     extra option in the picker (17 styles); every other device keeps
+     the other 16 (俄羅斯方塊 included) and can never apply or
+     restore the Ultraman style. */
   var ULTRAMAN_DEVICE_ID = "d7511e7d-c84e-4114-b3f4-cc4672abc2f2";
   function ultramanAllowed(){
     try {
@@ -13515,6 +13895,7 @@ loadAdminData();
     "煙火夜空（動畫）": "Fireworks sky (animated)",
     "海底氣泡（動畫）": "Underwater bubbles (animated)",
     "下雨（動畫）": "Rain (animated)",
+    "俄羅斯方塊（動畫）": "Tetris blocks (animated)",
     "奧特曼（動畫）": "Ultraman (animated)",
     "加入照片": "Add photos",
     "設定主檔名": "Set main names",
