@@ -1970,7 +1970,7 @@
             <div class="field">
               <label for="namesInput">主檔名清單（一行一個）</label>
               <textarea id="namesInput" rows="6" class="mono" placeholder="aaa&#10;bbb&#10;ccc" autocomplete="off" spellcheck="false"></textarea>
-              <p class="hint" id="namesHint">第 1 行給第 1 組、第 2 行給第 2 組，依此類推。也可以一次複製貼上很多個：換行、逗號、Tab 或空白分隔都可以，例如一次貼 10 個主檔名，就會自動分到第 1～10 組。某一行留白（或沒填到那一組），該組就不加主檔名，檔名只會有 A、B、C…，例如 A.jpg、B.jpg。同一個主檔名要出現很多行時，先填好一個（例如 CE06），再到下方「新增相同檔名行數」選共要幾行（例如共 5 行），也可以選「自訂行數（自己填）」自己填一個數字（例如填 7 行、24 行），按「加到清單後面」，清單就會補成那麼多行 CE06，游標停在最後一行讓你繼續填。</p>
+              <p class="hint" id="namesHint">第 1 行給第 1 組、第 2 行給第 2 組，依此類推。也可以一次複製貼上很多個：換行、逗號、Tab 或空白分隔都可以，例如一次貼 10 個主檔名，就會自動分到第 1～10 組。某一行留白（或沒填到那一組），該組就不加主檔名，檔名只會有 A、B、C…，例如 A.jpg、B.jpg。同一個主檔名要套用到很多組時，先填好一個（例如 CE06），再到下方「新增相同檔名行數」選共要幾行（例如共 24 行），也可以選「自訂行數（自己填）」自己填一個數字（例如填 7 行、24 行），按「套用行數」，清單只會留一行「CE06×24」、不會展開成 24 行 CE06，清單維持原本收合的高度；「×24」表示同一個主檔名內部照 24 行套用到 24 組，預覽、檔名與 Excel 匯出都照樣正確。直接在清單裡打 CE06×24 也一樣保持一行、不展開，改後面的數字就能改套用的組數。</p>
             </div>
             <div class="btnrow" style="margin-top:10px">
               <button class="btn small primary" type="button" id="pasteNamesBtn">從剪貼簿一次貼上主檔名</button>
@@ -1992,7 +1992,7 @@
                 <input type="number" id="addNameRowsCustom" min="1" max="500" step="1" inputmode="numeric" placeholder="例如 24" autocomplete="off" aria-label="自訂相同主檔名共要出現幾行，例如 7 或 24">
                 <span>行</span>
               </label>
-              <button class="btn small" type="button" id="addNameRowsBtn">＋ 加到清單後面</button>
+              <button class="btn small" type="button" id="addNameRowsBtn">＋ 套用行數</button>
               <span class="paste-status" id="addNameRowsStatus" role="status"></span>
             </div>
           </div>
@@ -3696,11 +3696,66 @@
     if (n > 52) n = 52;
     return n;
   }
+  // A repeated main name stays ONE compact line in the list, like
+  // an infix range: "CE06×24" is a single list line (the list
+  // keeps its original collapsed height and never unfolds into 24
+  // lines of CE06), expanded here only for the preview, filenames
+  // and Excel exports, so CE06 still applies to 24 groups in order.
+  // Typing CE06×24 directly in the list works the same way;
+  // editing the number changes how many groups it covers.
+  var NAME_REPEAT_MAX = 500;
+  function parseNameRepeat(line){
+    var text = String(line || "").trim();
+    var m = /^(.+?)\s*×\s*(\d{1,3})$/.exec(text);
+    if (m){
+      var count = parseInt(m[2], 10);
+      var name = cleanName(m[1]);
+      if (name && count >= 1 && count <= NAME_REPEAT_MAX){
+        return { name: name, count: count };
+      }
+    }
+    return { name: cleanName(text), count: 1 };
+  }
+  function formatNameRepeat(name, count){
+    return count > 1 ? name + "×" + count : name;
+  }
+  // Merge consecutive identical entries into one compact line each
+  // (CE06 / CE06 / CE06 -> CE06×3; CE06×5 / CE06 -> CE06×6),
+  // preserving the exact group order and blank lines.
+  function compactNameLines(lines){
+    var out = [];
+    (lines || []).forEach(function(line){
+      var entry = parseNameRepeat(line);
+      if (!entry.name){ out.push(""); return; }
+      var last = out.length ? parseNameRepeat(out[out.length - 1]) : null;
+      if (last && last.name === entry.name &&
+          last.count + entry.count <= NAME_REPEAT_MAX){
+        out[out.length - 1] = formatNameRepeat(entry.name, last.count + entry.count);
+      } else {
+        out.push(formatNameRepeat(entry.name, entry.count));
+      }
+    });
+    return out;
+  }
+  function nameLineSpan(line){
+    var entry = parseNameRepeat(line);
+    return entry.name ? entry.count : 1;
+  }
+  function nameEntriesSpan(entries){
+    return (entries || []).reduce(function(sum, entry){
+      return sum + nameLineSpan(entry);
+    }, 0);
+  }
   function manualNames(){
     // Blank lines are kept as an empty main name for that group (only
     // trailing blank lines are dropped), so a blank entry simply does
     // not appear in the filename instead of shifting later groups up.
-    var lines = $("namesInput").value.split(/\r?\n/).map(cleanName);
+    // A compact repeat line (CE06×24) expands to that many groups.
+    var lines = [];
+    $("namesInput").value.split(/\r?\n/).forEach(function(line){
+      var entry = parseNameRepeat(line);
+      for (var i = 0; i < entry.count; i++) lines.push(entry.name);
+    });
     while (lines.length && lines[lines.length - 1] === "") lines.pop();
     return lines;
   }
@@ -5077,6 +5132,13 @@
   }
   function wirePasteList(cfg){
     function status(msg){ $(cfg.statusId).textContent = msg; }
+    function parseCfg(text){
+      var entries = parseCfg(text);
+      // Pasted main names: consecutive duplicates collapse into one
+      // compact line (24 lines of CE06 -> CE06×24) instead of
+      // unfolding in the list; the group count still counts all 24.
+      return cfg.compactEntries ? cfg.compactEntries(entries) : entries;
+    }
     function entryTotal(entries){
       return cfg.countEntries ? cfg.countEntries(entries) : entries.length;
     }
@@ -5104,7 +5166,7 @@
       }
       if (navigator.clipboard && navigator.clipboard.readText){
         navigator.clipboard.readText().then(function(text){
-          if (!applyPasted(parsePastedList(text, cfg.clean, cfg.expandRanges), 1)) fallback();
+          if (!applyPasted(parseCfg(text), 1)) fallback();
         }, fallback);
       } else fallback();
     });
@@ -5117,14 +5179,15 @@
       var ta = $(cfg.inputId);
       var start = ta.selectionStart || 0, end = ta.selectionEnd || 0;
       var before = ta.value.slice(0, start), after = ta.value.slice(end);
-      // Groups already covered before the cursor: a range line
-      // above ("1～5") covers 5 groups on its single line.
+      // Groups already covered before the cursor: a compact line
+      // above (infix "1～5", main name "CE06×24") covers that many
+      // groups on its single line.
       var startGroup = 1;
       if (before){
         var beforeLines = (/\n$/.test(before) ? before.slice(0, -1) : before)
           .split(/\r?\n/);
         startGroup = (cfg.countEntries
-          ? infixEntriesSpan(beforeLines) : beforeLines.length) + 1;
+          ? cfg.countEntries(beforeLines) : beforeLines.length) + 1;
       }
       var insert = entries.join("\n");
       if (before && !/\n$/.test(before)) insert = "\n" + insert;
@@ -5140,23 +5203,28 @@
   }
   wirePasteList({ inputId: "namesInput", buttonId: "pasteNamesBtn",
     statusId: "pasteStatus", noun: "主檔名", clean: cleanName,
-    switchToManual: true });
+    switchToManual: true, compactEntries: compactNameLines,
+    countEntries: nameEntriesSpan });
   wirePasteList({ inputId: "infixesInput", buttonId: "pasteInfixesBtn",
     statusId: "pasteInfixStatus", noun: "中綴", clean: cleanSuffixToken,
     switchToManual: false, expandRanges: true,
     countEntries: infixEntriesSpan });
 
-  /* Repeat the same main name to a chosen number of lines: fill in
-     one name first (e.g. CE06), pick how many lines it should
-     appear on in total (1, 2, 3, 5, 10, 20, or a custom number
-     typed in by hand, e.g. 7 or 24), press the button and copies
-     are appended to the end of the list until that name reaches
-     the chosen total (CE06 + "5 lines total" = 5 lines of CE06).
-     The last filled-in name in the list is the one repeated, so
-     the copies form one block at the end. Existing lines are
-     never removed: if the name already reaches the chosen total,
-     nothing changes. The cursor lands at the end of the last line
-     so typing can continue there. */
+  /* Repeat the same main name over a chosen number of groups
+     WITHOUT unfolding the list: fill in one name first (e.g.
+     CE06), pick how many lines it should cover in total (1, 2, 3,
+     5, 10, 20, or a custom number typed in by hand, e.g. 7 or
+     24), press the button and that name's line becomes one
+     compact line (CE06×24) at the list's original collapsed
+     height — never 24 lines of CE06. manualNames() expands the
+     compact line internally, so the preview, filenames and Excel
+     exports apply CE06 to all 24 groups exactly as the unfolded
+     list did. The last filled-in name is the one repeated;
+     copies it already covers elsewhere in the list count toward
+     the total and the extra coverage lands on its last line, so
+     group order is unchanged. Existing coverage is never removed:
+     if the name already reaches the chosen total, the list is
+     only compacted and nothing else changes. */
   $("addNameRowsCount").addEventListener("change", function(){
     var custom = this.value === "custom";
     $("addNameRowsCustomWrap").hidden = !custom;
@@ -5179,7 +5247,7 @@
       n = Number(raw);
       if (!raw || !isFinite(n) || Math.floor(n) !== n || n < 1 || n > 500){
         $("addNameRowsStatus").textContent =
-          "請填自訂行數，例如 7 或 24（1～500 的整數），再按「加到清單後面」。";
+          "請填自訂行數，例如 7 或 24（1～500 的整數），再按「套用行數」。";
         $("addNameRowsCustom").focus();
         $("addNameRowsCustom").select();
         return;
@@ -5191,37 +5259,49 @@
     }
     var ta = $("namesInput");
     var lines = ta.value.split(/\r?\n/);
-    var cleaned = lines.map(cleanName);
-    var source = "";
-    for (var i = cleaned.length - 1; i >= 0; i--){
-      if (cleaned[i]){ source = cleaned[i]; break; }
-    }
+    while (lines.length && !parseNameRepeat(lines[lines.length - 1]).name) lines.pop();
+    var source = "", sourceIdx = -1, existing = 0;
+    lines.forEach(function(line, idx){
+      var entry = parseNameRepeat(line);
+      if (entry.name){ source = entry.name; sourceIdx = idx; }
+    });
     if (!source){
       $("addNameRowsStatus").textContent =
         "請先在主檔名清單填一個主檔名（例如 CE06），再選相同檔名共要幾行。";
       ta.focus();
       return;
     }
-    var existing = cleaned.filter(function(name){ return name === source; }).length;
-    if (existing >= n){
-      $("addNameRowsStatus").textContent =
-        "「" + source + "」已經有 " + existing + " 行，達到選的共 " + n +
-        " 行，沒有刪掉任何行；想再增加請選更大的行數。";
-      ta.focus();
-      try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) {}
-      ta.scrollTop = ta.scrollHeight;
-      return;
+    lines.forEach(function(line){
+      var entry = parseNameRepeat(line);
+      if (entry.name === source) existing += entry.count;
+    });
+    var addCount = Math.max(0, n - existing);
+    if (addCount > 0){
+      var last = parseNameRepeat(lines[sourceIdx]);
+      lines[sourceIdx] = formatNameRepeat(source, last.count + addCount);
     }
-    var addCount = n - existing;
-    while (lines.length && cleanName(lines[lines.length - 1]) === "") lines.pop();
-    for (var k = 0; k < addCount; k++) lines.push(source);
-    ta.value = lines.join("\n");
-    ta.rows = Math.min(15, Math.max(6, lines.length));
+    // One compact line per consecutive block; collapsed height kept.
+    var compacted = compactNameLines(lines);
+    ta.value = compacted.join("\n");
+    ta.rows = 6;
+    var sourceLines = compacted.filter(function(line){
+      return parseNameRepeat(line).name === source;
+    });
+    var shown = sourceLines.length === 1
+      ? "清單只留一行「" + sourceLines[0] + "」不展開"
+      : "清單保持收合不展開";
     markUserInteracted();
     render();
-    $("addNameRowsStatus").textContent =
-      "已把「" + source + "」補成共 " + n + " 行（新增 " + addCount +
-      " 行相同檔名），游標停在最後一行，可以繼續填。";
+    if (addCount > 0){
+      $("addNameRowsStatus").textContent =
+        "已把「" + source + "」設為共 " + n + " 行（新增 " + addCount +
+        " 行相同檔名），" + shown + "，內部照 " + n +
+        " 行套用到各組，預覽已更新。";
+    } else {
+      $("addNameRowsStatus").textContent =
+        "「" + source + "」已經套用到 " + existing + " 組，達到選的共 " + n +
+        " 行，" + shown + "，沒有刪掉任何行；想再增加請選更大的行數。";
+    }
     ta.focus();
     try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) {}
     ta.scrollTop = ta.scrollHeight;
@@ -6234,7 +6314,14 @@
   }
   function applySnapshot(data){
     var st = (data && data.settings) || {};
-    if (typeof st.names === "string") $("namesInput").value = st.names;
+    if (typeof st.names === "string"){
+      // Lists saved before compact repeats may hold many identical
+      // lines (24 lines of CE06): collapse consecutive duplicates
+      // into one compact line (CE06×24) on restore, same groups.
+      $("namesInput").value =
+        compactNameLines(st.names.split(/\r?\n/)).join("\n");
+      $("namesInput").rows = 6;
+    }
     if (typeof st.autoPrefix === "string") $("autoPrefix").value = st.autoPrefix;
     if (st.autoStart !== undefined) $("autoStart").value = st.autoStart;
     if (st.autoDigits !== undefined) $("autoDigits").value = st.autoDigits;
@@ -6416,7 +6503,7 @@
     state.extMode = "lower"; state.outFormat = "keep";
     state.comp = { enabled: false, width: 1600, quality: 80, target: 0 };
     for (var i = 0; i < 52; i++) state.suffixes[i] = excelLetter(i);
-    $("namesInput").value = "";
+    $("namesInput").value = ""; $("namesInput").rows = 6;
     $("infixesInput").value = "";
     $("autoPrefix").value = "IMG"; $("autoStart").value = "1"; $("autoDigits").value = "3";
     $("groupSize").value = "5";
@@ -12296,7 +12383,6 @@ loadAdminData();
     "自己填清單": "Type a list",
     "自動編號": "Auto-number",
     "主檔名清單（一行一個）": "Main names (one per line)",
-    "第 1 行給第 1 組、第 2 行給第 2 組，依此類推。某一行留白（或沒填到那一組），該組就不加主檔名，檔名只會有 A、B、C…，例如 A.jpg、B.jpg。同一個主檔名要出現很多行時，先填好一個（例如 CE06），再到下方「新增相同檔名行數」選共要幾行（例如共 5 行），按「加到清單後面」，清單就會變成 5 行 CE06，游標停在最後一行讓你繼續填。": "Line 1 goes to group 1, line 2 to group 2, and so on. A blank line (or a group with no line) gets no main name — filenames are just A.jpg, B.jpg…. To repeat one main name over many lines, fill it in once (e.g. CE06), pick how many lines it should appear on in total under “Repeat same name” (e.g. 5 lines total), then tap “Add to end of list” — the list becomes 5 lines of CE06 with the cursor on the last line.",
     "填入範例 aaa / bbb / ccc": "Fill example aaa / bbb / ccc",
     "開頭文字": "Prefix",
     "起始編號": "Start number",
@@ -12482,7 +12568,7 @@ loadAdminData();
     "新增相同檔名行數": "Repeat same name",
     "自訂行數（自己填）": "Custom (type your own)",
     "行": "lines",
-    "請填自訂行數，例如 7 或 24（1～500 的整數），再按「加到清單後面」。": "Type a custom number of lines, e.g. 7 or 24 (a whole number from 1 to 500), then tap “Add to end of list”.",
+    "請填自訂行數，例如 7 或 24（1～500 的整數），再按「套用行數」。": "Type a custom number of lines, e.g. 7 or 24 (a whole number from 1 to 500), then tap “Apply lines”.",
     "分組收合": "Collapsible groups",
     "預設每組收起，只看組名、主檔名、張數與新檔名；點一組展開那組照片，其他組自動收合。": "Groups start collapsed, showing only the group name, main name, photo count and new filenames; tap a group to expand its photos while the others close.",
     "全部展開": "Expand all",
@@ -12492,11 +12578,11 @@ loadAdminData();
     "全組": "Whole group",
     "中綴": "infix",
     "：照片預設每一組收起來，只顯示組名、主檔名、張數與新檔名，頁面不會拉得太長；點某一組就展開那組的照片（其他組自動收合），再點一次收起來，也可以按清單上方的「全部展開」或「全部收合」。收合時組名旁邊的勾選框可以一次勾選或取消整組，已勾選幾張、撞名與設施類型也會顯示在組名旁邊；改名、預覽、下載、勾選與拖曳換組都照常，手機版與電腦版都一樣。": ": photos start collapsed group by group, showing only the group name, main name, photo count and new filenames, so the page stays short. Tap a group to expand its photos (the others close automatically), tap again to collapse it, or use “Expand all” / “Collapse all” above the list. While collapsed, the tick box beside the group name ticks or unticks the whole group at once, and the ticked count, duplicate warnings and facility type show beside the group name. Renaming, preview, downloads, ticking and drag-between-groups all work as before, on phones and desktop alike.",
-    "＋ 加到清單後面": "＋ Add to end of list",
+    "＋ 套用行數": "＋ Apply lines",
     "範圍中綴": "Infix range",
     "填入範圍": "Fill range",
     "請輸入一個範圍，例如 1～5 或 10～12，再按「填入範圍」。": "Type a range first, e.g. 1～5 or 10～12, then tap “Fill range”.",
-    "第 1 行給第 1 組、第 2 行給第 2 組，依此類推。也可以一次複製貼上很多個：換行、逗號、Tab 或空白分隔都可以，例如一次貼 10 個主檔名，就會自動分到第 1～10 組。某一行留白（或沒填到那一組），該組就不加主檔名，檔名只會有 A、B、C…，例如 A.jpg、B.jpg。同一個主檔名要出現很多行時，先填好一個（例如 CE06），再到下方「新增相同檔名行數」選共要幾行（例如共 5 行），也可以選「自訂行數（自己填）」自己填一個數字（例如填 7 行、24 行），按「加到清單後面」，清單就會補成那麼多行 CE06，游標停在最後一行讓你繼續填。": "Line 1 goes to group 1, line 2 to group 2, and so on. You can also paste many at once — separated by line breaks, commas, tabs or spaces; paste 10 names and they fill groups 1-10 automatically. A blank line (or a group you have not reached) gets no main name, just A, B, C… (e.g. A.jpg, B.jpg). To repeat one main name over many lines, fill it in once (e.g. CE06), pick how many lines it should appear on in total under “Repeat same name” (e.g. 5 lines total), or choose “Custom (type your own)” and type a number yourself (e.g. 7 or 24 lines), then tap “Add to end of list” — the list fills up to that many lines of CE06 with the cursor on the last line so you can keep typing.",
+    "第 1 行給第 1 組、第 2 行給第 2 組，依此類推。也可以一次複製貼上很多個：換行、逗號、Tab 或空白分隔都可以，例如一次貼 10 個主檔名，就會自動分到第 1～10 組。某一行留白（或沒填到那一組），該組就不加主檔名，檔名只會有 A、B、C…，例如 A.jpg、B.jpg。同一個主檔名要套用到很多組時，先填好一個（例如 CE06），再到下方「新增相同檔名行數」選共要幾行（例如共 24 行），也可以選「自訂行數（自己填）」自己填一個數字（例如填 7 行、24 行），按「套用行數」，清單只會留一行「CE06×24」、不會展開成 24 行 CE06，清單維持原本收合的高度；「×24」表示同一個主檔名內部照 24 行套用到 24 組，預覽、檔名與 Excel 匯出都照樣正確。直接在清單裡打 CE06×24 也一樣保持一行、不展開，改後面的數字就能改套用的組數。": "Line 1 goes to group 1, line 2 to group 2, and so on. You can also paste many at once — separated by line breaks, commas, tabs or spaces; paste 10 names and they fill groups 1-10 automatically. A blank line (or a group you have not reached) gets no main name, just A, B, C… (e.g. A.jpg, B.jpg). To apply one main name to many groups, fill it in once (e.g. CE06), pick how many lines it should cover in total under “Repeat same name” (e.g. 24 lines total), or choose “Custom (type your own)” and type a number yourself (e.g. 7 or 24 lines), then tap “Apply lines” — the list keeps a single “CE06×24” line instead of expanding into 24 lines of CE06, at its original collapsed height; “×24” means that one main name is applied internally to 24 groups, and the preview, filenames and Excel exports stay correct. Typing CE06×24 directly in the list likewise stays on one line, unexpanded — change the number to change how many groups it covers.",
     "拖曳換組：": "Drag between groups: ",
     "按住每張照片左邊的 ⠿ 拖（電腦也可以直接拖整列），拖到另一組的組別標題或照片上放開，主檔名就跟著換成那一組的；被擠到的照片會依序往後排。收合中的組也可以直接拖到它的組名上放開。": "hold the ⠿ handle at the left of a photo and drag (on desktop you can drag the whole row); drop it on another group's heading or photo and its main name follows that group. Photos pushed past the boundary shift into the next group in order. A collapsed group works too — drop straight onto its heading.",
     "拖到這裡換到這一組": "drop here to move into this group",
@@ -12830,8 +12916,10 @@ loadAdminData();
     [/^已把照片從第 (\d+) 組移到第 (\d+) 組，主檔名跟著換成（無主檔名），新檔名是 (.+)。$/, "Moved the photo from group $1 to group $2; it now has no main name and the new filename is $3."],
     [/^共 (\d+) 行$/, "$1 lines total"],
     [/^請先在主檔名清單填一個主檔名（例如 CE06），再選相同檔名共要幾行。$/, "Fill in one main name first (e.g. CE06), then pick how many lines it should appear on in total."],
-    [/^「(.+)」已經有 (\d+) 行，達到選的共 (\d+) 行，沒有刪掉任何行；想再增加請選更大的行數。$/, "“$1” already appears on $2 line(s), reaching the chosen $3 in total — nothing was removed; pick a larger number to add more."],
-    [/^已把「(.+)」補成共 (\d+) 行（新增 (\d+) 行相同檔名），游標停在最後一行，可以繼續填。$/, "“$1” now appears on $2 lines in total (added $3 identical line(s)); the cursor is on the last line — keep typing there."],
+    [/^「(.+)」已經套用到 (\d+) 組，達到選的共 (\d+) 行，清單只留一行「(.+)」不展開，沒有刪掉任何行；想再增加請選更大的行數。$/, "“$1” already covers $2 group(s), reaching the chosen $3 lines in total; the list keeps the single line “$4” without expanding and nothing was removed — pick a larger number to add more."],
+    [/^「(.+)」已經套用到 (\d+) 組，達到選的共 (\d+) 行，清單保持收合不展開，沒有刪掉任何行；想再增加請選更大的行數。$/, "“$1” already covers $2 group(s), reaching the chosen $3 lines in total; the list stays collapsed without expanding and nothing was removed — pick a larger number to add more."],
+    [/^已把「(.+)」設為共 (\d+) 行（新增 (\d+) 行相同檔名），清單只留一行「(.+)」不展開，內部照 (\d+) 行套用到各組，預覽已更新。$/, "“$1” is now set to $2 lines in total (added $3 identical line(s)); the list keeps the single line “$4” without expanding, applied internally to $5 groups, and the preview is updated."],
+    [/^已把「(.+)」設為共 (\d+) 行（新增 (\d+) 行相同檔名），清單保持收合不展開，內部照 (\d+) 行套用到各組，預覽已更新。$/, "“$1” is now set to $2 lines in total (added $3 identical line(s)); the list stays collapsed without expanding, applied internally to $4 groups, and the preview is updated."],
     [/^已填入範圍 (.+)，第 1～(\d+) 組中綴照範圍依序填入，清單保持一行不展開，預覽已更新。$/, "Filled range $1 into groups 1-$2 in order; the list stays on one line without expanding, and the preview is updated."],
     [/^這個範圍太大了，一次最多填 (\d+) 個中綴，請分段填。$/, "That range is too large — at most $1 infixes at a time; fill it in parts."],
     [/^類別碼 (.+)$/, "Code $1"],
