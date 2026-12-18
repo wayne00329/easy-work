@@ -11,6 +11,9 @@
       var t = localStorage.getItem("photo-rename-theme");
       var ok = ["fresh","night","blueprint","warm","mono","film","sakura","stars","waves",
                 "auroraflies","aurora","fireflies","fireworks","bubbles","rain"];
+      // 「奧特曼」is exclusive to one device: only it may restore it.
+      if (localStorage.getItem("photo-rename-device-id-v1") ===
+            "d7511e7d-c84e-4114-b3f4-cc4672abc2f2") ok.push("ultraman");
       if (ok.indexOf(t) >= 0) document.documentElement.setAttribute("data-theme", t);
     }catch(e){}
     // Restore the desktop settings-column collapse state before first
@@ -192,6 +195,15 @@
     --amber:#fcd34d; --amber-soft:#38300f;
     --danger:#fca5a5; --danger-ink:#450a0a; --danger-soft:#3d2226;
     --ok:#6ee7b7; --shadow:0 1px 2px rgba(0,10,20,.5),0 10px 28px rgba(0,10,20,.45);
+  }
+  html[data-theme="ultraman"]{ /* 奧特曼 (animated, one device only): silver + red */
+    color-scheme:light;
+    --bg:#e7ecf1; --panel:rgba(255,255,255,.90); --panel-solid:#f9fbfc; --panel2:#edf1f5;
+    --ink:#1b2430; --muted:#526373; --line:#df9aa3;
+    --accent:#c8102e; --accent-ink:#ffffff; --accent-soft:#fde7eb;
+    --amber:#0369a1; --amber-soft:#e1f2fd;
+    --danger:#8f1d2c; --danger-ink:#ffffff; --danger-soft:#fde8ea;
+    --ok:#067647; --shadow:0 1px 2px rgba(90,20,32,.08),0 10px 28px rgba(90,20,32,.10);
   }
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
@@ -847,6 +859,137 @@
     border-top:1px solid rgba(186,230,253,.16);
   }
 
+  /* 奧特曼: silver suit ground, red stripes, a battle playing out in
+     the fixed background layer (behind every card, pointer-events
+     none) so photos and text stay fully readable. The hero charges
+     up, fires his beam, and the monster recoils, on a 5s loop; the
+     colour timer on his chest blinks blue the whole time, and a
+     light sweep crosses the page every few seconds. */
+  html[data-theme="ultraman"] body{
+    background-image:
+      radial-gradient(circle at 88% -6%,rgba(200,16,46,.20),transparent 34%),
+      radial-gradient(ellipse at 50% -12%,#ffffff,#e7ecf1 62%),
+      repeating-linear-gradient(115deg,transparent 0 130px,rgba(200,16,46,.05) 130px 136px,transparent 136px 260px);
+  }
+  html[data-theme="ultraman"] .card{border-top:3px solid var(--accent)}
+  html[data-theme="ultraman"] .card h2::before{
+    content:"";width:8px;height:20px;border-radius:3px;flex:none;
+    background:linear-gradient(180deg,#f3f6f9 0 32%,var(--accent) 32% 100%);
+    border:1px solid var(--line);
+  }
+  html[data-theme="ultraman"] .theme-picker{border-color:var(--accent)}
+  html[data-theme="ultraman"] .drop{border-color:var(--accent)}
+  .fx-ultraman{display:none;position:absolute;inset:0;overflow:hidden}
+  html[data-theme="ultraman"] .fx-ultraman{display:block}
+  .fx-ultraman svg{
+    position:absolute;top:clamp(54px,9vh,96px);left:50%;
+    transform:translateX(-50%);width:min(1440px,100vw);height:auto;opacity:.48;
+  }
+  @media (max-width:700px){
+    .fx-ultraman svg{top:118px;opacity:.34}
+  }
+  .ultra-sweep{
+    position:absolute;inset:-25% -70%;pointer-events:none;
+    background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.55) 50%,rgba(56,189,248,.30) 54%,rgba(200,16,46,.14) 57%,transparent 64%);
+    transform:translateX(-58%);animation:ultra-sweep 7s ease-in-out infinite;
+  }
+  @keyframes ultra-sweep{
+    0%,52%{transform:translateX(-58%)}
+    86%,100%{transform:translateX(58%)}
+  }
+  .ultra-hero{animation:ultra-hero 5s ease-in-out infinite}
+  @keyframes ultra-hero{
+    0%,100%{transform:translateY(0)}
+    14%{transform:translateY(-7px)}
+    26%,58%{transform:translateY(2px) translateX(7px)}
+    72%{transform:translateY(-4px)}
+  }
+  .ultra-monster{animation:ultra-monster 5s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 90%}
+  @keyframes ultra-monster{
+    0%,100%{transform:translateX(0) rotate(0deg)}
+    18%{transform:translateX(-16px) rotate(-1.2deg)}
+    30%{transform:translateX(34px) rotate(3.4deg)}
+    36%{transform:translateX(27px) rotate(2.4deg)}
+    42%{transform:translateX(38px) rotate(3.8deg)}
+    50%{transform:translateX(30px) rotate(2.8deg)}
+    60%{transform:translateX(36px) rotate(3.4deg)}
+    80%{transform:translateX(6px) rotate(.6deg)}
+  }
+  .ultra-beam{
+    transform-box:view-box;transform-origin:408px 208px;
+    transform:scaleX(0);opacity:0;animation:ultra-beam 5s linear infinite;
+  }
+  @keyframes ultra-beam{
+    0%,25%{transform:scaleX(0);opacity:0}
+    29%{transform:scaleX(1);opacity:1}
+    34%{opacity:.72}39%{opacity:1}45%{opacity:.78}51%{opacity:1}57%{opacity:.85}
+    61%,100%{transform:scaleX(1);opacity:0}
+  }
+  .ultra-charge{transform-box:fill-box;transform-origin:center;opacity:0;animation:ultra-charge 5s ease-in-out infinite}
+  @keyframes ultra-charge{
+    0%,16%{transform:scale(.4);opacity:0}
+    25%{transform:scale(1.25);opacity:.95}
+    30%,58%{transform:scale(1);opacity:.75}
+    66%,100%{transform:scale(.4);opacity:0}
+  }
+  .ultra-impact{transform-box:fill-box;transform-origin:center;opacity:0;animation:ultra-impact 5s linear infinite}
+  @keyframes ultra-impact{
+    0%,27%{transform:scale(.3) rotate(0deg);opacity:0}
+    31%{transform:scale(1.15) rotate(14deg);opacity:1}
+    40%{transform:scale(.85) rotate(26deg);opacity:.9}
+    50%{transform:scale(1.05) rotate(38deg);opacity:1}
+    60%,100%{transform:scale(.5) rotate(52deg);opacity:0}
+  }
+  .ultra-spark{opacity:0;animation:ultra-sparks 5s linear infinite}
+  @keyframes ultra-sparks{
+    0%,28%{transform:translate(0,0);opacity:0}
+    34%{opacity:1}
+    58%{transform:translate(var(--dx,40px),var(--dy,-40px));opacity:0}
+    100%{transform:translate(var(--dx,40px),var(--dy,-40px));opacity:0}
+  }
+  .ultra-timer{animation:ultra-timer 1.15s ease-in-out infinite}
+  @keyframes ultra-timer{
+    0%,100%{opacity:1;filter:drop-shadow(0 0 3px rgba(56,189,248,.9))}
+    50%{opacity:.35;filter:drop-shadow(0 0 12px rgba(56,189,248,1))}
+  }
+  .ultra-timer-halo{transform-box:fill-box;transform-origin:center;animation:ultra-timer-halo 1.15s ease-out infinite}
+  @keyframes ultra-timer-halo{
+    0%{transform:scale(.72);opacity:.85}
+    100%{transform:scale(1.9);opacity:0}
+  }
+  .ultra-eye{animation:ultra-eye 2.3s ease-in-out infinite}
+  @keyframes ultra-eye{
+    0%,100%{opacity:1;filter:drop-shadow(0 0 4px rgba(253,224,71,.95))}
+    50%{opacity:.72;filter:drop-shadow(0 0 10px rgba(253,224,71,1))}
+  }
+  /* One bigger beam burst on download / on picking the style. */
+  .fx-ultraman.beam-burst .ultra-beam{animation:ultra-beam-burst 1.25s ease-out both}
+  .fx-ultraman.beam-burst .ultra-impact{animation:ultra-impact-burst 1.25s ease-out both}
+  .fx-ultraman.beam-burst .ultra-monster{animation:ultra-monster-burst 1.25s ease-out both}
+  @keyframes ultra-beam-burst{
+    0%{transform:scaleX(0);opacity:0}
+    16%{transform:scaleX(1);opacity:1}
+    38%{opacity:.7}55%{opacity:1}78%{opacity:.9}
+    100%{transform:scaleX(1);opacity:0}
+  }
+  @keyframes ultra-impact-burst{
+    0%,10%{transform:scale(.3) rotate(0deg);opacity:0}
+    24%{transform:scale(1.5) rotate(20deg);opacity:1}
+    60%{transform:scale(1.1) rotate(44deg);opacity:.95}
+    100%{transform:scale(.6) rotate(66deg);opacity:0}
+  }
+  @keyframes ultra-monster-burst{
+    0%,12%{transform:translateX(-8px) rotate(-.8deg)}
+    28%{transform:translateX(52px) rotate(5deg)}
+    45%{transform:translateX(42px) rotate(3.6deg)}
+    100%{transform:translateX(8px) rotate(.8deg)}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .fx-ultraman svg *,.ultra-sweep{animation:none !important}
+    .ultra-sweep{display:none}
+    .ultra-beam,.ultra-impact,.ultra-spark,.ultra-charge,.ultra-timer-halo{opacity:0 !important}
+  }
+
 
 
   /* ---------- large lists: small lazy thumbnails ---------- */
@@ -1389,6 +1532,98 @@
   <div class="fx-aurora"><div class="band b1"></div><div class="band b2"></div><div class="band b3"></div><div class="rays"></div></div>
   <div class="fx-sea"><div class="ray r1"></div><div class="ray r2"></div><div class="ray r3"></div><div class="ray r4"></div></div>
   <div class="fx-rain"><div class="ground"></div></div>
+  <div class="fx-ultraman" id="fxUltraman">
+    <svg viewBox="0 0 1200 520" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="ultraSilver" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#cbd5e1"/><stop offset="1" stop-color="#94a3b8"/>
+        </linearGradient>
+        <linearGradient id="ultraBeamGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#e0f2fe"/><stop offset=".45" stop-color="#38bdf8"/><stop offset="1" stop-color="#fef9c3"/>
+        </linearGradient>
+      </defs>
+      <circle cx="982" cy="126" r="96" fill="#c8102e" opacity=".14"/>
+      <circle cx="982" cy="126" r="70" fill="#c8102e" opacity=".12"/>
+      <g fill="#ffffff" opacity=".55">
+        <ellipse cx="170" cy="86" rx="92" ry="24"/><ellipse cx="560" cy="58" rx="120" ry="26"/><ellipse cx="760" cy="104" rx="84" ry="20"/>
+      </g>
+      <g fill="#334155" opacity=".16">
+        <path d="M0 520V438h58v-42h44v42h52V410h48v28h60v-58h42v58h56v82Z"/>
+        <path d="M1200 520v-84h-54v-40h-46v40h-58v-64h-44v64h-52v84Z"/>
+      </g>
+      <ellipse cx="600" cy="494" rx="560" ry="25" fill="#64748b" opacity=".18"/>
+      <path d="M40 496h1120" stroke="#c8102e" stroke-width="5" stroke-linecap="round" opacity=".35"/>
+      <g class="ultra-hero">
+        <path d="M256 326 226 452M296 326l42 122" stroke="url(#ultraSilver)" stroke-width="39" stroke-linecap="round" fill="none"/>
+        <path d="M247 342 224 438M304 342l34 96" stroke="#c8102e" stroke-width="10" stroke-linecap="round" fill="none"/>
+        <ellipse cx="218" cy="462" rx="31" ry="13" fill="#c8102e"/>
+        <ellipse cx="350" cy="458" rx="33" ry="13" fill="#c8102e"/>
+        <path d="M232 206 176 282" stroke="url(#ultraSilver)" stroke-width="33" stroke-linecap="round" fill="none"/>
+        <circle cx="172" cy="288" r="17" fill="url(#ultraSilver)"/>
+        <path d="M218 184q57-26 114 0l-14 152q-43 20-86 0Z" fill="url(#ultraSilver)" stroke="#94a3b8" stroke-width="3"/>
+        <path d="M224 194l51 82 51-82v36l-51 76-51-76Z" fill="#c8102e" opacity=".94"/>
+        <path d="M232 330q43 18 86 0l-2 24q-41 16-82 0Z" fill="#c8102e"/>
+        <circle class="ultra-timer-halo" cx="275" cy="240" r="25" fill="none" stroke="#38bdf8" stroke-width="4"/>
+        <circle class="ultra-timer" cx="275" cy="240" r="16" fill="#38bdf8" stroke="#f8fafc" stroke-width="5"/>
+        <path d="M318 206h88" stroke="url(#ultraSilver)" stroke-width="34" stroke-linecap="round" fill="none"/>
+        <path d="M326 195h74" stroke="#c8102e" stroke-width="9" stroke-linecap="round" fill="none"/>
+        <path d="M394 146v122" stroke="url(#ultraSilver)" stroke-width="32" stroke-linecap="round" fill="none"/>
+        <path d="M383 156v102" stroke="#c8102e" stroke-width="8" stroke-linecap="round" fill="none"/>
+        <ellipse cx="394" cy="140" rx="16" ry="20" fill="url(#ultraSilver)"/>
+        <circle cx="322" cy="202" r="25" fill="#c8102e"/>
+        <circle cx="228" cy="202" r="25" fill="#c8102e"/>
+        <rect x="258" y="158" width="34" height="26" rx="8" fill="url(#ultraSilver)"/>
+        <path d="M275 34q18 46 14 88h-28q-4-42 14-88Z" fill="url(#ultraSilver)" stroke="#94a3b8" stroke-width="3"/>
+        <ellipse cx="275" cy="118" rx="47" ry="55" fill="url(#ultraSilver)" stroke="#94a3b8" stroke-width="3"/>
+        <path d="M231 92q-4 48 16 72M319 92q4 48-16 72" stroke="#c8102e" stroke-width="8" fill="none" stroke-linecap="round"/>
+        <path class="ultra-eye" d="M239 119q15-15 31-4-13 12-31 4Z" fill="#fef08a" stroke="#f59e0b" stroke-width="2"/>
+        <path class="ultra-eye" d="M311 119q-15-15-31-4 13 12 31 4Z" fill="#fef08a" stroke="#f59e0b" stroke-width="2"/>
+        <path d="M262 149q13 6 26 0" stroke="#64748b" stroke-width="4" fill="none" stroke-linecap="round"/>
+      </g>
+      <g class="ultra-monster">
+        <path d="M1008 392q104 38 138-44" stroke="#2f3e46" stroke-width="34" fill="none" stroke-linecap="round"/>
+        <path d="M926 378l-26 84M996 378l34 82" stroke="#2f3e46" stroke-width="45" stroke-linecap="round" fill="none"/>
+        <ellipse cx="892" cy="468" rx="36" ry="14" fill="#22303a"/>
+        <ellipse cx="1040" cy="466" rx="38" ry="14" fill="#22303a"/>
+        <path d="M856 212q44-66 120-52 74 16 70 140-4 104-86 120-84 6-110-90-12-70 6-118Z" fill="#37474f" stroke="#1f2a30" stroke-width="4"/>
+        <g fill="#65a30d" opacity=".88">
+          <path d="M1004 158l44-34-8 54ZM1036 224l52-20-22 48ZM1042 300l54-6-34 40ZM1028 372l50 12-44 28Z"/>
+        </g>
+        <ellipse cx="946" cy="322" rx="62" ry="84" fill="#e7dcc0" opacity=".92"/>
+        <path d="M900 282q46 16 92 0M894 326q52 18 104 0M902 370q44 15 88 0" stroke="#b8a888" stroke-width="5" fill="none"/>
+        <path d="M1014 282q58 38 42 92" stroke="#2f3e46" stroke-width="37" fill="none" stroke-linecap="round"/>
+        <path d="M878 274q-60 24-76 76" stroke="#2f3e46" stroke-width="37" fill="none" stroke-linecap="round"/>
+        <g stroke="#f8fafc" stroke-width="6" stroke-linecap="round">
+          <path d="M802 350l-24 22M812 358l-10 30M824 356l4 30"/>
+          <path d="M1056 374l-4 32M1042 368l-20 26"/>
+        </g>
+        <path d="M928 112l16-58 30 50ZM872 122l-28-48 48 24Z" fill="#d6c9a8" stroke="#a89772" stroke-width="3"/>
+        <ellipse cx="906" cy="166" rx="74" ry="59" fill="#37474f" stroke="#1f2a30" stroke-width="4"/>
+        <ellipse cx="850" cy="192" rx="44" ry="29" fill="#455a64"/>
+        <path d="M818 202q34 20 72 4" stroke="#16222a" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <g fill="#ffffff"><path d="M832 204l8 16 9-14ZM856 210l8 15 9-14ZM880 208l7 13 9-12Z"/></g>
+        <path d="M862 138q34-18 66-4" stroke="#1f2a30" stroke-width="10" fill="none" stroke-linecap="round"/>
+        <circle cx="896" cy="152" r="11" fill="#fbbf24"/>
+        <circle cx="896" cy="152" r="5" fill="#7c2d12"/>
+        <circle cx="838" cy="184" r="5" fill="#16222a"/>
+      </g>
+      <g class="ultra-beam">
+        <polygon points="408,188 862,216 862,256 408,228" fill="url(#ultraBeamGrad)" opacity=".55"/>
+        <polygon points="408,198 862,226 862,246 408,218" fill="#ffffff" opacity=".95"/>
+        <path d="M408 208h454" stroke="#7dd3fc" stroke-width="5" stroke-linecap="round"/>
+      </g>
+      <circle class="ultra-charge" cx="406" cy="208" r="27" fill="#7dd3fc" opacity=".8"/>
+      <polygon class="ultra-impact" points="862,178 878,216 918,202 890,232 926,246 888,252 904,288 870,260 848,294 842,254 806,272 832,240 798,224 836,218 822,182 850,210" fill="#fde047" stroke="#f97316" stroke-width="4" stroke-linejoin="round"/>
+      <g fill="#fbbf24">
+        <circle class="ultra-spark" style="--dx:58px;--dy:-66px" cx="862" cy="232" r="6"/>
+        <circle class="ultra-spark" style="--dx:76px;--dy:18px" cx="862" cy="238" r="5"/>
+        <circle class="ultra-spark" style="--dx:34px;--dy:72px" cx="858" cy="244" r="6"/>
+        <circle class="ultra-spark" style="--dx:-52px;--dy:-58px" cx="856" cy="228" r="5"/>
+        <circle class="ultra-spark" style="--dx:-68px;--dy:34px" cx="854" cy="240" r="4"/>
+      </g>
+    </svg>
+    <div class="ultra-sweep"></div>
+  </div>
   <div class="fx-stars" id="starsBox">
     <div class="meteor m1"></div><div class="meteor m2"></div><div class="meteor m3"></div>
   </div>
@@ -2477,6 +2712,7 @@
   }
   // Big celebration on a finished download; small one for a single photo.
   function fxCelebrate(big){
+    if (state.theme === "ultraman"){ ultraBeamBurst(); return; }
     if (!fxOn()) return;
     var m = fxMode();
     if (m.bubbles){ fxBubbleBurst(fx.w * .3, fx.h * .8, big ? 16 : 8);
@@ -4659,7 +4895,9 @@
     try { langPref = localStorage.getItem("photo-rename-lang"); } catch (e) {}
     if (langPref === "en" || langPref === "zh") state.lang = langPref;
     else if (st.lang === "en" || st.lang === "zh") state.lang = st.lang;
-    if (Array.isArray(st.favThemes)) state.favThemes = st.favThemes.slice();
+    if (Array.isArray(st.favThemes)) state.favThemes = st.favThemes.filter(function(name){
+      return name !== "ultraman" || ultramanAllowed();
+    });
     if (typeof st.btnColor === "string") state.btnColor = st.btnColor;
     syncAllControls();
     setMode(st.mode === "auto" ? "auto" : "manual");
@@ -4786,6 +5024,27 @@
   /* ---------- page styles ---------- */
   var THEMES = ["fresh","night","blueprint","warm","mono","film","sakura","stars","waves",
                 "auroraflies","aurora","fireflies","fireworks","bubbles","rain"];
+  /* 「奧特曼」is exclusive to this one bound device. Only it gets the
+     extra option in the picker (16 styles); every other device keeps
+     the original 15 and can never apply or restore the style. */
+  var ULTRAMAN_DEVICE_ID = "d7511e7d-c84e-4114-b3f4-cc4672abc2f2";
+  function ultramanAllowed(){
+    try {
+      return localStorage.getItem("photo-rename-device-id-v1") === ULTRAMAN_DEVICE_ID;
+    } catch (e) { return false; }
+  }
+  if (ultramanAllowed()){
+    THEMES.push("ultraman");
+    var ultraOpt = document.createElement("option");
+    ultraOpt.value = "ultraman";
+    ultraOpt.textContent = "奧特曼（動畫）";
+    $("themeSelect").appendChild(ultraOpt);
+  } else {
+    state.favThemes = state.favThemes.filter(function(name){
+      return name !== "ultraman";
+    });
+    if (state.theme === "ultraman") state.theme = "fresh";
+  }
 
   function buildPetals(){
     var box = $("petalsBox");
@@ -4830,6 +5089,19 @@
   $("shutterFlash").addEventListener("animationend", function(){
     this.classList.remove("flashing");
   });
+  var ultraBurstTimer = 0;
+  function ultraBeamBurst(){
+    if (state.theme !== "ultraman" || fxReduced) return;
+    var el = $("fxUltraman");
+    if (!el) return;
+    el.classList.remove("beam-burst");
+    void el.offsetWidth; // restart the burst animation
+    el.classList.add("beam-burst");
+    if (ultraBurstTimer) clearTimeout(ultraBurstTimer);
+    ultraBurstTimer = setTimeout(function(){
+      el.classList.remove("beam-burst");
+    }, 1300);
+  }
 
   function applyTheme(name, save){
     if (THEMES.indexOf(name) < 0) name = "fresh";
@@ -4853,6 +5125,7 @@
     }
     // Fireflies / fireworks / bubbles / rain run only in their styles.
     setFxTheme(true);
+    if (name === "ultraman") setTimeout(ultraBeamBurst, 350);
   }
   $("themeSelect").addEventListener("change", function(){
     applyTheme(this.value, true);
@@ -9099,6 +9372,7 @@ loadAdminData();
     "煙火夜空（動畫）": "Fireworks sky (animated)",
     "海底氣泡（動畫）": "Underwater bubbles (animated)",
     "下雨（動畫）": "Rain (animated)",
+    "奧特曼（動畫）": "Ultraman (animated)",
     "加入照片": "Add photos",
     "設定欄": "Settings",
     "設定主檔名": "Set main names",
