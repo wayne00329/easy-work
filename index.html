@@ -1170,6 +1170,13 @@
   .tour-card h3{margin:4px 0 6px;font-size:18px;font-weight:900}
   .tour-card p{margin:0;color:var(--muted);line-height:1.7;font-size:14px}
   .tour-card p b{color:var(--ink)}
+  .tour-demo{margin:12px 0 2px;padding:10px;border:1px dashed var(--line);border-radius:12px;background:var(--accent-soft);display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;line-height:1.5;color:var(--ink)}
+  .tour-demo .chip{background:var(--panel-solid);border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-weight:700;white-space:nowrap}
+  .tour-demo .chip.solid{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .tour-demo .chip.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .tour-demo .arr{color:var(--accent);font-weight:900}
+  .tour-demo .photo{width:30px;height:24px;border-radius:5px;background:linear-gradient(160deg,var(--accent) 0 55%,var(--amber) 56% 100%);border:1px solid var(--line);flex:none}
+  .tour-demo .row{flex:1 1 100%;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
   .tour-dots{display:flex;gap:6px;margin:14px 0 12px}
   .tour-dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
   .tour-dots i.on{background:var(--accent)}
@@ -1899,7 +1906,7 @@
     </div>
     <div class="intro-help">
       <div class="intro-help-bar">
-        <p class="intro-help-summary">怎麼用：選照片 → 填主檔名 → 下載</p>
+        <p class="intro-help-summary">怎麼用：加入照片 → 填主檔名 → 選設施類型 → 預覽確認 → 下載</p>
         <button class="btn small intro-help-toggle" type="button" id="introHelpToggle" aria-expanded="false" aria-controls="introHelpFull"><span id="introHelpToggleText">看完整說明</span><span class="intro-help-chevron" aria-hidden="true">▾</span></button>
       </div>
       <div class="intro-help-full" id="introHelpFull" hidden>
@@ -1913,9 +1920,10 @@
     </div>
     <div class="steps">
       <span><i>1</i>加入照片</span>
-      <span><i>2</i>設定主檔名</span>
-      <span><i>3</i>預覽確認</span>
-      <span><i>4</i>一鍵下載</span>
+      <span><i>2</i>填主檔名</span>
+      <span><i>3</i>選設施類型</span>
+      <span><i>4</i>預覽確認</span>
+      <span><i>5</i>下載</span>
     </div>
   </header>
 
@@ -2449,6 +2457,7 @@
     <div class="step" id="tourStep"></div>
     <h3 id="tourTitle"></h3>
     <p id="tourText"></p>
+    <div class="tour-demo" id="tourDemo" aria-hidden="true"></div>
     <div class="tour-dots" id="tourDots" aria-hidden="true"></div>
     <div class="tour-actions">
       <button class="btn small" type="button" id="tourSkipBtn">跳過教學</button>
@@ -7978,19 +7987,28 @@
 
   /* ---------- first-visit guided tour (30 seconds, skippable) ---------- */
   var TOUR_STEPS = [
-    { target: "drop", title: "1. 先加入照片",
-      text: "按「<b>＋ 加入照片</b>」選照片，或直接把照片拖進來。可以<b>分批加入</b>，一次加 100 張以上也沒關係，縮圖會先顯示小圖、慢慢載入，不會卡住。" },
-    { target: "nameCard", title: "2. 再設定主檔名",
-      text: "每一組共用一個<b>主檔名</b>（一行一個，例如 aaa、bbb），組內再用<b>後綴</b> A、B、C、D、E 區分，所以會變成 aaa.A.jpg、aaa.B.jpg……後綴和副檔名都可以自己改。" },
-    { target: "previewCard", title: "3. 預覽確認",
-      text: "這裡即時顯示每一張改名後的檔名。<b>點縮圖可以放大看</b>，確認沒選錯張；每張照片旁邊還能自己選副檔名（例如第 1、2、3 張 JPG、第 4、5 張 PNG）。" },
-    { target: "actionbar", title: "4. 最後下載",
-      text: "手機按右下角圓形「<b>下載</b>」按鈕開啟選單，電腦版在下方細下載列（旁邊箭頭可以收起，往下滑看照片時也會自動躲起來）。「<b>直接下載照片</b>」不用解壓縮，一張一張下載；「<b>ZIP</b>」一次打包全部，裡面附對照表；「<b>下載 Excel 對照表</b>」方便對帳。手機還可以把工具<b>加到主畫面</b>，像 App 一樣點開就用。" }
+    { target: "drop", title: "1. 加入照片",
+      text: "按「<b>＋ 加入照片</b>」或把照片拖進來，可<b>分批加入</b>，加錯組就按住 ⠿ <b>拖曳換組</b>。",
+      demo: '<span class="chip solid">＋ 加入照片</span><span class="arr">→</span><span class="photo"></span><span class="photo"></span><span class="photo"></span><span class="chip">分批加入</span><span class="chip">⠿ 拖曳換組</span>' },
+    { target: "nameCard", title: "2. 填主檔名",
+      text: "填主檔名後選<b>共幾行或自訂行數</b>（例如 CE06 選共 24 行變 <b>CE06×24</b>），中綴填 <b>1～5</b> 就依序套到各組。",
+      demo: '<span class="chip mono">CE06</span><span class="chip">共 24 行 ▾</span><span class="arr">→</span><span class="chip mono solid">CE06×24</span><span class="row"><span class="chip">中綴</span><span class="chip mono">1～5</span><span class="arr">→</span><span class="chip mono">1</span><span class="chip mono">2</span><span class="chip mono">3</span><span class="chip mono">4</span><span class="chip mono">5</span></span>' },
+    { target: "pointBar", fallback: "previewCard", title: "3. 選設施類型",
+      text: "用<b>下拉選單或關鍵字搜尋</b>選設施類型，可<b>分組選</b>或<b>一鍵套用到全部組</b>，<b>類別碼自動帶出</b>。",
+      demo: '<span class="chip">搜尋：自來水</span><span class="chip">自來水管線 ▾</span><span class="arr">→</span><span class="chip mono solid">類別碼 8030101</span><span class="chip">套用到全部組</span>' },
+    { target: "groupBar", fallback: "previewCard", title: "4. 預覽確認",
+      text: "照片欄<b>分組收合</b>，<b>點組名展開</b>那組，確認新檔名沒錯再下載。",
+      demo: '<span class="row"><span class="chip">▸ 第 1 組 · CE06 · 5 張</span></span><span class="row"><span class="chip solid">▾ 第 2 組 · CE06 · 5 張</span><span class="chip mono">CE06-2-A.jpg</span><span class="chip mono">CE06-2-B.jpg</span></span>' },
+    { target: "actionbar", title: "5. 下載",
+      text: "選<b>直接下載、ZIP 或選擇下載資料夾</b>存照片，或匯出<b>實測點位 Excel</b>（Excel 2010 也能開）。",
+      demo: '<span class="chip solid">直接下載</span><span class="chip">ZIP</span><span class="chip">選擇下載資料夾</span><span class="chip">實測點位 Excel</span><span class="chip">Excel 2010 ✓</span>' }
   ];
   var tourIndex = -1, tourOpen = false;
   function tourTargetEl(step){
     if (step.target === "actionbar" && isMobileDownload()) return $("downloadFab");
-    return $(step.target);
+    var el = $(step.target);
+    if ((!el || el.hidden || !el.getClientRects().length) && step.fallback) return $(step.fallback);
+    return el;
   }
   function markTourDone(){
     try { localStorage.setItem("photo-rename-tour-done", "1"); } catch (e) {}
@@ -8033,6 +8051,8 @@
     $("tourStep").textContent = "新手教學 · 第 " + (tourIndex + 1) + " / " + TOUR_STEPS.length + " 步（約 30 秒）";
     $("tourTitle").textContent = step.title;
     $("tourText").innerHTML = step.text;
+    $("tourDemo").innerHTML = step.demo || "";
+    $("tourDemo").hidden = !step.demo;
     $("tourDots").innerHTML = TOUR_STEPS.map(function(_, d){
       return '<i class="' + (d === tourIndex ? "on" : "") + '"></i>';
     }).join("");
@@ -12325,7 +12345,7 @@ loadAdminData();
      restores the original text exactly. */
   var EN_EXACT = {
     "圖片檔名編輯器": "Image Filename Editor",
-    "怎麼用：選照片 → 填主檔名 → 下載": "How to use: pick photos → fill in main names → download",
+    "怎麼用：加入照片 → 填主檔名 → 選設施類型 → 預覽確認 → 下載": "How to use: add photos → main names → facility type → preview → download",
     "看完整說明": "See full instructions",
     "收起說明": "Hide instructions",
     "風格": "Style",
@@ -12371,6 +12391,8 @@ loadAdminData();
     "奧特曼（動畫）": "Ultraman (animated)",
     "加入照片": "Add photos",
     "設定主檔名": "Set main names",
+    "填主檔名": "Main names",
+    "選設施類型": "Facility type",
     "預覽確認": "Preview",
     "一鍵下載": "Download",
     "1. 加入照片": "1. Add photos",
@@ -12844,10 +12866,11 @@ loadAdminData();
     [/^現在是離線狀態，工具照樣可以改名、壓縮和下載，照片都在這台裝置上處理。$/,
       "You're offline right now — renaming, compression and downloads still work; photos are processed on this device."],
     [/^新手教學 · 第 (\d+) \/ (\d+) 步（約 30 秒）$/, "Tutorial · step $1 of $2 (about 30 seconds)"],
-    [/^1\. 先加入照片$/, "1. Add photos first"],
-    [/^2\. 再設定主檔名$/, "2. Set the main names"],
-    [/^3\. 預覽確認$/, "3. Preview and check"],
-    [/^4\. 最後下載$/, "4. Download last"],
+    [/^1\. 加入照片$/, "1. Add photos"],
+    [/^2\. 填主檔名$/, "2. Main names"],
+    [/^3\. 選設施類型$/, "3. Facility type"],
+    [/^4\. 預覽確認$/, "4. Preview and check"],
+    [/^5\. 下載$/, "5. Download"],
     [/^第 (\d+) \/ (\d+) 張 · 原始檔名 (.+) · (.+)$/, "Photo $1 / $2 · original $3 · $4"],
     [/ · 副檔名 /, " · extension "],
     [/ → 下載 /, " → download "],
