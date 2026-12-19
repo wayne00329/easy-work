@@ -541,7 +541,13 @@
     font-size:12px;font-weight:900;padding:5px 10px;white-space:nowrap;
   }
   .fac-chip.dim{background:var(--panel2);color:var(--muted)}
-  .point-bar{padding:12px 16px;border-bottom:1px dashed var(--line);background:var(--panel2)}
+  .point-bar{padding:12px 16px;border-bottom:1px dashed var(--line);background:var(--panel2);position:relative;z-index:2}
+  /* The export button is never disabled and never covered: clicking it
+     always either exports or explains, right beside the button, what
+     is missing. 44px tall so it is an easy tap on a phone too. */
+  #pointXlsxBtn{position:relative;z-index:3;min-height:44px;padding:8px 18px;touch-action:manipulation;cursor:pointer}
+  .point-export-status{display:block;margin-top:8px;color:var(--ink);font-size:13px;font-weight:800;line-height:1.6}
+  .xyz-controls .btn[hidden]{display:none}
   .point-bar[hidden]{display:none}
   .point-bar-title{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
   .point-bar-title b{font-size:15px}
@@ -736,6 +742,34 @@
   .dl-done-note{color:var(--muted);font-size:13px;line-height:1.65;margin:12px 0 0;text-align:left}
   .dl-done-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
   .dl-done-actions .btn{min-height:46px;padding:10px 18px}
+  /* Download problem notice: pops up instead of silently blocking
+     when a download click hits duplicate / blank filenames etc. */
+  .dl-issue{z-index:94}
+  .dl-issue-card{position:relative;width:min(560px,100%);text-align:left}
+  .dl-issue-card h3{text-align:center;padding:0 34px}
+  .dl-issue-card .dl-done-sub{text-align:center}
+  .dl-issue-icon.err{background:var(--danger-soft);color:var(--danger)}
+  .dl-issue-close{
+    position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;
+    border:1px solid var(--line);background:var(--panel2);color:var(--muted);
+    font-size:17px;font-weight:900;line-height:1;cursor:pointer;
+  }
+  .dl-issue-close:hover{color:var(--ink);border-color:var(--accent)}
+  .dl-issue-body{display:grid;gap:10px;margin-top:14px}
+  .dl-issue-sec{border:1px solid var(--line);border-radius:12px;padding:11px 13px;background:var(--panel2)}
+  .dl-issue-sec.block{background:var(--danger-soft);border-color:transparent}
+  .dl-issue-sec.warn{background:var(--amber-soft);border-color:transparent}
+  .dl-issue-sec h4{margin:0 0 5px;font-size:15px;line-height:1.45}
+  .dl-issue-sec.block h4{color:var(--danger)}
+  .dl-issue-sec.warn h4{color:var(--amber)}
+  .dl-issue-sec p{margin:0 0 7px;font-size:13.5px;line-height:1.65;color:var(--ink)}
+  .dl-issue-sec ul{margin:0;padding-left:19px;font-size:13.5px;line-height:1.7;color:var(--ink)}
+  .dl-issue-sec li{overflow-wrap:anywhere}
+  .dl-issue-sec li+li{margin-top:5px}
+  .dl-issue-advice{margin-top:9px;padding-top:8px;border-top:1px dashed var(--line)}
+  .dl-issue-advice b{display:block;font-size:13.5px;margin-bottom:3px}
+  .dl-issue-foot{margin:12px 0 0;font-size:13px;line-height:1.65;color:var(--muted);text-align:center}
+  .dl-issue-card .dl-done-actions .btn{flex:1 1 160px}
   @media (prefers-reduced-motion:no-preference){
     .dl-done-card{animation:dl-done-in .25s ease}
     @keyframes dl-done-in{from{opacity:0;transform:translateY(12px) scale(.98)}}
@@ -2391,7 +2425,7 @@
         <button class="btn small" type="button" id="selNoneBtn">清除勾選</button>
         <span class="sel-hint">打勾選幾張，下載就只下那幾張；一張都沒勾時下載全部。</span>
       </div>
-      <div class="point-bar" id="pointBar" hidden>
+      <div class="point-bar" id="pointBar">
         <div class="point-bar-title">
           <b>實測點位 Excel</b>
           <span>每一組照片是一列，照你提供的範本匯出（5 張表、原設定與公式保留），只把下面這些自動填入「輸入表」。</span>
@@ -2404,6 +2438,7 @@
           <button class="btn small" type="button" id="facApplyAllBtn">套用到全部組</button>
           <button class="btn small primary" type="button" id="pointXlsxBtn">下載實測點位 Excel</button>
         </div>
+        <span class="point-export-status" id="pointExportStatus" role="status">還沒有照片也還沒匯入 XYZ：先加入照片，或先按下方「匯入 XYZ 檔案」，就能匯出實測點位 Excel。</span>
         <div class="xyz-controls">
           <span class="fac-lab">坐標 XYZ</span>
           <button class="btn small" type="button" id="xyzImportBtn">匯入 XYZ 檔案</button>
@@ -2443,6 +2478,7 @@
         <button class="btn" type="button" id="addBtn2">＋ 加入更多照片（接在最後面）</button>
         <p>還可以繼續分批加入，新的照片會照加入順序排進清單；也可以直接把照片拖到這個清單上。</p>
         <p><b>直接下載照片（不用解壓縮）</b>：手機按右下角圓形「下載」按鈕開啟選單（電腦版在下方細下載列），改好名字的照片會一張一張直接下載，不用解壓縮；副檔名照每一張照片旁邊「副檔名」選單的選擇，保持原格式就是原本的 .jpg、.png 等格式，選了 JPG／PNG／WEBP 就會轉成那個格式再下載，所以一組裡混著 JPG 和 PNG 也能一次下載完。第一次這樣下載，瀏覽器可能會跳出「允許下載多個檔案」的提示，請按「允許」，不然可能只下載到第一張。每張照片右邊的 ⬇ 按鈕，可以單張下載那一張改好名字的照片。電腦版 Chrome／Edge 還可以在下載列按「選擇下載資料夾」先選好一個資料夾，之後直接下載（和單張 ⬇）的照片會一張一張直接存進那個資料夾，不用解壓縮、不用每張問存哪裡，頁面會顯示目前選的資料夾名稱，也可以換資料夾或清除；資料夾裡若已有同名照片會直接覆蓋。手機 Safari 不支援選擇下載資料夾，維持下載到預設下載資料夾。ZIP 下載不受影響，還是會另外跳出視窗選儲存位置。</p>
+        <p><b>下載前檢查</b>：按直接下載、ZIP、選擇下載資料夾或單張 ⬇ 時，如果有檔名重複、主檔名空白、後綴留白造成撞名，或副檔名有問題，會跳出通知視窗，列出是哪幾張照片、哪幾個檔名有問題，以及建議怎麼改，不會再按了沒反應。通知可以關閉，修好後再按一次下載就會正常下載。</p>
         <p>每張照片右邊的「副檔名」選單可以自己選保持原格式、JPG、PNG 或 WEBP，預覽的新檔名會即時跟著變；選了轉格式，或開啟「下載前一鍵壓縮」後，這裡每一張都會顯示轉換／壓縮前後的檔案大小；ZIP、直接下載和單張 ⬇ 下載用的都是處理後的照片，主檔名與後綴不變，原照片不會被更動。</p>
         <p><b>分組收合</b>：照片預設每一組收起來，只顯示組名、主檔名、張數與新檔名，頁面不會拉得太長；點某一組就展開那組的照片（其他組自動收合），再點一次收起來，也可以按清單上方的「全部展開」或「全部收合」。收合時組名旁邊的勾選框可以一次勾選或取消整組，已勾選幾張、撞名與設施類型也會顯示在組名旁邊；改名、預覽、下載、勾選與拖曳換組都照常，手機版與電腦版都一樣。</p>
         <p><b>點縮圖可以放大看</b>，確認沒選錯張再下載；放大時可以按左右箭頭（或滑動）換上一張／下一張，點照片本身可以再放大，右上角也能直接下載那一張。一次加很多張（例如 100 張以上）時，縮圖會先顯示小圖、慢慢載入，捲到哪裡載到哪裡，不會卡住。</p>
@@ -2625,6 +2661,21 @@
     <div class="dl-done-actions">
       <button class="btn" type="button" id="dlDoneRetryBtn" hidden>只重試失敗的</button>
       <button class="btn primary" type="button" id="dlDoneCloseBtn">知道了</button>
+    </div>
+  </div>
+</div>
+
+<div class="dl-done dl-issue" id="dlIssue" hidden>
+  <div class="dl-done-card dl-issue-card" role="alertdialog" aria-modal="true" aria-labelledby="dlIssueTitle" aria-describedby="dlIssueSub">
+    <button class="dl-issue-close" type="button" id="dlIssueCloseBtn" aria-label="關閉通知">✕</button>
+    <div class="dl-done-icon dl-issue-icon err" id="dlIssueIcon" aria-hidden="true">!</div>
+    <h3 id="dlIssueTitle">先修好檔名問題，才能下載</h3>
+    <p class="dl-done-sub" id="dlIssueSub"></p>
+    <div class="dl-issue-body" id="dlIssueBody"></div>
+    <p class="dl-issue-foot" id="dlIssueFoot"></p>
+    <div class="dl-done-actions">
+      <button class="btn" type="button" id="dlIssueContinueBtn" hidden>仍要下載</button>
+      <button class="btn primary" type="button" id="dlIssueFixBtn">知道了，先去修改</button>
     </div>
   </div>
 </div>
@@ -5257,6 +5308,526 @@
     return msgs;
   }
 
+  /* ---------- download problem notice ----------
+     Clicking a download (direct / ZIP / choose folder / single ⬇,
+     plus the mapping table and copy list) never silently does
+     nothing: filename problems pop up a notice naming the exact
+     photos and filenames, why they collide, and how to fix them.
+     Blocking problems (empty name, duplicates in a batch) must be
+     fixed first; warnings (blank main name, extension trouble, a
+     single photo duplicating another) can be confirmed and the
+     download still goes ahead. Fix, tap download again, it works. */
+  function dlEn(){ return state.lang === "en"; }
+  function dlL(zh, en){ return dlEn() ? en : zh; }
+  var DL_ACTION = {
+    direct: ["直接下載照片", "Download photos directly", "仍要直接下載", "Download directly anyway"],
+    zip: ["一鍵下載全部照片（ZIP）", "Download all photos (ZIP)", "仍要下載 ZIP", "Download the ZIP anyway"],
+    folder: ["選擇下載資料夾", "Choose download folder", "仍要選擇資料夾", "Choose the folder anyway"],
+    single: ["下載這張照片", "Download this photo", "仍要下載這張", "Download this photo anyway"],
+    csv: ["下載對照表", "Download mapping table", "", ""],
+    xlsx: ["下載 Excel 對照表", "Download Excel mapping table", "", ""],
+    copy: ["複製檔名清單", "Copy filename list", "", ""]
+  };
+  function dlActionLabel(action){
+    var a = DL_ACTION[action] || DL_ACTION.direct;
+    return dlEn() ? a[1] : a[0];
+  }
+  function dlPhotoLabel(i, r){
+    var orig = state.files[i] ? state.files[i].file.name : "";
+    if (dlEn()){
+      return "Photo " + (i + 1) + " (original <span class=\"mono\">" + esc(orig) +
+        "</span>) · group " + (r.group + 1) + ", position " + (r.pos + 1);
+    }
+    return "第 " + (i + 1) + " 張（原檔名 <span class=\"mono\">" + esc(orig) +
+      "</span>）· 第 " + (r.group + 1) + " 組第 " + (r.pos + 1) + " 張";
+  }
+  function dlCapItems(items, cap, unitZh, unitEn){
+    if (items.length <= cap) return items;
+    var more = items.length - cap;
+    return items.slice(0, cap).concat([
+      dlEn()
+        ? "…and " + more + " more " + unitEn + " not listed — fix the ones above first, then tap download again to see the rest."
+        : "…還有 " + more + " " + unitZh + "沒列出來，先修上面這些，再按一次下載就會列出剩下的。"
+    ]);
+  }
+  // Why one set of same-named photos collides; flags collect which
+  // fixes to suggest for the whole duplicate section.
+  function dlDupCauses(set, p, flags){
+    var causes = [];
+    var groups = {}, mains = {}, infixes = {}, letters = {},
+        tuples = {}, origExts = {}, names = {};
+    var anyBlankSuffix = false, anyBlankMain = false, anyBlankInfix = false;
+    set.forEach(function(i){
+      var r = p[i];
+      groups[r.group] = true;
+      mains[r.main] = true;
+      infixes[r.infix] = true;
+      if (r.letter) letters[r.letter] = (letters[r.letter] || 0) + 1;
+      else anyBlankSuffix = true;
+      if (!r.main) anyBlankMain = true;
+      if (!r.infix) anyBlankInfix = true;
+      tuples[[r.main, r.infix, r.letter].join("\u0001")] = true;
+      origExts[extOf(state.files[i].file.name).toLowerCase()] = true;
+      names[r.newName] = true;
+    });
+    var groupCount = Object.keys(groups).length;
+    if (anyBlankSuffix && groupCount === 1){
+      flags.blankSuffix = true;
+      causes.push(dlL("同組有照片後綴留白，留白的那幾張同名",
+                      "photos in the same group have blank suffixes, so they share one name"));
+    }
+    var letterRepeat = Object.keys(letters).some(function(k){
+      return letters[k] > 1;
+    });
+    if (letterRepeat && groupCount === 1){
+      flags.suffixRepeat = true;
+      causes.push(dlL("同組後綴空格有重複",
+                      "suffix boxes repeat within the group"));
+    }
+    if (groupCount > 1){
+      if (anyBlankMain && Object.keys(mains).length === 1){
+        flags.blankMain = true;
+        causes.push(dlL("這幾組主檔名都空白，只剩中綴／後綴，所以撞名",
+                        "these groups all have blank main names, leaving only infix/suffix"));
+      } else if (Object.keys(mains).length === 1){
+        flags.main = true;
+        causes.push(dlL("這幾組主檔名相同（" + esc(Object.keys(mains)[0]) + "）",
+                        "these groups share the main name (" + esc(Object.keys(mains)[0]) + ")"));
+      }
+      if (Object.keys(infixes).length === 1){
+        flags.infix = true;
+        causes.push(anyBlankInfix
+          ? dlL("中綴也都空白，沒有東西可以區分這幾組",
+                "the infix is blank too, so nothing distinguishes these groups")
+          : dlL("中綴也相同（" + esc(Object.keys(infixes)[0]) + "）",
+                "the infix is also the same (" + esc(Object.keys(infixes)[0]) + ")"));
+      }
+      if (anyBlankSuffix){
+        flags.blankSuffix = true;
+        causes.push(dlL("有照片後綴留白", "some photos have blank suffixes"));
+      }
+    }
+    if (Object.keys(tuples).length > 1 && Object.keys(names).length === 1){
+      flags.separator = true;
+      causes.push(dlL("主檔名／中綴／後綴的組合不一樣，但用目前的分隔符拼起來變成同一個檔名",
+                      "the main/infix/suffix combinations differ, but joined with the current separator they become the same filename"));
+    }
+    if (Object.keys(origExts).length > 1){
+      flags.ext = true;
+      causes.push(dlL("原副檔名不同，但轉換後副檔名變成相同",
+                      "the original extensions differ, but after conversion they become the same"));
+    }
+    if (Object.keys(names).length > 1){
+      flags.caseOnly = true;
+      causes.push(dlL("檔名只差大小寫",
+                      "the filenames differ only by letter case"));
+    }
+    return causes;
+  }
+  // Detailed issue report for the photos about to download (idx).
+  // opts.singleIndex: check that one photo against every photo, and
+  // treat its duplicates as a warning. opts.allWarnings: choosing a
+  // folder downloads nothing yet, so even blocking problems are a
+  // heads-up with a "choose anyway" path.
+  function analyzeDownloadIssues(idx, opts){
+    opts = opts || {};
+    var single = typeof opts.singleIndex === "number" ? opts.singleIndex : -1;
+    var p = plan();
+    var blocking = [], warnings = [];
+    var firstBlock = -1, firstWarn = -1;
+    function note(level, i){
+      if (level === "block"){
+        if (firstBlock < 0 || i < firstBlock) firstBlock = i;
+      } else if (firstWarn < 0 || i < firstWarn) firstWarn = i;
+    }
+    function pushSec(level, sec){
+      sec.level = level;
+      (level === "block" ? blocking : warnings).push(sec);
+    }
+
+    // 1) Completely blank filenames.
+    var emptyIdx = idx.filter(function(i){
+      var r = p[i];
+      return r && !r.main && !r.infix && !r.letter;
+    });
+    if (emptyIdx.length){
+      emptyIdx.forEach(function(i){ note("block", i); });
+      pushSec("block", {
+        title: dlL("檔名空白（" + emptyIdx.length + " 張）",
+                   "Blank filenames (" + emptyIdx.length + " photos)"),
+        intro: dlL("下面這些照片的主檔名、中綴、後綴都留白，改名後檔名是空的，沒辦法下載。",
+                   "These photos have a blank main name, infix and suffix, so the new filename is empty and cannot be downloaded."),
+        items: dlCapItems(emptyIdx.map(function(i){
+          return dlPhotoLabel(i, p[i]) +
+            dlL("：檔名會是空的", ": the filename would be empty");
+        }), 20, "張", "photos"),
+        advice: [state.mode === "auto"
+          ? dlL("在自動編號填上前綴或起始編號，或在後綴空格填上 A、B、C，至少要有一個。",
+                "Enter a prefix or starting number for auto numbering, or fill the suffix boxes (A, B, C) — at least one part is needed.")
+          : dlL("在主檔名清單對應的那一行填上編號（例如 CE06），或填中綴、後綴，至少要有一個。",
+                "Fill in the matching line of the main-name list (for example CE06), or add an infix or suffix — at least one part is needed.")]
+      });
+    }
+
+    // 2) Duplicate filenames.
+    var compareIdx = single >= 0
+      ? state.files.map(function(_, i){ return i; }) : idx;
+    var byName = {};
+    compareIdx.forEach(function(i){
+      var r = p[i];
+      if (!r || (!r.main && !r.infix && !r.letter)) return;
+      var k = r.newName.toLowerCase();
+      (byName[k] = byName[k] || []).push(i);
+    });
+    var dupSets = Object.keys(byName).map(function(k){ return byName[k]; })
+      .filter(function(set){
+        return set.length > 1 && (single < 0 || set.indexOf(single) >= 0);
+      })
+      .sort(function(a, b){ return a[0] - b[0]; });
+    if (dupSets.length){
+      var dupLevel = single >= 0 ? "warn" : "block";
+      var dupPhotos = 0, flags = {};
+      var dupItems = dupSets.map(function(set){
+        dupPhotos += set.length;
+        set.forEach(function(i){ note(dupLevel, i); });
+        var causes = dlDupCauses(set, p, flags);
+        var shown = set.slice(0, 10).map(function(i){
+          return dlPhotoLabel(i, p[i]);
+        });
+        if (set.length > 10){
+          shown.push(dlL("…還有 " + (set.length - 10) + " 張同名",
+                         "…" + (set.length - 10) + " more with this name"));
+        }
+        return "<span class=\"mono\">" + esc(p[set[0]].newName) + "</span>" +
+          dlL("（共 " + set.length + " 張同名）",
+              " (" + set.length + " photos share this name)") +
+          "<br>" + shown.join("<br>") +
+          (causes.length
+            ? "<br>" + dlL("原因：", "Why: ") + causes.join(dlL("；", "; "))
+            : "");
+      });
+      var advice = [];
+      if (flags.blankSuffix) advice.push(dlL(
+        "後綴留白造成同名：把後綴空格填上 A、B、C…，或改成每組 1 張。",
+        "Blank suffixes caused this: fill the suffix boxes with A, B, C…, or use 1 photo per group."));
+      if (flags.suffixRepeat) advice.push(dlL(
+        "後綴重複：檢查後綴空格，每一格要不一樣（例如 A、B、C）。",
+        "Repeated suffixes: check the suffix boxes — each one must differ (for example A, B, C)."));
+      if (flags.main) advice.push(dlL(
+        "改主檔名：主檔名清單裡重複的那幾行改成不同的編號（例如 CE06、CE07），或用 CE06×24 這種寫法自動分組。",
+        "Change the main name: make the repeated lines in the main-name list different (for example CE06, CE07), or use a repeat line like CE06×24."));
+      if (flags.blankMain) advice.push(dlL(
+        "主檔名空白：把那幾組的主檔名填上，不同組才分得出來。",
+        "Blank main name: fill in those groups' main names so the groups can be told apart."));
+      if (flags.infix) advice.push(dlL(
+        "改中綴：中綴清單填上不同的數字或範圍（例如 1～5），同主檔名的各組就能分開。",
+        "Change the infix: give the infix list different numbers or a range (for example 1–5) so groups sharing a main name differ."));
+      if (flags.separator) advice.push(dlL(
+        "改分隔符：換一個分隔符（例如「.」改「-」），或把主檔名、中綴改得不一樣，拼起來才不會撞名。",
+        "Change the separator (for example \".\" to \"-\"), or make the main name / infix differ so the joined name cannot collide."));
+      if (flags.ext) advice.push(dlL(
+        "副檔名轉換後相同：把其中幾張的後綴改掉，或在照片旁邊的「副檔名」選單改成不同的格式。",
+        "Same extension after conversion: change some suffixes, or pick a different format in the per-photo extension menu."));
+      if (flags.caseOnly) advice.push(dlL(
+        "只差大小寫也算同名（Windows／Mac 會當成同一個檔案）：改主檔名或後綴，讓名字真的不一樣。",
+        "Names differing only by letter case still collide (Windows/Mac treat them as one file): change the main name or suffix so they truly differ."));
+      if (!advice.length) advice.push(dlL(
+        "把其中幾張的主檔名、中綴或後綴改成不一樣，檔名就會分開。",
+        "Change the main name, infix or suffix of some of these photos so the filenames differ."));
+      pushSec(dupLevel, {
+        title: single >= 0
+          ? dlL("這張的檔名跟其他照片重複",
+                "This photo's filename duplicates another photo")
+          : dlL("檔名重複／撞名（" + dupSets.length + " 組，共 " + dupPhotos + " 張）",
+                "Duplicate filenames (" + dupSets.length + " names, " + dupPhotos + " photos)"),
+        intro: single >= 0
+          ? dlL("下載這一張時，如果存進同一個資料夾，會覆蓋掉同名的那張；用瀏覽器下載也可能被自動改名加（1）。",
+                "If this photo is saved into the same folder it will overwrite the same-named one; a browser download may also be renamed with (1) added.")
+          : dlL("同名的照片一起下載會互相覆蓋（ZIP 裡或資料夾裡只會剩一張），所以先修好再下載。",
+                "Photos with the same name overwrite each other when downloaded together (only one survives in the ZIP or folder), so fix these first."),
+        items: dlCapItems(dupItems, 20, "組同名", "duplicate names"),
+        advice: advice
+      });
+    }
+
+    // 3) Blank main name. The filename still has an infix/suffix so
+    // it could download, but a blank 編號 is usually forgotten, so
+    // ask first and let the user continue if it is intentional.
+    var blankGroups = {}, blankGroupList = [];
+    idx.forEach(function(i){
+      var r = p[i];
+      if (!r || r.main || (!r.infix && !r.letter)) return;
+      if (!blankGroups[r.group]){
+        blankGroups[r.group] = [];
+        blankGroupList.push(r.group);
+      }
+      blankGroups[r.group].push(i);
+      note("warn", i);
+    });
+    if (blankGroupList.length){
+      var blankCount = blankGroupList.reduce(function(n, g){
+        return n + blankGroups[g].length;
+      }, 0);
+      pushSec("warn", {
+        title: dlL("主檔名空白（" + blankGroupList.length + " 組，共 " + blankCount + " 張）",
+                   "Blank main name (" + blankGroupList.length + " groups, " + blankCount + " photos)"),
+        intro: dlL("下面這幾組沒有填主檔名，檔名只剩中綴／後綴。如果是忘記填編號，先補上再下載；確定要留白也可以直接繼續。",
+                   "These groups have no main name, so filenames are only the infix/suffix. If the number was forgotten, fill it in first; if blank is intentional, you can continue."),
+        items: dlCapItems(blankGroupList.map(function(g){
+          var set = blankGroups[g];
+          return dlL("第 " + (g + 1) + " 組（" + set.length + " 張）主檔名空白，目前檔名例如 ",
+                     "Group " + (g + 1) + " (" + set.length + " photos) has a blank main name; current filename for example ") +
+            "<span class=\"mono\">" + esc(p[set[0]].newName) + "</span>" +
+            dlL("（第 " + (set[0] + 1) + " 張）", " (photo " + (set[0] + 1) + ")");
+        }), 20, "組", "groups"),
+        advice: [state.mode === "auto"
+          ? dlL("在自動編號填上前綴或起始編號，每一組就會有主檔名。",
+                "Enter a prefix or starting number for auto numbering so every group gets a main name.")
+          : dlL("在主檔名清單把第 " +
+                blankGroupList.slice(0, 6).map(function(g){ return g + 1; }).join("、") +
+                (blankGroupList.length > 6 ? "…" : "") +
+                " 行填上編號（例如 CE06）。",
+                "Fill in line " +
+                blankGroupList.slice(0, 6).map(function(g){ return g + 1; }).join(", ") +
+                (blankGroupList.length > 6 ? "…" : "") +
+                " of the main-name list (for example CE06).")]
+      });
+    }
+
+    // 4) Extension problems.
+    var extItems = [], extFlags = {};
+    idx.forEach(function(i){
+      var r = p[i], item = state.files[i];
+      if (!r || !item || (!r.main && !r.infix && !r.letter)) return;
+      var reasons = [];
+      var eff = effectiveFormat(item);
+      if (!r.ext){
+        reasons.push(dlL("原檔名沒有副檔名，保持原格式下載後可能打不開",
+                         "the original filename has no extension, so keeping the original format may produce a file that will not open"));
+        extFlags.pick = true;
+      } else if (eff !== "keep" && typeof supportedFormats !== "undefined" &&
+                 !supportedFormats[eff]){
+        reasons.push(dlL("選了 " + FORMAT_LABEL[eff] + "，但這個瀏覽器不支援轉出 " +
+                         FORMAT_LABEL[eff] + "，下載會變回原格式與原副檔名",
+                         FORMAT_LABEL[eff] + " is selected but this browser cannot encode " +
+                         FORMAT_LABEL[eff] + ", so the download falls back to the original format and extension"));
+        extFlags.pick = true;
+      }
+      var base = [r.main, r.infix, r.letter].filter(Boolean).join(state.sep);
+      if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(base)){
+        reasons.push(dlL("檔名「" + base + "」是 Windows 保留名，存到 Windows 可能失敗",
+                         "the name \"" + base + "\" is a Windows reserved name and may fail to save on Windows"));
+        extFlags.rename = true;
+      }
+      if (r.newName.length > 180){
+        reasons.push(dlL("檔名太長（" + r.newName.length + " 個字），有些系統會存不進去",
+                         "the filename is very long (" + r.newName.length + " characters) and some systems cannot save it"));
+        extFlags.rename = true;
+      }
+      if (reasons.length){
+        note("warn", i);
+        extItems.push(dlPhotoLabel(i, r) + dlL("：", ": ") +
+          reasons.join(dlL("；", "; ")) +
+          dlL("，目前新檔名 ", "; current new filename ") +
+          "<span class=\"mono\">" + esc(r.newName) + "</span>");
+      }
+    });
+    if (extItems.length){
+      var extAdvice = [];
+      if (extFlags.pick) extAdvice.push(dlL(
+        "在照片旁邊的「副檔名」選單選 JPG、PNG 或 WEBP，或到「格式」分頁一次全部套用，下載就會有正確的副檔名。",
+        "Pick JPG, PNG or WEBP in the per-photo extension menu, or apply one format to all photos in the Format tab."));
+      if (extFlags.rename) extAdvice.push(dlL(
+        "把主檔名改短一點、避開 CON 這類保留名。",
+        "Shorten the main name and avoid reserved names like CON."));
+      pushSec("warn", {
+        title: dlL("副檔名問題（" + extItems.length + " 張）",
+                   "Extension problems (" + extItems.length + " photos)"),
+        intro: dlL("下面這些照片的副檔名有問題，下載後可能打不開或跟預覽顯示的不一樣。",
+                   "These photos have extension problems; after downloading they may not open, or may differ from the preview."),
+        items: dlCapItems(extItems, 20, "張", "photos"),
+        advice: extAdvice
+      });
+    }
+
+    if (opts.allWarnings && blocking.length){
+      blocking.forEach(function(sec){ sec.level = "warn"; });
+      warnings = blocking.concat(warnings);
+      blocking = [];
+      if (firstWarn < 0 || (firstBlock >= 0 && firstBlock < firstWarn)){
+        firstWarn = firstBlock;
+      }
+      firstBlock = -1;
+    }
+    return {
+      blocking: blocking, warnings: warnings,
+      firstIndex: firstBlock >= 0 ? firstBlock : firstWarn
+    };
+  }
+  var dlIssueReturnFocus = null, dlIssueContinueFn = null,
+      dlIssueFirstIndex = -1, dlIssueScrollId = "";
+  function showDownloadIssue(cfg){
+    var box = $("dlIssue");
+    dlIssueContinueFn = cfg.onContinue || null;
+    dlIssueFirstIndex = typeof cfg.firstIndex === "number" ? cfg.firstIndex : -1;
+    dlIssueScrollId = cfg.scrollId || "";
+    var icon = $("dlIssueIcon");
+    icon.textContent = cfg.kind === "info" ? "i" : "!";
+    icon.className = "dl-done-icon dl-issue-icon" +
+      (cfg.kind === "block" ? " err" : " partial");
+    $("dlIssueTitle").textContent = cfg.title;
+    $("dlIssueSub").textContent = cfg.sub || "";
+    $("dlIssueBody").innerHTML = (cfg.sections || []).map(function(sec){
+      return '<section class="dl-issue-sec ' + sec.level + '"><h4>' +
+        esc(sec.title) + "</h4>" +
+        (sec.intro ? "<p>" + esc(sec.intro) + "</p>" : "") +
+        (sec.items && sec.items.length
+          ? "<ul>" + sec.items.map(function(it){
+              return "<li>" + it + "</li>";
+            }).join("") + "</ul>"
+          : "") +
+        (sec.advice && sec.advice.length
+          ? '<div class="dl-issue-advice"><b>' +
+            dlL("建議怎麼改", "How to fix") + "</b><ul>" +
+            sec.advice.map(function(a){
+              return "<li>" + esc(a) + "</li>";
+            }).join("") + "</ul></div>"
+          : "") +
+        "</section>";
+    }).join("");
+    $("dlIssueFoot").textContent = cfg.foot || "";
+    var contBtn = $("dlIssueContinueBtn"), fixBtn = $("dlIssueFixBtn");
+    contBtn.hidden = !cfg.onContinue;
+    if (cfg.onContinue) contBtn.textContent = cfg.continueLabel;
+    contBtn.className = "btn" + (cfg.onContinue ? " primary" : "");
+    fixBtn.className = "btn" + (cfg.onContinue ? "" : " primary");
+    fixBtn.textContent = cfg.fixLabel ||
+      dlL("知道了，先去修改", "Got it, let me fix it");
+    $("dlIssueCloseBtn").setAttribute("aria-label",
+      dlL("關閉通知", "Close this notice"));
+    if (typeof setDownloadMenu === "function") setDownloadMenu(false);
+    if (box.hidden){
+      dlIssueReturnFocus = document.activeElement;
+      box.hidden = false;
+    }
+    (cfg.onContinue ? contBtn : fixBtn).focus();
+  }
+  function closeDownloadIssue(){
+    $("dlIssue").hidden = true;
+    dlIssueContinueFn = null;
+    if (dlIssueReturnFocus && dlIssueReturnFocus.focus){
+      try { dlIssueReturnFocus.focus(); } catch (e) {}
+    }
+    dlIssueReturnFocus = null;
+  }
+  function dlIssueGoFix(){
+    var first = dlIssueFirstIndex, scrollId = dlIssueScrollId;
+    closeDownloadIssue();
+    if (typeof lbIndex !== "undefined" && lbIndex >= 0 &&
+        typeof closeLightbox === "function") closeLightbox();
+    if (scrollId && $(scrollId)){
+      $(scrollId).scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    if (first < 0 || !state.files[first]) return;
+    var g = plan()[first].group;
+    if (typeof openGroups !== "undefined"){
+      groupExpandAll = false;
+      openGroups = {};
+      openGroups[g] = true;
+      if (typeof flushPendingRows === "function") flushPendingRows();
+      if (typeof syncGroupCollapseDom === "function") syncGroupCollapseDom();
+    }
+    var row = document.querySelector('#rows .row[data-i="' + first + '"]');
+    if (row) row.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  $("dlIssueFixBtn").addEventListener("click", dlIssueGoFix);
+  $("dlIssueCloseBtn").addEventListener("click", closeDownloadIssue);
+  $("dlIssueContinueBtn").addEventListener("click", function(){
+    var fn = dlIssueContinueFn;
+    closeDownloadIssue();
+    if (fn) fn();
+  });
+  $("dlIssue").addEventListener("click", function(e){
+    if (e.target === this) closeDownloadIssue();
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && !$("dlIssue").hidden) closeDownloadIssue();
+  });
+  function showDownloadNotice(title, sub, body, fixLabel, scrollId){
+    showDownloadIssue({
+      kind: "info", title: title, sub: sub,
+      sections: body ? [{
+        level: "warn", title: dlL("建議怎麼改", "What to do"),
+        intro: body, items: [], advice: []
+      }] : [],
+      fixLabel: fixLabel, scrollId: scrollId || ""
+    });
+  }
+  // Gate every download click. Returns true when the download may
+  // start right away; false when a notice was shown instead (the
+  // continue button then runs continueFn for warnings only).
+  function guardDownload(action, idx, opts, continueFn){
+    opts = opts || {};
+    var label = dlActionLabel(action);
+    if (state.busy){
+      showDownloadNotice(
+        dlL("正在下載中", "Download in progress"),
+        dlL("你按的是「" + label + "」，但上一個下載還沒完成，這次沒有開始。",
+            "You tapped \"" + label + "\", but the previous download is still running, so this one did not start."),
+        dlL("等這次下載完成（按鈕會顯示進度、完成會跳出清單），再按一次「" + label + "」。",
+            "Wait for the current download to finish (the button shows progress and a completion list pops up), then tap \"" + label + "\" again."),
+        dlL("知道了", "Got it"));
+      return false;
+    }
+    if (action !== "folder" && !state.files.length){
+      showDownloadNotice(
+        dlL("還沒有照片可以下載", "No photos to download yet"),
+        dlL("你按的是「" + label + "」，但目前還沒有加入任何照片，所以沒有開始下載。",
+            "You tapped \"" + label + "\", but no photos have been added yet, so nothing was downloaded."),
+        dlL("先按「＋ 加入照片」選照片，填好主檔名後，再按一次「" + label + "」就會正常下載。",
+            "Tap \"+ Add photos\" first, fill in the main names, then tap \"" + label + "\" again and it will download normally."),
+        dlL("知道了，先加入照片", "Got it, add photos first"),
+        "pickBtn");
+      return false;
+    }
+    var report = analyzeDownloadIssues(idx, opts);
+    if (report.blocking.length){
+      showDownloadIssue({
+        kind: "block",
+        title: dlL("先修好檔名問題，才能下載",
+                   "Fix these filename problems before downloading"),
+        sub: dlL("你按的是「" + label + "」，這次沒有開始下載。照下面把問題修好，再按一次「" + label + "」就會正常下載。",
+                 "You tapped \"" + label + "\", so nothing was downloaded this time. Fix the problems below, then tap \"" + label + "\" again and it will download normally."),
+        sections: report.blocking.concat(report.warnings),
+        foot: dlL("通知可以按 ✕ 或「知道了，先去修改」關閉；修好後不用重新加入照片，直接再按一次下載就好。",
+                  "Close this notice with ✕ or \"Got it, let me fix it\". After fixing, no need to re-add photos — just tap download again."),
+        firstIndex: report.firstIndex
+      });
+      return false;
+    }
+    if (report.warnings.length && opts.warningsPrompt !== false && continueFn){
+      var a = DL_ACTION[action] || DL_ACTION.direct;
+      showDownloadIssue({
+        kind: "warn",
+        title: dlL("下載前請確認", "Please check before downloading"),
+        sub: action === "folder"
+          ? dlL("你按的是「選擇下載資料夾」。下面這些問題不修，之後直接下載時照片可能撞名、被覆蓋或打不開；可以先去修改，也可以先選資料夾，修好再下載。",
+                "You tapped \"Choose download folder\". If the problems below are not fixed, direct downloads later may collide, overwrite each other, or not open. Fix them first, or choose the folder now and fix before downloading.")
+          : dlL("你按的是「" + label + "」。下面幾點請先確認：確定沒問題就按「" + a[2] + "」繼續下載；想改就先去修改，修好再按一次下載。",
+                "You tapped \"" + label + "\". Please check the points below: tap \"" + a[3] + "\" to download anyway, or fix them first and tap download again."),
+        sections: report.warnings,
+        foot: dlL("通知可以按 ✕ 關閉，不會開始下載；修好後再按一次下載就會正常下載。",
+                  "Close this notice with ✕ and nothing will download. After fixing, tap download again and it will work normally."),
+        continueLabel: dlEn() ? a[3] : a[2],
+        onContinue: continueFn,
+        firstIndex: report.firstIndex
+      });
+      return false;
+    }
+    return true;
+  }
+
   /* ---------- format conversion + one-tap compression ----------
      Originals are never modified. A photo is re-encoded in the
      background (one at a time) when compression is on OR the user
@@ -5717,7 +6288,7 @@
     $("dragHint").hidden = total < 2;
     $("emptyBox").style.display = total ? "none" : "block";
     $("listFoot").hidden = !total;
-    $("pointBar").hidden = !total;
+    $("pointBar").hidden = false; // export + XYZ import stay reachable before photos are added
     renderXyzPanel();
     $("clearBtn").disabled = !total;
     $("sortNameBtn").disabled = total < 2;
@@ -5913,7 +6484,7 @@
           }).join("") +
           '</select></span>' +
         '<span class="ops">' +
-          '<button type="button" class="iconbtn dl" data-act="dl" data-i="' + i + '" ' + ((!r.main && !r.infix && !r.letter) ? "disabled" : "") + ' aria-label="下載這張照片（' + esc(r.newName) + '）" title="下載這張（改好名字，不用解壓縮）">⬇</button>' +
+          '<button type="button" class="iconbtn dl" data-act="dl" data-i="' + i + '" aria-label="下載這張照片（' + esc(r.newName) + '）" title="下載這張（改好名字，不用解壓縮）">⬇</button>' +
           '<button type="button" class="iconbtn" data-act="up" data-i="' + i + '" ' + (i === 0 ? "disabled" : "") + ' aria-label="往上移">↑</button>' +
           '<button type="button" class="iconbtn" data-act="down" data-i="' + i + '" ' + (i === total - 1 ? "disabled" : "") + ' aria-label="往下移">↓</button>' +
           '<button type="button" class="iconbtn rm" data-act="rm" data-i="' + i + '" aria-label="移除這張">✕</button>' +
@@ -5975,14 +6546,42 @@
     }
 
     updateBackupReminder(p);
-    var ready = total > 0 && msgs.length === 0 && !state.busy;
-    $("zipBtn").disabled = !ready;
-    $("directBtn").disabled = !ready;
-    $("copyBtn").disabled = !ready;
-    $("csvBtn").disabled = !ready;
-    $("xlsxBtn").disabled = !ready;
-    $("pointXlsxBtn").disabled = !ready;
-    $("facApplyAllBtn").disabled = !total || state.busy;
+    // Download buttons stay clickable even with duplicate / blank
+    // filenames (or no photos yet): guardDownload pops up a notice
+    // naming the exact photos and fixes instead of a greyed-out
+    // button that silently ignores taps. Only a running download
+    // disables them, and then the button text shows the progress.
+    $("zipBtn").disabled = state.busy;
+    $("directBtn").disabled = state.busy;
+    $("copyBtn").disabled = state.busy;
+    $("csvBtn").disabled = state.busy;
+    $("xlsxBtn").disabled = state.busy;
+    // 實測點位 Excel is deliberately NOT tied to `ready`: duplicate or
+    // blank photo filenames block downloading photos, but the point
+    // table (編號/ID/設施類型/X/Y/Z/日期/遠照近照讀數 in one file) can
+    // still be exported, and a greyed-out button that ignores clicks
+    // reads as "broken". The button stays clickable in every state
+    // and the line under it says what will happen / what is missing.
+    $("pointXlsxBtn").disabled = false;
+    $("facApplyAllBtn").disabled = false;
+    var pointStatus = $("pointExportStatus");
+    if (pointStatus){
+      if (state.busy){
+        pointStatus.textContent = "正在產生檔案，請等這次完成再按匯出。";
+      } else if (!total && !state.xyzEntries.length && !manualNames().length){
+        pointStatus.textContent = "還沒有照片也還沒匯入 XYZ：先加入照片，或先按下方「匯入 XYZ 檔案」，就能匯出實測點位 Excel。";
+      } else if (!total && state.xyzEntries.length){
+        pointStatus.textContent = "已匯入 " + state.xyzEntries.length +
+          " 筆 XYZ，還沒有照片：按「下載實測點位 Excel」會把編號、ID、設施類型與 X(E)、Y(N)、Z(H) 一起匯出在同一份 Excel；加入照片後，遠照／近照／讀數檔名與測量日期也會一起填入。";
+      } else if (!total){
+        pointStatus.textContent = "已填主檔名，還沒有照片：按「下載實測點位 Excel」會照主檔名、中綴、設施類型與已匯入的 X(E)、Y(N)、Z(H) 一起匯出在同一份 Excel；加入照片後，遠照／近照／讀數檔名與測量日期也會一起填入。";
+      } else if (msgs.length){
+        pointStatus.textContent = "照片檔名目前有撞名或空白（按下載照片會跳出通知，列出哪幾張有問題、怎麼改），但實測點位 Excel 仍可匯出：按「下載實測點位 Excel」，編號、ID、設施類型、X(E)、Y(N)、Z(H)、測量日期與遠照／近照／讀數會一起在同一份 Excel。";
+      } else {
+        pointStatus.textContent = "可以匯出：共 " + groups +
+          " 組，按「下載實測點位 Excel」會把編號、ID、設施類型、類別碼、X(E)、Y(N)、Z(H)、施測方式、測量日期與遠照／近照／讀數一起匯出在同一份 Excel。";
+      }
+    }
     updateFolderRow();
     if (!state.busy){
       $("directBtn").innerHTML = selIdx.length
@@ -6868,7 +7467,9 @@
   });
   function applyFacilityToAll(value, announce){
     var groups = state.files.length
-      ? Math.ceil(state.files.length / groupSize()) : 0;
+      ? Math.ceil(state.files.length / groupSize())
+      : Math.max(state.mode === "auto" ? 0 : manualNames().length,
+                 state.xyzEntries.length);
     for (var g = 0; g < groups; g++) state.facilities[g] = value;
     markUserInteracted();
     $("facStatus").textContent = "已把「" + value + "」（類別碼 " +
@@ -7032,7 +7633,11 @@
     });
   }
   $("backupZipBtn").addEventListener("click", function(){
-    if (!state.busy) $("zipBtn").click();
+    if (state.busy){
+      guardDownload("zip", downloadIndices(), {}, null);
+      return;
+    }
+    $("zipBtn").click();
   });
   $("backupDismissBtn").addEventListener("click", function(){
     backupDismissedAt = undownloadedCount();
@@ -7149,7 +7754,11 @@
     if (e.key === "Escape" && !$("dlDone").hidden) closeDownloadReport();
   });
   $("dlDoneRetryBtn").addEventListener("click", function(){
-    if (!lastReport || !lastReport.failed.length || state.busy) return;
+    if (!lastReport || !lastReport.failed.length) return;
+    if (state.busy){
+      guardDownload("direct", downloadIndices(), {}, null);
+      return;
+    }
     var btn = this;
     var retryEntries = lastReport.failed.slice();
     var startedAt = Date.now();
@@ -7222,7 +7831,11 @@
     folderRowKey = key;
     if (!canPickDownloadFolder()){
       status.textContent = "這個瀏覽器不支援選擇下載資料夾（例如手機 Safari），直接下載的照片會存到預設下載資料夾；電腦版 Chrome／Edge 可以選資料夾，選好後照片一張一張直接存進去。";
-      pickBtn.hidden = true; changeBtn.hidden = true; clearBtn.hidden = true;
+      // Keep the button visible: tapping it pops up a notice
+      // explaining the limitation instead of the option silently
+      // not existing on phones.
+      pickBtn.hidden = false; changeBtn.hidden = true; clearBtn.hidden = true;
+      pickBtn.disabled = state.busy;
       return;
     }
     if (downloadDirHandle){
@@ -7255,8 +7868,27 @@
       });
     }).catch(function(){ return false; });
   }
-  function pickDownloadFolder(){
-    if (state.busy || !canPickDownloadFolder()) return;
+  function pickDownloadFolder(force){
+    if (!canPickDownloadFolder()){
+      showDownloadNotice(
+        dlL("這個瀏覽器不支援選擇下載資料夾",
+            "This browser cannot choose a download folder"),
+        dlL("你按的是「選擇下載資料夾」，但這個瀏覽器（例如手機 Safari）不支援先選資料夾，所以沒有跳出選資料夾的視窗。",
+            "You tapped \"Choose download folder\", but this browser (for example mobile Safari) cannot pick a folder first, so no folder picker opened."),
+        dlL("照片還是可以下載：按「直接下載照片」或 ZIP，會存到瀏覽器預設的下載資料夾。想先選好資料夾、照片一張一張直接存進去，請用電腦版 Chrome／Edge 開這個工具再選。",
+            "Photos still download fine: use direct download or ZIP and they go to the browser's default download folder. To pick a folder first and save photos straight into it, open this tool in desktop Chrome/Edge."),
+        dlL("知道了", "Got it"));
+      return;
+    }
+    if (state.busy){
+      guardDownload("folder", downloadIndices(), {}, null);
+      return;
+    }
+    if (!force && state.files.length &&
+        !guardDownload("folder", downloadIndices(),
+                       { allWarnings: true }, function(){
+                         pickDownloadFolder(true);
+                       })) return;
     var picker;
     try {
       // Opened synchronously inside the click (user gesture), like
@@ -7271,7 +7903,13 @@
     picker.then(function(handle){
       return ensureDirPermission(handle).then(function(ok){
         if (!ok){
-          showOk("沒有取得「" + handle.name + "」的寫入權限，還沒有選好資料夾。請再按一次「選擇下載資料夾」，並在瀏覽器跳出的提示允許存取。");
+          showDownloadNotice(
+            dlL("沒有取得資料夾的寫入權限", "No write permission for that folder"),
+            dlL("還沒有選好資料夾：瀏覽器沒有給「" + handle.name + "」的寫入權限，照片還沒辦法直接存進去。",
+                "The folder is not set yet: the browser did not grant write permission for \"" + handle.name + "\", so photos cannot be saved straight into it."),
+            dlL("請再按一次「選擇下載資料夾」，並在瀏覽器跳出的提示按允許存取；或直接用「直接下載照片」存到預設下載資料夾。",
+                "Tap \"Choose download folder\" again and allow access in the browser prompt, or just use direct download into the default folder."),
+            dlL("知道了", "Got it"));
           return;
         }
         downloadDirHandle = handle;
@@ -7287,12 +7925,23 @@
         return;
       }
       // Picker unavailable in this context (e.g. embedded frame):
-      // keep the default download folder rather than failing.
-      showOk("這個瀏覽器環境無法跳出選資料夾的視窗，直接下載會存到預設下載資料夾；電腦版 Chrome／Edge 可以選資料夾。");
+      // keep the default download folder rather than failing, and
+      // say so in a notice instead of silently doing nothing.
+      showDownloadNotice(
+        dlL("無法跳出選資料夾的視窗", "The folder picker could not open"),
+        dlL("你按的是「選擇下載資料夾」，但這個瀏覽器環境擋住了選資料夾的視窗，所以還沒有選好資料夾。",
+            "You tapped \"Choose download folder\", but this browser context blocked the folder picker, so no folder was chosen."),
+        dlL("照片還是可以下載：按「直接下載照片」或 ZIP，會存到瀏覽器預設的下載資料夾。想先選資料夾，請用電腦版 Chrome／Edge 開這個工具再選。",
+            "Photos still download fine: use direct download or ZIP into the default download folder. To pick a folder first, open this tool in desktop Chrome/Edge."),
+        dlL("知道了", "Got it"));
     });
   }
-  $("folderPickBtn").addEventListener("click", pickDownloadFolder);
-  $("folderChangeBtn").addEventListener("click", pickDownloadFolder);
+  $("folderPickBtn").addEventListener("click", function(){
+    pickDownloadFolder(false);
+  });
+  $("folderChangeBtn").addEventListener("click", function(){
+    pickDownloadFolder(false);
+  });
   $("folderClearBtn").addEventListener("click", function(){
     if (state.busy || !downloadDirHandle) return;
     downloadDirHandle = null;
@@ -7376,6 +8025,8 @@
   }
 
   $("copyBtn").addEventListener("click", function(){
+    if (!guardDownload("copy", downloadIndices(),
+                       { warningsPrompt: false }, null)) return;
     var text = mappingText(plan(), downloadIndices());
     function done(){ showOk("檔名清單已複製，可以貼到 LINE 或記事本。"); }
     if (navigator.clipboard && navigator.clipboard.writeText){
@@ -7392,7 +8043,8 @@
   });
 
   $("csvBtn").addEventListener("click", function(){
-    if (state.busy) return;
+    if (!guardDownload("csv", downloadIndices(),
+                       { warningsPrompt: false }, null)) return;
     state.busy = true; render();
     var csvIdx = downloadIndices();
     ensureBlobs(csvIdx.map(function(i){ return state.files[i]; })).then(function(){
@@ -7409,8 +8061,13 @@
 
   $("directBtn").addEventListener("click", function(){
     var idx = downloadIndices();
+    if (!guardDownload("direct", idx, {}, function(){
+      startDirectDownload(idx);
+    })) return;
+    startDirectDownload(idx);
+  });
+  function startDirectDownload(idx){
     var p = subsetPlan(plan(), idx);
-    if (!state.files.length || problems(p).length || state.busy) return;
     if (!checkDailyLimit(idx.length)) return;
     var btn = $("directBtn");
     var total = idx.length;
@@ -7469,12 +8126,17 @@
         });
       });
     });
-  });
+  }
 
   $("zipBtn").addEventListener("click", function(){
     var idx = downloadIndices();
+    if (!guardDownload("zip", idx, {}, function(){
+      startZipDownload(idx);
+    })) return;
+    startZipDownload(idx);
+  });
+  function startZipDownload(idx){
     var p = subsetPlan(plan(), idx);
-    if (!state.files.length || problems(p).length || state.busy) return;
     if (!checkDailyLimit(idx.length)) return;
     var zipName = (state.lang === "en" ? "renamed-photos-" : "改名照片-") + stamp() + ".zip";
     var btn = $("zipBtn");
@@ -7661,7 +8323,7 @@
       // normal download rather than failing the whole action.
       startPacking(null, true);
     });
-  });
+  }
 
 
   /* ---------- autosave (this device, this browser only) ----------
@@ -8272,9 +8934,11 @@
 
   /* ---------- enlarged preview: click a thumbnail ---------- */
   var lbIndex = -1, lbReturnFocus = null;
-  function downloadSingle(i){
+  function downloadSingle(i, force){
     var r = plan()[i];
-    if (!r || (!r.main && !r.infix && !r.letter) || state.busy) return;
+    if (!r) return;
+    if (!force && !guardDownload("single", [i], { singleIndex: i },
+                                 function(){ downloadSingle(i, true); })) return;
     if (!checkDailyLimit(1)) return;
     var item = state.files[i];
     shutterFlash(); // film style only: camera-shutter flash on download
@@ -8344,7 +9008,9 @@
       item.file.name + " · " + fmtBytes(item.file.size) +
       (outSize !== item.file.size ? " → 下載 " + fmtBytes(outSize) : "") +
       " · 副檔名 " + FORMAT_LABEL[effectiveFormat(item)];
-    $("lbDownloadBtn").disabled = (!r.main && !r.infix && !r.letter) || state.busy;
+    // Stay clickable with a blank/duplicate name: downloadSingle
+    // pops up the problem notice instead of ignoring the tap.
+    $("lbDownloadBtn").disabled = state.busy;
     $("lbPrevBtn").style.visibility = state.files.length > 1 ? "visible" : "hidden";
     $("lbNextBtn").style.visibility = state.files.length > 1 ? "visible" : "hidden";
     var img = $("lbImg");
@@ -8535,7 +9201,8 @@
     }), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"));
   }
   $("xlsxBtn").addEventListener("click", function(){
-    if (state.busy || !state.files.length) return;
+    if (!guardDownload("xlsx", downloadIndices(),
+                       { warningsPrompt: false }, null)) return;
     state.busy = true; render();
     var xlsxIdx = downloadIndices();
     ensureBlobs(xlsxIdx.map(function(i){ return state.files[i]; })).then(function(){
@@ -9267,11 +9934,68 @@
       }), mime);
     });
   }
+  // One exported row built from an imported XYZ entry alone (no
+  // photos / no name list yet): 編號 is the code, splitting a trailing
+  // numeric infix (CE06-1 -> 編號 CE06, ID CE06-1) when present.
+  function xyzOnlyRow(entry, idx){
+    var code = String(entry.code || "").trim();
+    var m = /^(.+)-(\d+)$/.exec(code);
+    return { main: m ? m[1] : code, id: code,
+      facility: facilityFor(idx),
+      x: entry.x, y: entry.y, z: entry.z,
+      dateStr: "", far: "", near: "", read: "" };
+  }
   // One row per group, in group order (勾選 only affects photo
   // downloads; the point table always covers every group).
   function collectPointRows(){
     var p = plan(), gs = groupSize(), total = state.files.length;
     var groups = total ? Math.ceil(total / gs) : 0;
+    if (!total){
+      // No photos yet: export is still possible from what is already
+      // filled in — the main-name list (with infixes) when present,
+      // otherwise the imported XYZ rows themselves — so X/Y/Z land
+      // in the same Excel as 編號/ID/設施類型 instead of the button
+      // doing nothing. Photo filenames and dates join in once
+      // photos are added.
+      var names = state.mode === "auto" ? [] : manualNames();
+      var rows0 = [];
+      if (names.length){
+        var used = {};
+        var keys0 = names.map(function(main, g){
+          return { main: main, id: pointIdFor(main, infixFor(g)) };
+        });
+        var byGroup0 = {};
+        [function(e, k){ return k.id && xyzNormCode(k.id) === xyzNormCode(e.code); },
+         function(e, k){ return k.main && xyzNormCode(k.main) === xyzNormCode(e.code); }
+        ].forEach(function(match){
+          state.xyzEntries.forEach(function(entry){
+            if (used[entry.id] || !xyzNormCode(entry.code)) return;
+            for (var g = 0; g < keys0.length; g++){
+              if (byGroup0[g] == null && match(entry, keys0[g])){
+                byGroup0[g] = entry; used[entry.id] = true; return;
+              }
+            }
+          });
+        });
+        names.forEach(function(main, g){
+          var e0 = byGroup0[g] || null;
+          rows0.push({ main: main, id: keys0[g].id,
+            facility: facilityFor(g),
+            x: e0 ? e0.x : "", y: e0 ? e0.y : "", z: e0 ? e0.z : "",
+            dateStr: "", far: "", near: "", read: "" });
+        });
+        // XYZ rows that matched no name still export, after the named
+        // rows, instead of being silently dropped.
+        state.xyzEntries.forEach(function(entry){
+          if (!used[entry.id]) rows0.push(xyzOnlyRow(entry, rows0.length));
+        });
+      } else {
+        state.xyzEntries.forEach(function(entry, i){
+          rows0.push(xyzOnlyRow(entry, i));
+        });
+      }
+      return Promise.resolve(rows0);
+    }
     var xyzAssign = xyzAssignment();
     var jobs = [];
     for (var g = 0; g < groups; g++){
@@ -9321,12 +10045,29 @@
     }
   }
   $("pointXlsxBtn").addEventListener("click", function(){
-    if (state.busy || !state.files.length) return;
+    var statusEl = $("pointExportStatus");
+    function say(msg){ if (statusEl) statusEl.textContent = msg; showOk(msg); }
+    if (state.busy){
+      say("正在產生檔案，請等這次完成再按「下載實測點位 Excel」。");
+      return;
+    }
     var gs = groupSize(), total = state.files.length;
-    var groups = Math.ceil(total / gs);
-    syncFacilitiesForExport(groups);
+    var nameCount = state.mode === "auto" ? 0 : manualNames().length;
+    if (!total && !state.xyzEntries.length && !nameCount){
+      say("還不能匯出：還沒有照片，也還沒匯入 XYZ。先按「＋ 加入照片」，或按下方「匯入 XYZ 檔案」選有編號、X、Y、Z 的檔案，再按「下載實測點位 Excel」，X、Y、Z 會跟編號、ID、設施類型一起在同一份 Excel。");
+      return;
+    }
+    var groups = total ? Math.ceil(total / gs)
+      : Math.max(nameCount, state.xyzEntries.length);
+    try {
+      syncFacilitiesForExport(groups);
+    } catch (e) { /* facility sync is best-effort; export still runs */ }
     state.busy = true; render();
-    collectPointRows().then(function(rows){
+    if (statusEl) statusEl.textContent = "正在產生實測點位 Excel…";
+    // Promise.resolve().then(...) so even a synchronous throw while
+    // collecting rows lands in the catch below and clears busy —
+    // a stuck busy flag would grey out every download button.
+    Promise.resolve().then(collectPointRows).then(function(rows){
       return buildPointXlsxBlob(rows).then(function(blob){
         return downloadBlobWithRetry(blob,
           "實測點位輸入表-" + stamp() + ".xlsx").then(function(ok){
@@ -9336,7 +10077,7 @@
     }).then(function(result){
       state.busy = false; render();
       if (!result.ok){
-        showOk("實測點位 Excel 下載失敗（已自動重試 3 次），請再按一次「下載實測點位 Excel」。");
+        say("實測點位 Excel 下載失敗（已自動重試 3 次），請再按一次「下載實測點位 Excel」。");
         return;
       }
       fxCelebrate(false);
@@ -9356,13 +10097,15 @@
       if (gs !== 3) notes.push("目前每組 " + gs + " 張，Excel 只取每組前 3 張當遠照／近照／讀數");
       else if (incomplete) notes.push(incomplete + " 組不足 3 張，近照或讀數是空的");
       if (selectedIndices().length) notes.push("實測點位 Excel 以全部組匯出，不看勾選");
-      showOk("實測點位 Excel 已下載（.xlsx）：共 " + groups +
+      if (!total) notes.push("還沒有照片，遠照／近照／讀數與測量日期留空，加入照片後再匯出就會一起填入");
+      else if (problems(plan()).length) notes.push("照片檔名有撞名或空白，下載照片前請先修（Excel 已先匯出）");
+      say("實測點位 Excel 已下載（.xlsx）：共 " + result.rows.length +
         " 組、每一組在「輸入表」是一列，編號、ID、設施類型、類別碼、X(E)、Y(N)、Z(H)、施測方式、測量日期與遠照／近照／讀數檔名都填好了；" +
         "點號順序保留範本公式、所有公式欄位都寫入快取值，Excel 2010 開啟也能完整呈現；測量紀錄、標案名稱留空，開啟 Excel 後再填。" +
         (notes.length ? "注意：" + notes.join("；") + "。" : ""));
     }).catch(function(){
       state.busy = false; render();
-      showOk("實測點位 Excel 產生失敗，請重新整理頁面後再按一次「下載實測點位 Excel」。");
+      say("實測點位 Excel 產生失敗，請再按一次「下載實測點位 Excel」；還是不行就重新整理頁面後再按，照片與 XYZ 都已自動保存、不會不見。");
     });
   });
 
@@ -10685,14 +11428,29 @@
     if (bindingTier() !== "general") return true;
     var used = todayDownloadedPhotos();
     if (used >= DAILY_LIMIT){
-      showOk("今日用量已達上限（一般用戶一天 " + DAILY_LIMIT +
-        " 張），請明天再試。需要更多張數請聯絡管理員升級 VIP。");
+      showDownloadNotice(
+        dlL("今日用量已達上限", "Daily limit reached"),
+        dlL("這次沒有開始下載：一般用戶一天 " + DAILY_LIMIT +
+            " 張，今天已經用完。",
+            "Nothing was downloaded this time: the general daily limit of " +
+            DAILY_LIMIT + " photos is used up for today."),
+        dlL("請明天再試；需要更多張數請聯絡管理員升級 VIP。",
+            "Please try again tomorrow, or ask the admin about upgrading to VIP for more photos."),
+        dlL("知道了", "Got it"));
       return false;
     }
     if (used + count > DAILY_LIMIT){
-      showOk("今日用量已達上限：一般用戶一天 " + DAILY_LIMIT + " 張，今天已下載 " +
-        used + " 張、還剩 " + (DAILY_LIMIT - used) + " 張，這批 " + count +
-        " 張超過上限，請減少張數或明天再試。");
+      showDownloadNotice(
+        dlL("今日用量已達上限", "Daily limit reached"),
+        dlL("這次沒有開始下載：一般用戶一天 " + DAILY_LIMIT +
+            " 張，今天已下載 " + used + " 張、還剩 " + (DAILY_LIMIT - used) +
+            " 張，這批 " + count + " 張超過上限。",
+            "Nothing was downloaded this time: the general daily limit is " +
+            DAILY_LIMIT + " photos, " + used + " already downloaded today, " +
+            (DAILY_LIMIT - used) + " left, and this batch has " + count + "."),
+        dlL("請減少這批的張數（可以打勾只下載選中的幾張），或明天再試；需要更多張數請聯絡管理員升級 VIP。",
+            "Download fewer photos this time (tick only some photos), or try again tomorrow. Ask the admin about VIP for more."),
+        dlL("知道了", "Got it"));
       return false;
     }
     return true;
@@ -13851,6 +14609,11 @@ loadAdminData();
      content (.mono, inputs) are never touched. Switching back
      restores the original text exactly. */
   var EN_EXACT = {
+    "先修好檔名問題，才能下載": "Fix these filename problems before downloading",
+    "仍要下載": "Download anyway",
+    "知道了，先去修改": "Got it, let me fix it",
+    "下載前檢查": "Download check",
+    "：按直接下載、ZIP、選擇下載資料夾或單張 ⬇ 時，如果有檔名重複、主檔名空白、後綴留白造成撞名，或副檔名有問題，會跳出通知視窗，列出是哪幾張照片、哪幾個檔名有問題，以及建議怎麼改，不會再按了沒反應。通知可以關閉，修好後再按一次下載就會正常下載。": ": when you tap direct download, ZIP, choose download folder, or a single photo's ⬇, any duplicate filenames, blank main names, blank suffixes causing collisions, or extension problems pop up a notice listing exactly which photos and filenames are affected and how to fix them — no more tapping with nothing happening. Close the notice, fix the problem, then tap download again and it works.",
     "圖片檔名編輯器": "Image Filename Editor",
     "怎麼用：加入照片 → 填主檔名 → 選設施類型 → 預覽確認 → 下載": "How to use: add photos → main names → facility type → preview → download",
     "看完整說明": "See full instructions",
@@ -14561,6 +15324,7 @@ loadAdminData();
     [/^已刪除這筆 XYZ，剩 (\d+) 筆。$/, "That XYZ row was deleted; $1 row(s) left."],
   ];
   var EN_ATTR_EXACT = {
+    "關閉通知": "Close this notice",
     "留白": "blank",
     "頁面風格": "Page style",
     "再看一次 30 秒新手教學": "Replay the 30-second tutorial",
