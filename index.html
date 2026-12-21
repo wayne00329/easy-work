@@ -2452,7 +2452,7 @@
           <span class="xyz-status" id="xyzStatus" role="status">還沒匯入 XYZ：選 .txt、.csv 或 .xlsx 檔（裡面有編號、X、Y、Z），會照編號或 ID 自動對到每一組。</span>
         </div>
         <div class="xyz-panel" id="xyzPanel" hidden></div>
-        <p class="hint">在上方選好設施類型，會自動套用到全部組；也可以展開下方某一組，在組名下方自己選設施類型，選完類別碼會自動帶出。匯出時：<b>編號</b>＝主檔名、<b>ID</b>＝主檔名-中綴（例如 ZS-DN300-1，中綴留白就只有主檔名）、<b>施測方式</b>自動填「衛星定位儀」、<b>測量日期</b>用每組第 1 張照片的拍攝／截圖日期（西元/月/日）、<b>遠照／近照／測量坐標讀數</b>＝每組第 1／2／3 張改名後的檔名；點號順序照主檔名分組排序（第一組主檔名 1.1、1.2…，第二組 2.1、2.2…，只有管線有，中間不是管線的略過留空、排序照順序接下去）；所有公式欄位都寫入快取值，Excel 2010 開啟也能完整呈現每一欄，不重算也看得到。按「匯入 XYZ 檔案」選 .txt、.csv 或 .xlsx（逗號、空白、Tab 分隔都可以，欄位順序不同也能自己指定哪一欄是編號、X、Y、Z；有標題列會自動認），匯入後照編號（主檔名）或 ID（主檔名-中綴）自動對到每一組（選「按照原檔名」時，組內每一張的原檔名含副檔名、改名後檔名也都能對），X(E)、Y(N)、Z(H) 直接填入匯出的 Excel；沒對到的會列在上方清單，可以直接改編號或坐標，展開某一組也能手動改該組的 XYZ。匯入的 XYZ 會自動保存。測量紀錄、標案名稱留空，匯出後在 Excel 裡填。</p>
+        <p class="hint">在上方選好設施類型，會自動套用到全部組；也可以展開下方某一組，在組名下方自己選設施類型，選完類別碼會自動帶出。匯出時：<b>編號</b>＝主檔名、<b>ID</b>＝主檔名-中綴（例如 ZS-DN300-1，中綴留白就只有主檔名）、<b>施測方式</b>自動填「衛星定位儀」、<b>測量日期</b>用每組第 1 張照片的拍攝／截圖日期（西元/月/日）、<b>遠照／近照／測量坐標讀數</b>＝每組第 1／2／3 張改名後的檔名；點號順序照主檔名分組排序（第一組主檔名 1.1、1.2、1.3、1.4，第二組 2.1、2.2、2.3；主檔名本身帶點號如 CE06-1、CE06-2、CE06-3、CE06-4 也算同一組主檔名，CE07-1 起算第二組；只有管線有，中間不是管線的略過留空、排序照順序接下去）；所有公式欄位都寫入快取值，Excel 2010 開啟也能完整呈現每一欄，不重算也看得到。按「匯入 XYZ 檔案」選 .txt、.csv 或 .xlsx（逗號、空白、Tab 分隔都可以，欄位順序不同也能自己指定哪一欄是編號、X、Y、Z；有標題列會自動認），匯入後照編號（主檔名）或 ID（主檔名-中綴）自動對到每一組（選「按照原檔名」時，組內每一張的原檔名含副檔名、改名後檔名也都能對），X(E)、Y(N)、Z(H) 直接填入匯出的 Excel；沒對到的會列在上方清單，可以直接改編號或坐標，展開某一組也能手動改該組的 XYZ。匯入的 XYZ 會自動保存。測量紀錄、標案名稱留空，匯出後在 Excel 裡填。</p>
         <span class="paste-status" id="facStatus" role="status"></span>
       </div>
       <p class="drag-hint" id="dragHint" hidden><b>拖曳換組：</b>按住每張照片左邊的 ⠿ 拖（電腦也可以直接拖整列），拖到另一組的組別標題或照片上放開，主檔名就跟著換成那一組的（選「按照原檔名」時主檔名不變，只換中綴與後綴）；被擠到的照片會依序往後排。收合中的組也可以直接拖到它的組名上放開。</p>
@@ -9513,7 +9513,10 @@
      測量紀錄 and 標案名稱 stay blank.
      點號順序 is numbered by 主檔名 group, pipeline rows only:
      the first main name's points are 1.1, 1.2, 1.3, 1.4…, the
-     second main name's are 2.1, 2.2, 2.3…, and a non-pipeline
+     second main name's are 2.1, 2.2, 2.3… (main names that
+     already carry the point number, CE06-1…CE06-4 then
+     CE07-1…, are one group each — see computePointCached),
+     and a non-pipeline
      row in between is skipped (blank, takes no number, and the
      sequence continues in order). It is written as a value,
      with 首次/管線序/點序/點數, instead of the template formula
@@ -9898,9 +9901,12 @@
      點號順序 is the one deliberate exception to the template
      formula, written as a value (with 首次/管線序/點序/點數）:
      only pipeline rows are numbered, grouped by 主檔名 in the
-     order each main name first appears among pipeline rows —
-     the first main name's points are 1.1, 1.2, 1.3…, the second
-     main name's are 2.1, 2.2…, and so on. A non-pipeline row in
+     order each main-name group first appears among pipeline
+     rows — the first group's points are 1.1, 1.2, 1.3, 1.4…,
+     the second group's are 2.1, 2.2, 2.3…, and so on; a 主檔名
+     that already carries its point number (CE06-1, CE06-2…)
+     still belongs to its base main name's group. A
+     non-pipeline row in
      between is skipped: it stays blank, takes no number, and
      does not interrupt the sequence, so the next pipeline point
      of the same main name simply continues 1.3, 1.4… (the
@@ -9917,21 +9923,127 @@
     var isPipe = rows.map(function(r, i){
       return !!(r.main && codes[i].slice(5, 7) === "01");
     });
-    // 管線序 per 主檔名： assigned in the order each main name
-    // first appears among pipeline rows only, so a non-pipeline
-    // row in between neither takes a 管線序 nor breaks a group.
-    var pipeSeqByMain = {}, nextPipeSeq = 1;
+    /* Which pipeline a row belongs to (its 主檔名 group). The
+       plain case is the same 主檔名 repeated (CE06, CE06, CE06,
+       then CE07…): those rows are points 1.1, 1.2, 1.3, then
+       2.1…. But the 主檔名 itself often already carries the
+       point number — typed as CE06-1, CE06-2, CE06-3, CE06-4,
+       CE07-1…, or coming from 按照原檔名 where each group's
+       first photo is CE06-1A, CE06-2A… — and grouping those by
+       the exact 主檔名 makes every row its own pipeline
+       (1.1, 2.1, 3.1…), which is not what the numbering means.
+       So a trailing point number after a separator (CE06-1,
+       CE06_01, CE06.1, CE06-1A, ZS-DN300-1) is recognised:
+       when the same base (CE06) carries an increasing run of
+       small point numbers among pipeline rows, those rows are
+       one 主檔名 group. The run has to look like point numbers
+       (starts at 50 or below, always increases, steps of 10 or
+       less — a gap is a skipped non-pipeline point), so a
+       diameter in the name is never stripped: ZS-DN300 repeated,
+       or ZS-DN300 then ZS-DN400, stays grouped by the exact
+       主檔名 as before. Case and full-width spellings of the
+       same 主檔名 also count as one group. 編號/ID themselves
+       are written exactly as before; only the grouping key
+       used for 點號順序 is derived this way. */
+    function mainPointParts(norm){
+      var m = /^(.+?)[-_.](\d{1,3})(?:[-_.]?[A-Za-z]{1,2})?$/.exec(norm);
+      if (!m) return null;
+      return { base: m[1], num: parseInt(m[2], 10) };
+    }
+    var normMains = rows.map(function(r){
+      return r.main ? xyzNormCode(r.main) : "";
+    });
+    var baseNums = {};
     rows.forEach(function(r, i){
-      if (isPipe[i] && !(r.main in pipeSeqByMain)){
-        pipeSeqByMain[r.main] = nextPipeSeq++;
+      if (!isPipe[i]) return;
+      var parts = mainPointParts(normMains[i]);
+      if (parts){
+        if (!baseNums[parts.base]) baseNums[parts.base] = [];
+        baseNums[parts.base].push(parts.num);
       }
     });
-    // 點序 counts pipeline rows of the same main name only;
-    // 首次 marks that main name's first pipeline point.
+    var stripBase = {};
+    Object.keys(baseNums).forEach(function(base){
+      var nums = baseNums[base];
+      if (nums.length < 2 || nums[0] > 50) return;
+      for (var i = 1; i < nums.length; i++){
+        if (nums[i] <= nums[i - 1] || nums[i] - nums[i - 1] > 10) return;
+      }
+      stripBase[base] = true;
+    });
+    var pipeKeys = rows.map(function(r, i){
+      if (!normMains[i]) return "";
+      var parts = mainPointParts(normMains[i]);
+      return parts && stripBase[parts.base] ? parts.base : normMains[i];
+    });
+    /* Last resort, when every pipeline row still stands alone
+       (all 1.1, 2.1, 3.1…): the 中綴 is the point number
+       within a 主檔名 group, so a numeric 中綴 run that counts
+       up and then starts again (1, 2, 3, 4, 1, 2, 3) marks the
+       groups itself — first run 1.1–1.4, second run 2.1–2.3.
+       Only used when no 主檔名 grouping applied at all and the
+       中綴 really forms such runs (a 中綴 that is always 1, or
+       blank, changes nothing). */
+    var pipeIdx = [];
+    rows.forEach(function(r, i){ if (isPipe[i]) pipeIdx.push(i); });
+    var keyCounts = {};
+    pipeIdx.forEach(function(i){
+      keyCounts[pipeKeys[i]] = (keyCounts[pipeKeys[i]] || 0) + 1;
+    });
+    var allAlone = pipeIdx.length >= 2 && pipeIdx.every(function(i){
+      return keyCounts[pipeKeys[i]] === 1;
+    });
+    if (allAlone){
+      var infixNums = pipeIdx.map(function(i){
+        var r = rows[i], id = String(r.id || "");
+        if (!r.main || id.slice(0, r.main.length) !== r.main) return null;
+        var rest = id.slice(r.main.length).replace(/^[-_.]/, "");
+        var m = /^[^\d]*?(\d{1,3})$/.exec(rest);
+        return m ? parseInt(m[1], 10) : null;
+      });
+      var blocks = [], blockOf = [];
+      var usable = infixNums.every(function(n){ return n !== null; }) &&
+        infixNums[0] <= 100;
+      if (usable){
+        infixNums.forEach(function(n, k){
+          if (k === 0 || n <= infixNums[k - 1]) blocks.push([]);
+          blocks[blocks.length - 1].push(k);
+          blockOf[k] = blocks.length - 1;
+        });
+        var longest = Math.max.apply(null, blocks.map(function(b){
+          return b.length;
+        }));
+        if (longest >= 2){
+          pipeIdx.forEach(function(i, k){
+            pipeKeys[i] = "\u0001block" + blockOf[k];
+          });
+        }
+      }
+    }
+    // Previous pipeline row (non-pipeline rows in between are
+    // skipped, so they neither break a group nor count as the
+    // previous point).
+    var prevPipeIdx = rows.map(function(r, i){
+      for (var j = i - 1; j >= 0; j--) if (isPipe[j]) return j;
+      return -1;
+    });
+    // 管線序 per 主檔名 group: assigned in the order each group
+    // first appears among pipeline rows only, so a non-pipeline
+    // row in between neither takes a 管線序 nor breaks a group.
+    var pipeSeqByKey = {}, nextPipeSeq = 1;
+    rows.forEach(function(r, i){
+      if (isPipe[i] && !(pipeKeys[i] in pipeSeqByKey)){
+        pipeSeqByKey[pipeKeys[i]] = nextPipeSeq++;
+      }
+    });
+    // 點序 counts pipeline rows of the same 主檔名 group only,
+    // in row order (skipped non-pipeline rows take no number,
+    // so the sequence simply continues); 首次 marks the group's
+    // first pipeline point.
     var pointSeqs = rows.map(function(r, i){
       if (!isPipe[i]) return "";
       return countWhere(function(r2, i2){
-        return i2 <= i && isPipe[i2] && r2.main === r.main;
+        return i2 <= i && isPipe[i2] && pipeKeys[i2] === pipeKeys[i];
       });
     });
     var firstFlag = rows.map(function(r, i){
@@ -9943,10 +10055,10 @@
       var code = codes[i];
       var pipeSeq = "", pointSeq = "", pointCount = "", pointOrder = "";
       if (isPipe[i]){
-        pipeSeq = pipeSeqByMain[r.main];
+        pipeSeq = pipeSeqByKey[pipeKeys[i]];
         pointSeq = pointSeqs[i];
         pointCount = countWhere(function(r2, i2){
-          return isPipe[i2] && r2.main === r.main;
+          return isPipe[i2] && pipeKeys[i2] === pipeKeys[i];
         });
         var padded = String(pointSeq);
         while (padded.length < String(pointCount).length) padded = "0" + padded;
@@ -9972,12 +10084,18 @@
           return r2.main === r.main && codes[i2] && codes[i2] !== code;
         }) > 0) check += "同一編號的設施類型不一致；";
         if (isPipe[i] && pointCount === 1) check += "管線只有1點；";
-        if (isPipe[i] && pointSeq > 1 && rows[i - 1].main !== r.main){
+        // Interleaved pipelines warn; a non-pipeline row skipped
+        // in between does not (the previous pipeline point is
+        // still this group's, so the points are together).
+        if (isPipe[i] && pointSeq > 1 && prevPipeIdx[i] >= 0 &&
+            pipeKeys[prevPipeIdx[i]] !== pipeKeys[i]){
           check += "同一條管線的點沒有寫在一起；";
         }
-        if (isPipe[i] && i > 0 && rows[i - 1].main === r.main){
-          var px = xyzNumber(rows[i - 1].x), py = xyzNumber(rows[i - 1].y);
-          var pz = xyzNumber(rows[i - 1].z);
+        if (isPipe[i] && prevPipeIdx[i] >= 0 &&
+            pipeKeys[prevPipeIdx[i]] === pipeKeys[i]){
+          var px = xyzNumber(rows[prevPipeIdx[i]].x);
+          var py = xyzNumber(rows[prevPipeIdx[i]].y);
+          var pz = xyzNumber(rows[prevPipeIdx[i]].z);
           if (xn !== null && yn !== null && px !== null && py !== null &&
               Math.sqrt((xn - px) * (xn - px) + (yn - py) * (yn - py)) < 0.001){
             check += "與前一點坐標相同 (重複貼上？)；";
@@ -10416,7 +10534,7 @@
       else if (problems(plan()).length) notes.push("照片檔名有撞名或空白，下載照片前請先修（Excel 已先匯出）");
       say("實測點位 Excel 已下載（.xlsx）：共 " + result.rows.length +
         " 組、每一組在「輸入表」是一列，編號、ID、設施類型、類別碼、X(E)、Y(N)、Z(H)、施測方式、測量日期與遠照／近照／讀數檔名都填好了；" +
-        "點號順序照主檔名分組排序（第一組主檔名 1.1、1.2…，第二組 2.1、2.2…，只有管線有，非管線略過）、所有公式欄位都寫入快取值，Excel 2010 開啟也能完整呈現；測量紀錄、標案名稱留空，開啟 Excel 後再填。" +
+        "點號順序照主檔名分組排序（第一組主檔名 1.1、1.2、1.3、1.4，第二組 2.1、2.2、2.3，主檔名帶點號如 CE06-1～CE06-4 也算同一組、CE07-1 起算第二組；只有管線有，非管線略過）、所有公式欄位都寫入快取值，Excel 2010 開啟也能完整呈現；測量紀錄、標案名稱留空，開啟 Excel 後再填。" +
         (notes.length ? "注意：" + notes.join("；") + "。" : ""));
     }).catch(function(){
       state.busy = false; render();
@@ -11081,9 +11199,9 @@
       }).catch(function(){});
     }
     if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
-      navigator.serviceWorker.register("data:application/javascript;base64,LyogUGhvdG8gQmF0Y2ggUmVuYW1lIFRvb2wg4oCUIG9mZmxpbmUgY2FjaGUuCiAgIENhY2hlLWZpcnN0IGZvciB0aGUgdG9vbCBpdHNlbGYgc28gdGhlIGhvbWUtc2NyZWVuIGFwcCBvcGVucyB3aXRoCiAgIG5vIG5ldHdvcms7IHRoZSBwYWNraW5nIGxpYnJhcnkgaXMgY2FjaGVkIHRvbyAodGhlIHBhZ2UgYWxzbyBoYXMgYQogICBidWlsdC1pbiBaSVAgcGFja2VyLCBzbyBkb3dubG9hZHMgd29yayBldmVuIHdpdGhvdXQgaXQpLiAqLwp2YXIgQ0FDSEUgPSAicGhvdG8tcmVuYW1lLW9mZmxpbmUtdjMiOwp2YXIgQ09SRSA9IFsKICAiLi4vaW5kZXguaHRtbCIsCiAgIi4uLyIsCiAgIi4vbWFuaWZlc3Qud2VibWFuaWZlc3QiLAogICIuL2ljb24tMTkyLnBuZyIsCiAgIi4vaWNvbi01MTIucG5nIiwKICAiLi9pY29uLTE4MC5wbmciLAogICJodHRwczovL2NkbmpzLmNsb3VkZmxhcmUuY29tL2FqYXgvbGlicy9qc3ppcC8zLjEwLjEvanN6aXAubWluLmpzIiwKICAiaHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMC4xNC4xL2ZpcmViYXNlLWFwcC1jb21wYXQuanMiLAogICJodHRwczovL3d3dy5nc3RhdGljLmNvbS9maXJlYmFzZWpzLzEwLjE0LjEvZmlyZWJhc2UtZmlyZXN0b3JlLWNvbXBhdC5qcyIKXTsKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJpbnN0YWxsIiwgZnVuY3Rpb24gKGV2ZW50KSB7CiAgZXZlbnQud2FpdFVudGlsKAogICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGNhY2hlKSB7CiAgICAgIHJldHVybiBQcm9taXNlLmFsbChDT1JFLm1hcChmdW5jdGlvbiAodXJsKSB7CiAgICAgICAgcmV0dXJuIGNhY2hlLmFkZCh1cmwpLmNhdGNoKGZ1bmN0aW9uICgpIHsgLyogb25lIG1pc3MgaXMgZmluZSAqLyB9KTsKICAgICAgfSkpOwogICAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLnNraXBXYWl0aW5nKCk7IH0pCiAgKTsKfSk7CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiYWN0aXZhdGUiLCBmdW5jdGlvbiAoZXZlbnQpIHsKICBldmVudC53YWl0VW50aWwoCiAgICBjYWNoZXMua2V5cygpLnRoZW4oZnVuY3Rpb24gKGtleXMpIHsKICAgICAgcmV0dXJuIFByb21pc2UuYWxsKGtleXMubWFwKGZ1bmN0aW9uIChrZXkpIHsKICAgICAgICByZXR1cm4ga2V5ID09PSBDQUNIRSA/IG51bGwgOiBjYWNoZXMuZGVsZXRlKGtleSk7CiAgICAgIH0pKTsKICAgIH0pLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gc2VsZi5jbGllbnRzLmNsYWltKCk7IH0pCiAgKTsKfSk7CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiZmV0Y2giLCBmdW5jdGlvbiAoZXZlbnQpIHsKICBpZiAoZXZlbnQucmVxdWVzdC5tZXRob2QgIT09ICJHRVQiKSByZXR1cm47CiAgLyogRmlyZXN0b3JlIGxpdmUgc3luYyAobWVzc2FnZSBib2FyZCAvIHZpc2l0b3IgY291bnQpIG11c3QgZ28KICAgICBzdHJhaWdodCB0byB0aGUgbmV0d29yaywgbmV2ZXIgdGhyb3VnaCB0aGUgb2ZmbGluZSBjYWNoZS4gKi8KICB2YXIgaG9zdCA9ICIiOwogIHRyeSB7IGhvc3QgPSBuZXcgVVJMKGV2ZW50LnJlcXVlc3QudXJsKS5ob3N0bmFtZTsgfSBjYXRjaCAoZSkge30KICBpZiAoaG9zdCA9PT0gImZpcmVzdG9yZS5nb29nbGVhcGlzLmNvbSIgfHwgL1wuZ29vZ2xlYXBpc1wuY29tJC8udGVzdChob3N0KSkgcmV0dXJuOwogIGV2ZW50LnJlc3BvbmRXaXRoKAogICAgY2FjaGVzLm1hdGNoKGV2ZW50LnJlcXVlc3QsIHsgaWdub3JlU2VhcmNoOiB0cnVlIH0pLnRoZW4oZnVuY3Rpb24gKGhpdCkgewogICAgICB2YXIgbmV0d29yayA9IGZldGNoKGV2ZW50LnJlcXVlc3QpLnRoZW4oZnVuY3Rpb24gKHJlcykgewogICAgICAgIGlmIChyZXMgJiYgKHJlcy5vayB8fCByZXMudHlwZSA9PT0gIm9wYXF1ZSIpKSB7CiAgICAgICAgICB2YXIgY29weSA9IHJlcy5jbG9uZSgpOwogICAgICAgICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGNhY2hlKSB7CiAgICAgICAgICAgIGNhY2hlLnB1dChldmVudC5yZXF1ZXN0LCBjb3B5KS5jYXRjaChmdW5jdGlvbiAoKSB7fSk7CiAgICAgICAgICB9KTsKICAgICAgICB9CiAgICAgICAgcmV0dXJuIHJlczsKICAgICAgfSkuY2F0Y2goZnVuY3Rpb24gKCkgeyByZXR1cm4gaGl0OyB9KTsKICAgICAgLy8gUGFnZSBuYXZpZ2F0aW9uczogZnJlc2ggY29weSB3aGVuIG9ubGluZSwgY2FjaGUgd2hlbiBvZmZsaW5lLgogICAgICBpZiAoZXZlbnQucmVxdWVzdC5tb2RlID09PSAibmF2aWdhdGUiKSB7CiAgICAgICAgcmV0dXJuIG5ldHdvcmsudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICAgICAgICByZXR1cm4gcmVzIHx8IGNhY2hlcy5tYXRjaCgiLi4vaW5kZXguaHRtbCIsIHsgaWdub3JlU2VhcmNoOiB0cnVlIH0pOwogICAgICAgIH0pOwogICAgICB9CiAgICAgIHJldHVybiBoaXQgfHwgbmV0d29yazsKICAgIH0pCiAgKTsKfSk7Cg==", { scope: "./" })
+      navigator.serviceWorker.register("data:application/javascript;base64,LyogUGhvdG8gQmF0Y2ggUmVuYW1lIFRvb2wg4oCUIG9mZmxpbmUgY2FjaGUuCiAgIENhY2hlLWZpcnN0IGZvciB0aGUgdG9vbCBpdHNlbGYgc28gdGhlIGhvbWUtc2NyZWVuIGFwcCBvcGVucyB3aXRoCiAgIG5vIG5ldHdvcms7IHRoZSBwYWNraW5nIGxpYnJhcnkgaXMgY2FjaGVkIHRvbyAodGhlIHBhZ2UgYWxzbyBoYXMgYQogICBidWlsdC1pbiBaSVAgcGFja2VyLCBzbyBkb3dubG9hZHMgd29yayBldmVuIHdpdGhvdXQgaXQpLiAqLwp2YXIgQ0FDSEUgPSAicGhvdG8tcmVuYW1lLW9mZmxpbmUtdjQiOwp2YXIgQ09SRSA9IFsKICAiLi4vaW5kZXguaHRtbCIsCiAgIi4uLyIsCiAgIi4vbWFuaWZlc3Qud2VibWFuaWZlc3QiLAogICIuL2ljb24tMTkyLnBuZyIsCiAgIi4vaWNvbi01MTIucG5nIiwKICAiLi9pY29uLTE4MC5wbmciLAogICJodHRwczovL2NkbmpzLmNsb3VkZmxhcmUuY29tL2FqYXgvbGlicy9qc3ppcC8zLjEwLjEvanN6aXAubWluLmpzIiwKICAiaHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMC4xNC4xL2ZpcmViYXNlLWFwcC1jb21wYXQuanMiLAogICJodHRwczovL3d3dy5nc3RhdGljLmNvbS9maXJlYmFzZWpzLzEwLjE0LjEvZmlyZWJhc2UtZmlyZXN0b3JlLWNvbXBhdC5qcyIKXTsKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJpbnN0YWxsIiwgZnVuY3Rpb24gKGV2ZW50KSB7CiAgZXZlbnQud2FpdFVudGlsKAogICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGNhY2hlKSB7CiAgICAgIHJldHVybiBQcm9taXNlLmFsbChDT1JFLm1hcChmdW5jdGlvbiAodXJsKSB7CiAgICAgICAgcmV0dXJuIGNhY2hlLmFkZCh1cmwpLmNhdGNoKGZ1bmN0aW9uICgpIHsgLyogb25lIG1pc3MgaXMgZmluZSAqLyB9KTsKICAgICAgfSkpOwogICAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLnNraXBXYWl0aW5nKCk7IH0pCiAgKTsKfSk7CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiYWN0aXZhdGUiLCBmdW5jdGlvbiAoZXZlbnQpIHsKICBldmVudC53YWl0VW50aWwoCiAgICBjYWNoZXMua2V5cygpLnRoZW4oZnVuY3Rpb24gKGtleXMpIHsKICAgICAgcmV0dXJuIFByb21pc2UuYWxsKGtleXMubWFwKGZ1bmN0aW9uIChrZXkpIHsKICAgICAgICByZXR1cm4ga2V5ID09PSBDQUNIRSA/IG51bGwgOiBjYWNoZXMuZGVsZXRlKGtleSk7CiAgICAgIH0pKTsKICAgIH0pLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gc2VsZi5jbGllbnRzLmNsYWltKCk7IH0pCiAgKTsKfSk7CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiZmV0Y2giLCBmdW5jdGlvbiAoZXZlbnQpIHsKICBpZiAoZXZlbnQucmVxdWVzdC5tZXRob2QgIT09ICJHRVQiKSByZXR1cm47CiAgLyogRmlyZXN0b3JlIGxpdmUgc3luYyAobWVzc2FnZSBib2FyZCAvIHZpc2l0b3IgY291bnQpIG11c3QgZ28KICAgICBzdHJhaWdodCB0byB0aGUgbmV0d29yaywgbmV2ZXIgdGhyb3VnaCB0aGUgb2ZmbGluZSBjYWNoZS4gKi8KICB2YXIgaG9zdCA9ICIiOwogIHRyeSB7IGhvc3QgPSBuZXcgVVJMKGV2ZW50LnJlcXVlc3QudXJsKS5ob3N0bmFtZTsgfSBjYXRjaCAoZSkge30KICBpZiAoaG9zdCA9PT0gImZpcmVzdG9yZS5nb29nbGVhcGlzLmNvbSIgfHwgL1wuZ29vZ2xlYXBpc1wuY29tJC8udGVzdChob3N0KSkgcmV0dXJuOwogIGV2ZW50LnJlc3BvbmRXaXRoKAogICAgY2FjaGVzLm1hdGNoKGV2ZW50LnJlcXVlc3QsIHsgaWdub3JlU2VhcmNoOiB0cnVlIH0pLnRoZW4oZnVuY3Rpb24gKGhpdCkgewogICAgICB2YXIgbmV0d29yayA9IGZldGNoKGV2ZW50LnJlcXVlc3QpLnRoZW4oZnVuY3Rpb24gKHJlcykgewogICAgICAgIGlmIChyZXMgJiYgKHJlcy5vayB8fCByZXMudHlwZSA9PT0gIm9wYXF1ZSIpKSB7CiAgICAgICAgICB2YXIgY29weSA9IHJlcy5jbG9uZSgpOwogICAgICAgICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGNhY2hlKSB7CiAgICAgICAgICAgIGNhY2hlLnB1dChldmVudC5yZXF1ZXN0LCBjb3B5KS5jYXRjaChmdW5jdGlvbiAoKSB7fSk7CiAgICAgICAgICB9KTsKICAgICAgICB9CiAgICAgICAgcmV0dXJuIHJlczsKICAgICAgfSkuY2F0Y2goZnVuY3Rpb24gKCkgeyByZXR1cm4gaGl0OyB9KTsKICAgICAgLy8gUGFnZSBuYXZpZ2F0aW9uczogZnJlc2ggY29weSB3aGVuIG9ubGluZSwgY2FjaGUgd2hlbiBvZmZsaW5lLgogICAgICBpZiAoZXZlbnQucmVxdWVzdC5tb2RlID09PSAibmF2aWdhdGUiKSB7CiAgICAgICAgcmV0dXJuIG5ldHdvcmsudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICAgICAgICByZXR1cm4gcmVzIHx8IGNhY2hlcy5tYXRjaCgiLi4vaW5kZXguaHRtbCIsIHsgaWdub3JlU2VhcmNoOiB0cnVlIH0pOwogICAgICAgIH0pOwogICAgICB9CiAgICAgIHJldHVybiBoaXQgfHwgbmV0d29yazsKICAgIH0pCiAgKTsKfSk7Cg==", { scope: "./" })
         .catch(function(){
-          return navigator.serviceWorker.register("data:application/javascript;base64,LyogUGhvdG8gQmF0Y2ggUmVuYW1lIFRvb2wg4oCUIG9mZmxpbmUgY2FjaGUuCiAgIENhY2hlLWZpcnN0IGZvciB0aGUgdG9vbCBpdHNlbGYgc28gdGhlIGhvbWUtc2NyZWVuIGFwcCBvcGVucyB3aXRoCiAgIG5vIG5ldHdvcms7IHRoZSBwYWNraW5nIGxpYnJhcnkgaXMgY2FjaGVkIHRvbyAodGhlIHBhZ2UgYWxzbyBoYXMgYQogICBidWlsdC1pbiBaSVAgcGFja2VyLCBzbyBkb3dubG9hZHMgd29yayBldmVuIHdpdGhvdXQgaXQpLiAqLwp2YXIgQ0FDSEUgPSAicGhvdG8tcmVuYW1lLW9mZmxpbmUtdjMiOwp2YXIgQ09SRSA9IFsKICAiLi4vaW5kZXguaHRtbCIsCiAgIi4uLyIsCiAgIi4vbWFuaWZlc3Qud2VibWFuaWZlc3QiLAogICIuL2ljb24tMTkyLnBuZyIsCiAgIi4vaWNvbi01MTIucG5nIiwKICAiLi9pY29uLTE4MC5wbmciLAogICJodHRwczovL2NkbmpzLmNsb3VkZmxhcmUuY29tL2FqYXgvbGlicy9qc3ppcC8zLjEwLjEvanN6aXAubWluLmpzIiwKICAiaHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMC4xNC4xL2ZpcmViYXNlLWFwcC1jb21wYXQuanMiLAogICJodHRwczovL3d3dy5nc3RhdGljLmNvbS9maXJlYmFzZWpzLzEwLjE0LjEvZmlyZWJhc2UtZmlyZXN0b3JlLWNvbXBhdC5qcyIKXTsKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJpbnN0YWxsIiwgZnVuY3Rpb24gKGV2ZW50KSB7CiAgZXZlbnQud2FpdFVudGlsKAogICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGNhY2hlKSB7CiAgICAgIHJldHVybiBQcm9taXNlLmFsbChDT1JFLm1hcChmdW5jdGlvbiAodXJsKSB7CiAgICAgICAgcmV0dXJuIGNhY2hlLmFkZCh1cmwpLmNhdGNoKGZ1bmN0aW9uICgpIHsgLyogb25lIG1pc3MgaXMgZmluZSAqLyB9KTsKICAgICAgfSkpOwogICAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLnNraXBXYWl0aW5nKCk7IH0pCiAgKTsKfSk7CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiYWN0aXZhdGUiLCBmdW5jdGlvbiAoZXZlbnQpIHsKICBldmVudC53YWl0VW50aWwoCiAgICBjYWNoZXMua2V5cygpLnRoZW4oZnVuY3Rpb24gKGtleXMpIHsKICAgICAgcmV0dXJuIFByb21pc2UuYWxsKGtleXMubWFwKGZ1bmN0aW9uIChrZXkpIHsKICAgICAgICByZXR1cm4ga2V5ID09PSBDQUNIRSA/IG51bGwgOiBjYWNoZXMuZGVsZXRlKGtleSk7CiAgICAgIH0pKTsKICAgIH0pLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gc2VsZi5jbGllbnRzLmNsYWltKCk7IH0pCiAgKTsKfSk7CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiZmV0Y2giLCBmdW5jdGlvbiAoZXZlbnQpIHsKICBpZiAoZXZlbnQucmVxdWVzdC5tZXRob2QgIT09ICJHRVQiKSByZXR1cm47CiAgLyogRmlyZXN0b3JlIGxpdmUgc3luYyAobWVzc2FnZSBib2FyZCAvIHZpc2l0b3IgY291bnQpIG11c3QgZ28KICAgICBzdHJhaWdodCB0byB0aGUgbmV0d29yaywgbmV2ZXIgdGhyb3VnaCB0aGUgb2ZmbGluZSBjYWNoZS4gKi8KICB2YXIgaG9zdCA9ICIiOwogIHRyeSB7IGhvc3QgPSBuZXcgVVJMKGV2ZW50LnJlcXVlc3QudXJsKS5ob3N0bmFtZTsgfSBjYXRjaCAoZSkge30KICBpZiAoaG9zdCA9PT0gImZpcmVzdG9yZS5nb29nbGVhcGlzLmNvbSIgfHwgL1wuZ29vZ2xlYXBpc1wuY29tJC8udGVzdChob3N0KSkgcmV0dXJuOwogIGV2ZW50LnJlc3BvbmRXaXRoKAogICAgY2FjaGVzLm1hdGNoKGV2ZW50LnJlcXVlc3QsIHsgaWdub3JlU2VhcmNoOiB0cnVlIH0pLnRoZW4oZnVuY3Rpb24gKGhpdCkgewogICAgICB2YXIgbmV0d29yayA9IGZldGNoKGV2ZW50LnJlcXVlc3QpLnRoZW4oZnVuY3Rpb24gKHJlcykgewogICAgICAgIGlmIChyZXMgJiYgKHJlcy5vayB8fCByZXMudHlwZSA9PT0gIm9wYXF1ZSIpKSB7CiAgICAgICAgICB2YXIgY29weSA9IHJlcy5jbG9uZSgpOwogICAgICAgICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGNhY2hlKSB7CiAgICAgICAgICAgIGNhY2hlLnB1dChldmVudC5yZXF1ZXN0LCBjb3B5KS5jYXRjaChmdW5jdGlvbiAoKSB7fSk7CiAgICAgICAgICB9KTsKICAgICAgICB9CiAgICAgICAgcmV0dXJuIHJlczsKICAgICAgfSkuY2F0Y2goZnVuY3Rpb24gKCkgeyByZXR1cm4gaGl0OyB9KTsKICAgICAgLy8gUGFnZSBuYXZpZ2F0aW9uczogZnJlc2ggY29weSB3aGVuIG9ubGluZSwgY2FjaGUgd2hlbiBvZmZsaW5lLgogICAgICBpZiAoZXZlbnQucmVxdWVzdC5tb2RlID09PSAibmF2aWdhdGUiKSB7CiAgICAgICAgcmV0dXJuIG5ldHdvcmsudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICAgICAgICByZXR1cm4gcmVzIHx8IGNhY2hlcy5tYXRjaCgiLi4vaW5kZXguaHRtbCIsIHsgaWdub3JlU2VhcmNoOiB0cnVlIH0pOwogICAgICAgIH0pOwogICAgICB9CiAgICAgIHJldHVybiBoaXQgfHwgbmV0d29yazsKICAgIH0pCiAgKTsKfSk7Cg==");
+          return navigator.serviceWorker.register("data:application/javascript;base64,LyogUGhvdG8gQmF0Y2ggUmVuYW1lIFRvb2wg4oCUIG9mZmxpbmUgY2FjaGUuCiAgIENhY2hlLWZpcnN0IGZvciB0aGUgdG9vbCBpdHNlbGYgc28gdGhlIGhvbWUtc2NyZWVuIGFwcCBvcGVucyB3aXRoCiAgIG5vIG5ldHdvcms7IHRoZSBwYWNraW5nIGxpYnJhcnkgaXMgY2FjaGVkIHRvbyAodGhlIHBhZ2UgYWxzbyBoYXMgYQogICBidWlsdC1pbiBaSVAgcGFja2VyLCBzbyBkb3dubG9hZHMgd29yayBldmVuIHdpdGhvdXQgaXQpLiAqLwp2YXIgQ0FDSEUgPSAicGhvdG8tcmVuYW1lLW9mZmxpbmUtdjQiOwp2YXIgQ09SRSA9IFsKICAiLi4vaW5kZXguaHRtbCIsCiAgIi4uLyIsCiAgIi4vbWFuaWZlc3Qud2VibWFuaWZlc3QiLAogICIuL2ljb24tMTkyLnBuZyIsCiAgIi4vaWNvbi01MTIucG5nIiwKICAiLi9pY29uLTE4MC5wbmciLAogICJodHRwczovL2NkbmpzLmNsb3VkZmxhcmUuY29tL2FqYXgvbGlicy9qc3ppcC8zLjEwLjEvanN6aXAubWluLmpzIiwKICAiaHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMC4xNC4xL2ZpcmViYXNlLWFwcC1jb21wYXQuanMiLAogICJodHRwczovL3d3dy5nc3RhdGljLmNvbS9maXJlYmFzZWpzLzEwLjE0LjEvZmlyZWJhc2UtZmlyZXN0b3JlLWNvbXBhdC5qcyIKXTsKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJpbnN0YWxsIiwgZnVuY3Rpb24gKGV2ZW50KSB7CiAgZXZlbnQud2FpdFVudGlsKAogICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGNhY2hlKSB7CiAgICAgIHJldHVybiBQcm9taXNlLmFsbChDT1JFLm1hcChmdW5jdGlvbiAodXJsKSB7CiAgICAgICAgcmV0dXJuIGNhY2hlLmFkZCh1cmwpLmNhdGNoKGZ1bmN0aW9uICgpIHsgLyogb25lIG1pc3MgaXMgZmluZSAqLyB9KTsKICAgICAgfSkpOwogICAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLnNraXBXYWl0aW5nKCk7IH0pCiAgKTsKfSk7CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiYWN0aXZhdGUiLCBmdW5jdGlvbiAoZXZlbnQpIHsKICBldmVudC53YWl0VW50aWwoCiAgICBjYWNoZXMua2V5cygpLnRoZW4oZnVuY3Rpb24gKGtleXMpIHsKICAgICAgcmV0dXJuIFByb21pc2UuYWxsKGtleXMubWFwKGZ1bmN0aW9uIChrZXkpIHsKICAgICAgICByZXR1cm4ga2V5ID09PSBDQUNIRSA/IG51bGwgOiBjYWNoZXMuZGVsZXRlKGtleSk7CiAgICAgIH0pKTsKICAgIH0pLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gc2VsZi5jbGllbnRzLmNsYWltKCk7IH0pCiAgKTsKfSk7CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiZmV0Y2giLCBmdW5jdGlvbiAoZXZlbnQpIHsKICBpZiAoZXZlbnQucmVxdWVzdC5tZXRob2QgIT09ICJHRVQiKSByZXR1cm47CiAgLyogRmlyZXN0b3JlIGxpdmUgc3luYyAobWVzc2FnZSBib2FyZCAvIHZpc2l0b3IgY291bnQpIG11c3QgZ28KICAgICBzdHJhaWdodCB0byB0aGUgbmV0d29yaywgbmV2ZXIgdGhyb3VnaCB0aGUgb2ZmbGluZSBjYWNoZS4gKi8KICB2YXIgaG9zdCA9ICIiOwogIHRyeSB7IGhvc3QgPSBuZXcgVVJMKGV2ZW50LnJlcXVlc3QudXJsKS5ob3N0bmFtZTsgfSBjYXRjaCAoZSkge30KICBpZiAoaG9zdCA9PT0gImZpcmVzdG9yZS5nb29nbGVhcGlzLmNvbSIgfHwgL1wuZ29vZ2xlYXBpc1wuY29tJC8udGVzdChob3N0KSkgcmV0dXJuOwogIGV2ZW50LnJlc3BvbmRXaXRoKAogICAgY2FjaGVzLm1hdGNoKGV2ZW50LnJlcXVlc3QsIHsgaWdub3JlU2VhcmNoOiB0cnVlIH0pLnRoZW4oZnVuY3Rpb24gKGhpdCkgewogICAgICB2YXIgbmV0d29yayA9IGZldGNoKGV2ZW50LnJlcXVlc3QpLnRoZW4oZnVuY3Rpb24gKHJlcykgewogICAgICAgIGlmIChyZXMgJiYgKHJlcy5vayB8fCByZXMudHlwZSA9PT0gIm9wYXF1ZSIpKSB7CiAgICAgICAgICB2YXIgY29weSA9IHJlcy5jbG9uZSgpOwogICAgICAgICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGNhY2hlKSB7CiAgICAgICAgICAgIGNhY2hlLnB1dChldmVudC5yZXF1ZXN0LCBjb3B5KS5jYXRjaChmdW5jdGlvbiAoKSB7fSk7CiAgICAgICAgICB9KTsKICAgICAgICB9CiAgICAgICAgcmV0dXJuIHJlczsKICAgICAgfSkuY2F0Y2goZnVuY3Rpb24gKCkgeyByZXR1cm4gaGl0OyB9KTsKICAgICAgLy8gUGFnZSBuYXZpZ2F0aW9uczogZnJlc2ggY29weSB3aGVuIG9ubGluZSwgY2FjaGUgd2hlbiBvZmZsaW5lLgogICAgICBpZiAoZXZlbnQucmVxdWVzdC5tb2RlID09PSAibmF2aWdhdGUiKSB7CiAgICAgICAgcmV0dXJuIG5ldHdvcmsudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICAgICAgICByZXR1cm4gcmVzIHx8IGNhY2hlcy5tYXRjaCgiLi4vaW5kZXguaHRtbCIsIHsgaWdub3JlU2VhcmNoOiB0cnVlIH0pOwogICAgICAgIH0pOwogICAgICB9CiAgICAgIHJldHVybiBoaXQgfHwgbmV0d29yazsKICAgIH0pCiAgKTsKfSk7Cg==");
         })
         .catch(function(){ /* cache above + built-in packer still cover offline */ });
     }
@@ -15458,7 +15576,7 @@ loadAdminData();
     "測量日期": "Survey date",
     "用每組第 1 張照片的拍攝／截圖日期（西元/月/日）、": " uses each group's first photo's taken/screenshot date (yyyy/mm/dd), ",
     "遠照／近照／測量坐標讀數": "far / near / reading photos",
-    "＝每組第 1／2／3 張改名後的檔名；點號順序照主檔名分組排序（第一組主檔名 1.1、1.2…，第二組 2.1、2.2…，只有管線有，中間不是管線的略過留空、排序照順序接下去）；所有公式欄位都寫入快取值，Excel 2010 開啟也能完整呈現每一欄，不重算也看得到。": " are the renamed filenames of photos 1/2/3 in each group; point order is numbered by main-name group (first main name 1.1, 1.2…, second 2.1, 2.2…; pipelines only, non-pipeline rows in between are skipped and left blank while the sequence continues in order), and every formula column carries its cached value so Excel 2010 shows all columns fully even without recalculating. ",
+    "＝每組第 1／2／3 張改名後的檔名；點號順序照主檔名分組排序（第一組主檔名 1.1、1.2、1.3、1.4，第二組 2.1、2.2、2.3；主檔名本身帶點號如 CE06-1、CE06-2、CE06-3、CE06-4 也算同一組主檔名，CE07-1 起算第二組；只有管線有，中間不是管線的略過留空、排序照順序接下去）；所有公式欄位都寫入快取值，Excel 2010 開啟也能完整呈現每一欄，不重算也看得到。": " are the renamed filenames of photos 1/2/3 in each group; point order is numbered by main-name group (first main name 1.1, 1.2, 1.3, 1.4, second 2.1, 2.2, 2.3; main names that already carry the point number, like CE06-1, CE06-2, CE06-3, CE06-4, count as one main-name group, with CE07-1 starting the second group; pipelines only, non-pipeline rows in between are skipped and left blank while the sequence continues in order), and every formula column carries its cached value so Excel 2010 shows all columns fully even without recalculating. ",
     "按「匯入 XYZ 檔案」選 .txt、.csv 或 .xlsx（逗號、空白、Tab 分隔都可以，欄位順序不同也能自己指定哪一欄是編號、X、Y、Z；有標題列會自動認），匯入後照編號（主檔名）或 ID（主檔名-中綴）自動對到每一組（選「按照原檔名」時，組內每一張的原檔名含副檔名、改名後檔名也都能對），X(E)、Y(N)、Z(H) 直接填入匯出的 Excel；沒對到的會列在上方清單，可以直接改編號或坐標，展開某一組也能手動改該組的 XYZ。匯入的 XYZ 會自動保存。測量紀錄、標案名稱留空，匯出後在 Excel 裡填。": "Tap “Import XYZ file” and pick a .txt, .csv or .xlsx (comma, space or tab separated; any column order works because you assign which column is the number, X, Y and Z, and a header row is recognised automatically). Rows then match each group by number (main name) or ID (main name-infix) (with “Use original filename”, any photo's original filename with its extension, or the renamed filename, can match too), and X(E), Y(N), Z(H) are filled straight into the exported Excel. Unmatched rows are listed above and can be edited directly; expand a group to edit its XYZ by hand. Imported XYZ auto-saves. Survey record and project name stay blank to fill in Excel.",
     "：預覽上方「實測點位 Excel」可以一鍵把設施類型套用到全部組，展開某一組後也能在組名下方自己搜尋、選擇設施類型（類別碼自動帶出）；按「下載實測點位 Excel」會照範本匯出 .xlsx（使用說明、專案設定、類別碼總表、輸入表、實測點位資料表都在，原公式保留），每一組照片在「輸入表」是一列，編號、ID、設施類型、施測方式、測量日期與遠照／近照／讀數檔名都自動填好。按「匯入 XYZ 檔案」可選 .txt、.csv 或 .xlsx（逗號、空白、Tab 分隔都可以，欄位順序不同也能自己指定哪一欄是編號、X、Y、Z，有標題列會自動認），匯入後照編號（主檔名）或 ID（主檔名-中綴）自動對到每一組（選「按照原檔名」時，組內每一張的原檔名含副檔名、改名後檔名也都能對），X(E)、Y(N)、Z(H) 直接填入 Excel，不用再手填；沒對到的會列出來，可以直接改編號或坐標，展開某一組也能手動改該組的 XYZ，匯入的 XYZ 會自動保存。": ": in the preview, apply one facility type to all groups at once, or expand a group and search and pick its facility type under the group heading (category code follows automatically). “Download survey-point Excel” exports the template .xlsx (all 5 sheets, original formulas kept), one input-sheet row per group with number, ID, facility type, survey method, date and far/near/reading filenames filled in. “Import XYZ file” accepts .txt, .csv or .xlsx (comma, space or tab separated; any column order works because you assign which column is the number, X, Y and Z, and a header row is recognised automatically); rows match each group by number (main name) or ID (main name-infix) (with “Use original filename”, any photo's original filename with its extension, or the renamed filename, can match too) and X(E), Y(N), Z(H) are filled into the Excel for you. Unmatched rows are listed and editable, each group's XYZ can be edited by hand when expanded, and imported XYZ auto-saves.",
     "先在下拉選單選一個設施類型，再按「套用到全部組」。": "Pick a facility type in the dropdown first, then tap “Apply to all groups”.",
@@ -15822,10 +15940,10 @@ loadAdminData();
     [/^測量日期 (.+)$/, "Date $1"],
     [/^已把「(.+)」（類別碼 (\d+)）套用到全部 (\d+) 組。$/, "Applied “$1” (code $2) to all $3 groups."],
     [/^已把設施類型「(.+)」（類別碼 (\d+)）套用到全部 (\d+) 組，每一組旁邊還可以自己改。$/, "Facility type “$1” (code $2) applied to all $3 groups; each group can still be changed beside its heading."],
-    [/^實測點位 Excel 已下載（\.xlsx）：共 (\d+) 組、每一組在「輸入表」是一列，編號、ID、設施類型、類別碼、X\(E\)、Y\(N\)、Z\(H\)、施測方式、測量日期與遠照／近照／讀數檔名都填好了；點號順序照主檔名分組排序（第一組主檔名 1.1、1.2…，第二組 2.1、2.2…，只有管線有，非管線略過）、所有公式欄位都寫入快取值，Excel 2010 開啟也能完整呈現；測量紀錄、標案名稱留空，開啟 Excel 後再填。(.*)$/,
+    [/^實測點位 Excel 已下載（\.xlsx）：共 (\d+) 組、每一組在「輸入表」是一列，編號、ID、設施類型、類別碼、X\(E\)、Y\(N\)、Z\(H\)、施測方式、測量日期與遠照／近照／讀數檔名都填好了；點號順序照主檔名分組排序（第一組主檔名 1.1、1.2、1.3、1.4，第二組 2.1、2.2、2.3，主檔名帶點號如 CE06-1～CE06-4 也算同一組、CE07-1 起算第二組；只有管線有，非管線略過）、所有公式欄位都寫入快取值，Excel 2010 開啟也能完整呈現；測量紀錄、標案名稱留空，開啟 Excel 後再填。(.*)$/,
       function(_, groups, rest){
         return "Survey-point Excel downloaded (.xlsx): " + groups +
-          " groups, one input-sheet row each, with number, ID, facility type, code, X(E), Y(N), Z(H), survey method, date and far/near/reading filenames filled in; point order is numbered by main-name group (first main name 1.1, 1.2…, second 2.1, 2.2…; pipelines only, non-pipelines skipped) and every formula column carries its cached value, so Excel 2010 shows the whole file; survey record and project name stay blank to fill in Excel. " +
+          " groups, one input-sheet row each, with number, ID, facility type, code, X(E), Y(N), Z(H), survey method, date and far/near/reading filenames filled in; point order is numbered by main-name group (first main name 1.1, 1.2, 1.3, 1.4, second 2.1, 2.2, 2.3; main names carrying the point number, like CE06-1 to CE06-4, count as one group and CE07-1 starts the second; pipelines only, non-pipelines skipped) and every formula column carries its cached value, so Excel 2010 shows the whole file; survey record and project name stay blank to fill in Excel. " +
           rest.replace(/(\d+) 組沒有完整 XYZ，X、Y、Z 留空（Excel「檢查」欄會提醒缺坐標）/g,
               "$1 group(s) without complete XYZ, X/Y/Z left blank (the Excel check column flags missing coordinates)")
             .replace(/(\d+) 組還沒選設施類型（Excel「檢查」欄會提醒）/g,
