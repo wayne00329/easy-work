@@ -2781,24 +2781,24 @@
     </div>
     <p class="admin-sub">一人一碼的管理總覽：一組邀請碼只能綁定一台裝置，用過就失效。有人拿用過的邀請碼再試，會記在下面的「重複試用紀錄」，對照這組碼原本給誰，就知道有沒有外流。</p>
     <div class="admin-alert wait" id="adminLeakAlert" role="status">外流警示讀取中…</div>
-    <div class="admin-notify" aria-label="綁定與留言通知">
+    <div class="admin-notify" aria-label="管理通知">
       <div class="admin-notify-head">
         <b>通知 <span class="unread" id="adminNotifyUnread" hidden></span></b>
         <button class="btn small" type="button" id="adminNotifyReadAllBtn" hidden>全部標為已讀</button>
         <label class="switch">
           <input type="checkbox" id="adminNotifyToggle">
           <span class="track" aria-hidden="true"></span>
-          <span>有人綁定 / 留言時通知我</span>
+          <span>事件通知（綁定、留言、外流、到期、異常、管理操作）</span>
         </label>
       </div>
       <ul class="admin-notify-list" id="adminNotifyList" hidden></ul>
-      <p class="admin-notify-empty" id="adminNotifyEmpty" hidden>目前沒有通知。有人用新邀請碼綁定裝置、或有人在留言板留言，這裡會跳出未讀通知，點一下就跳到對應的列表。</p>
+      <p class="admin-notify-empty" id="adminNotifyEmpty" hidden>目前沒有通知。有人綁定裝置、留言、邀請碼被重複試用（外流警示）、邀請碼快到期、裝置用量異常，或做了停用 / 黑名單 / 備份等管理操作，這裡都會留下通知，點一下跳到對應列表。</p>
     </div>
 
     <section class="admin-card" id="adminLineCard" aria-label="LINE 通知設定">
       <h2>LINE 通知</h2>
       <p class="line-state off" id="adminLineState">尚未設定 LINE 通知</p>
-      <p class="sub">設定好之後，有人用新邀請碼綁定、或有人留言，就會透過 LINE 通知你，不用一直開管理畫面看。LINE Notify 已在 2025 年 3 月 31 日結束服務，現在要用 LINE 官方帳號（Messaging API）。用 Webhook 中繼並開啟下面「即時通知」時，綁定或留言發生的當下就會送到你的 LINE，管理畫面沒開也一樣；沒開即時通知時，則由開啟管理畫面的裝置送出、下次打開時補送。Channel access token 只存在這台裝置，不會上傳；即時通知只會把 Webhook 網址存到 Firebase（拿到工具的人理論上看得到這個網址，可能被拿來亂發訊息到你的 LINE，中繼端建議加檢查來源）。</p>
+      <p class="sub">設定好之後，有人綁定、留言、邀請碼被重複試用（外流警示）、邀請碼快到期、裝置用量異常，以及停用 / 黑名單 / 備份等管理操作，都會透過 LINE 通知你，不用一直開管理畫面看。LINE Notify 已在 2025 年 3 月 31 日結束服務，現在要用 LINE 官方帳號（Messaging API）。用 Webhook 中繼並開啟下面「即時通知」時，綁定、留言與外流警示發生的當下就送到你的 LINE，管理畫面沒開也一樣；邀請碼快到期與裝置用量異常在開啟管理畫面檢查到時送出（同一件事只通知一次），管理操作在操作當下送出。沒開即時通知時，全部由開啟管理畫面的裝置送出、下次打開時補送。Channel access token 只存在這台裝置，不會上傳；即時通知只會把 Webhook 網址存到 Firebase（拿到工具的人理論上看得到這個網址，可能被拿來亂發訊息到你的 LINE，中繼端建議加檢查來源）。</p>
       <label class="admin-field-label" for="adminLineMethod">通知方式</label>
       <div class="admin-form-row" style="margin-top:0">
         <select id="adminLineMethod" aria-label="LINE 通知方式" style="flex:1 1 240px">
@@ -2831,7 +2831,7 @@
         <label class="switch" id="adminLineInstantWrap">
           <input type="checkbox" id="adminLineInstantToggle">
           <span class="track" aria-hidden="true"></span>
-          <span>即時通知（綁定 / 留言當下就送，管理畫面沒開也即時；需 Webhook 中繼）</span>
+          <span>即時通知（綁定 / 留言 / 外流警示當下就送，管理畫面沒開也即時；需 Webhook 中繼）</span>
         </label>
         <span style="flex:1"></span>
         <button class="btn" type="button" id="adminLineTestBtn">送測試通知</button>
@@ -3043,7 +3043,7 @@
       </details>
     </section>
 
-    <section class="admin-card" aria-label="重複試用紀錄">
+    <section class="admin-card" id="adminAttemptsCard" aria-label="重複試用紀錄">
       <h2>重複試用紀錄</h2>
       <p class="sub">已經用過的邀請碼又被拿來試，就會記在這裡。次數多、或試的裝置不是原本綁定的那台，就代表這組碼可能外流了。</p>
       <ul class="admin-list" id="adminAttemptList"></ul>
@@ -11941,7 +11941,8 @@
   /* ----- instant LINE notification from the actor's device -----
   When the admin enables 即時通知， the webhook relay URL is stored
   in settings/line_notify and the device that just bound / posted
-  a message pings it immediately, so the admin's LINE gets the
+  a message / re-tried a used code pings it immediately, so the
+  admin's LINE gets the
   notice even with the admin screen closed. Fire-and-forget: a
   failed ping never blocks binding or posting. The channel token
   itself is never stored in Firestore. */
@@ -11980,7 +11981,7 @@
       send(lineInstantCache);
     }).catch(function(){});
   }
-  function logCodeAttempt(code){
+  function logCodeAttempt(code, info){
     if (!firebaseDb) return;
     firebaseDb.collection("code_attempts").add({
       code: code,
@@ -11988,6 +11989,25 @@
       attemptedAt: firebase.firestore.FieldValue.serverTimestamp(),
       at: Date.now()
     }).catch(function(){ /* the log must never block the message */ });
+    /* Leak alert: ping the admin's LINE right away (instant mode).
+    Throttled per code on this device so hammering the gate does
+    not flood the admin; every attempt is still logged above and
+    shows in the admin screen. */
+    var key = "photo-rename-leak-notify-v1";
+    var last = loadJson(key, {});
+    if (!last || typeof last !== "object") last = {};
+    var now = Date.now();
+    if (last[code] && now - last[code] < 10 * 60 * 1000) return;
+    last[code] = now;
+    Object.keys(last).forEach(function(k){
+      if (now - last[k] > 86400000) delete last[k];
+    });
+    saveJson(key, last);
+    var who = info && (info.issuedTo || info.usedBy)
+      ? "（原本給「" + (info.issuedTo || "未填") + "」" +
+        (info.usedBy ? "，已被「" + info.usedBy + "」綁定" : "") + "）" : "";
+    notifyLineInstant("⚠ 外流警示：邀請碼 " + code + " 被重複試用" + who +
+      "，這組碼可能已外流，請到管理畫面查看。");
   }
   function gateReady(){
     if (!navigator.onLine){
@@ -12040,7 +12060,7 @@
       }
       var d = doc.data() || {};
       if (d.status === "used"){
-        logCodeAttempt(code);
+        logCodeAttempt(code, d);
         logCodeFailure(code, "used");
         setGateStatus("邀請碼已使用過：一組邀請碼只能綁定一台裝置，這組已經被用掉了。請向管理員要一組屬於你的新邀請碼。" +
           codeFailureSuffix(recordCodeFailure()), "err");
@@ -12657,14 +12677,17 @@
         ? prev.reduce(function(s, n){ return s + n; }, 0) / prev.length : 0;
       if (avg > 0 && t.photos >= 50 && t.photos > avg * 5){
         found.push({ deviceId: devId, name: entry.name, atMs: t.lastMs,
+          kind: "surge",
           reason: "單日用量暴增：平常一天約 " + Math.round(avg) +
             " 張，今天已 " + t.photos + " 張（超過平常 5 倍）" });
       } else if (!prev.length && t.photos >= 500){
         found.push({ deviceId: devId, name: entry.name, atMs: t.lastMs,
+          kind: "high",
           reason: "單日用量異常高：沒有平常紀錄，今天已 " + t.photos + " 張" });
       }
       if ((t.nightPhotos || 0) >= 100){
         found.push({ deviceId: devId, name: entry.name, atMs: t.lastMs,
+          kind: "night",
           reason: "半夜大量使用：今天 0 點到 5 點下載了 " + t.nightPhotos + " 張" });
       }
     });
@@ -12684,7 +12707,7 @@
             return d.deviceId === devId;
           })[0];
           found.push({ deviceId: devId, name: dev ? dev.name : "",
-            atMs: times[i],
+            atMs: times[i], kind: "fails",
             reason: "短時間重複試錯邀請碼：1 小時內試錯 " + inHour + " 次" });
           break;
         }
@@ -12705,6 +12728,14 @@
         "<button class=\"btn small danger-solid\" type=\"button\" " +
         "data-anomaly-disable=\"" + i + "\">一鍵停用這台裝置</button></div></li>";
     }).join("");
+    /* Notify once per device / kind / day, so re-opening the admin
+    screen does not re-send the same anomaly. */
+    found.forEach(function(a){
+      pushAlertOnce("anomaly:" + a.deviceId + ":" + (a.kind || "usage") + ":" +
+        dateKeyOf(new Date(a.atMs || Date.now())), "anomaly",
+        "⚠ 裝置用量異常：「" + (a.name || "未填名字") + "」" + a.reason + "。",
+        "adminAnomalyCard");
+    });
   }
   function renderMaintenanceState(){
     var on = adminCache.maintenance;
@@ -12713,6 +12744,22 @@
       ? "目前：暫停使用中（全部人進不去）"
       : "目前：正常開放使用";
     $("adminMaintenanceState").style.color = on ? "var(--danger)" : "";
+  }
+  /* Invite codes expiring within a day (still unused): notify
+  once per code + expiry time. Runs after each admin data load
+  and every 30 minutes while the page stays open. The code itself
+  is masked in the notice because it is still usable. */
+  function checkExpiryNotifications(){
+    if (!adminCache.loaded) return;
+    adminCache.codes.forEach(function(c){
+      if (codeState(c) !== "soon") return;
+      var hrs = Math.max(1, Math.round((c.expiresMs - Date.now()) / 3600000));
+      pushAlertOnce("expiry:" + c.code + ":" + c.expiresMs, "expiry",
+        "⏰ 邀請碼快到期：給「" + (c.issuedTo || "未填") + "」的邀請碼 " +
+        c.code.slice(0, 4) + "-•••• 剩約 " + hrs + " 小時到期（" +
+        fmtAdminTime(c.expiresMs) + "），還沒被使用。",
+        "adminCodesCard");
+    });
   }
   function renderAllAdmin(){
     renderAdminCodesDevicesAttempts();
@@ -12724,6 +12771,7 @@
     renderUsageStats();
     renderAnomaly();
     renderMaintenanceState();
+    checkExpiryNotifications();
   }
 
   function loadAdminData(){
@@ -12945,6 +12993,8 @@
         disabledAtMillis: Date.now()
       }), 15000).then(function(){
         setAdminStatus("邀請碼 " + code + " 已停用，不能再用來綁定。", "info");
+        pushAdminOpNotification("已停用邀請碼 " + code + "（給「" +
+          (c.issuedTo || "未填") + "」）", "adminCodesCard");
         loadAdminData();
       }).catch(function(err){ adminWriteError("停用邀請碼", err); });
     });
@@ -12963,6 +13013,8 @@
       withTimeout(batch.commit(), 15000).then(function(){
         setAdminStatus("已解除「" + (dev.name || "未填名字") +
           "」這台裝置的綁定，它下次打開要重新輸邀請碼。", "info");
+        pushAdminOpNotification("已停用「" + (dev.name || "未填名字") +
+          "」這台裝置（解除綁定）", "adminDevicesCard");
         loadAdminData();
         if (done) done(true);
       }).catch(function(err){
@@ -12971,7 +13023,7 @@
       });
     });
   }
-  function addToBlacklist(type, value){
+  function addToBlacklist(type, value, silent){
     var exists = adminCache.blacklist.some(function(b){
       return b.type === type && b.value === value;
     });
@@ -12986,6 +13038,9 @@
     }), 15000).then(function(){
       setAdminStatus("已把" + (type === "name" ? "名字" : "裝置") + "「" + value +
         "」加入黑名單，之後就算有新邀請碼也進不去。", "info");
+      if (!silent)
+        pushAdminOpNotification("已把" + (type === "name" ? "名字" : "裝置") +
+          "「" + value + "」加入黑名單", "adminBlacklistCard");
       loadAdminData();
       return true;
     }).catch(function(err){
@@ -13064,6 +13119,10 @@
         "）：把工具連結和邀請碼分開傳給他，他第一次打開輸入這組碼、填名字就綁定成功，之後不用再輸。這組碼只能用一次。";
       $("adminGenResult").className = "admin-gen-result show";
       $("adminIssuedTo").value = "";
+      pushAdminOpNotification("已產生一組邀請碼給「" + issuedTo + "」（" +
+        tierLabel(tier) + "，" +
+        (expiryDays > 0 ? "有效期限 " + expiryDays + " 天" : "永不過期") + "）",
+        "adminCodesCard");
       loadAdminData();
     }).catch(function(err){
       setAdminStatus(err && err.code === "permission-denied"
@@ -13236,6 +13295,9 @@
         "連結只顯示這一次，請馬上複製。";
       $("adminTempResult").className = "admin-gen-result show";
       $("adminTempLabel").value = "";
+      pushAdminOpNotification("已產生一組臨時連結" +
+        (label ? "給「" + label + "」" : "") + "（" +
+        fmtRemainingText(minutes * 60000) + "）", "adminTempCard");
       loadAdminData();
     }).catch(function(err){
       setAdminStatus(err && err.code === "permission-denied"
@@ -13262,6 +13324,8 @@
         revokedAtMillis: Date.now()
       }), 15000).then(function(){
         setAdminStatus("臨時連結已提前停用，馬上失效。", "info");
+        pushAdminOpNotification("已提前停用臨時連結" +
+          (t.label ? "（給「" + t.label + "」）" : ""), "adminTempCard");
         loadAdminData();
       }).catch(function(err){ adminWriteError("停用臨時連結", err); });
     });
@@ -13279,13 +13343,16 @@
       withTimeout(firebaseDb.collection("invite_codes").doc(docId).delete(), 15000)
         .then(function(){
           setAdminStatus("已刪除這組臨時連結的紀錄。", "info");
+          pushAdminOpNotification("已刪除臨時連結紀錄" +
+            (t.label ? "（給「" + t.label + "」）" : ""), "adminTempCard");
           loadAdminData();
         }).catch(function(err){ adminWriteError("刪除臨時連結紀錄", err); });
     });
   }
 
-/* ----- binding / message notifications (stored on this device) -----
-Listeners watch device_bindings + messages while the admin screen
+/* ----- admin notifications (stored on this device) -----
+Listeners watch device_bindings + messages + code_attempts (leak
+alerts) while the admin screen
 has been opened. Seen ids persist locally, so events that happen
 while the admin screen is closed show as unread on next open.
 The first time notifications are switched on, existing records
@@ -13297,16 +13364,26 @@ function notifyState(){
 var s = loadJson(NOTIFY_KEY, null);
 if (!s || typeof s!== "object")
 s = { enabled: false, baselined: false, seenBindings: [],
-seenMessages: [], items: []};
+seenMessages: [], seenAttempts: [], attemptsBaselined: false,
+alerted: {}, items: []};
 if (!Array.isArray(s.items)) s.items = [];
 if (!Array.isArray(s.seenBindings)) s.seenBindings = [];
 if (!Array.isArray(s.seenMessages)) s.seenMessages = [];
+if (!Array.isArray(s.seenAttempts)) s.seenAttempts = [];
+if (!s.alerted || typeof s.alerted!== "object") s.alerted = {};
 return s;
 }
 function saveNotifyState(s){
 s.seenBindings = s.seenBindings.slice(-500);
 s.seenMessages = s.seenMessages.slice(-500);
-s.items = s.items.slice(0, 50);
+s.seenAttempts = (s.seenAttempts || []).slice(-500);
+if (s.alerted){
+var alertCutoff = Date.now() - 30 * 86400000;
+Object.keys(s.alerted).forEach(function(k){
+if (s.alerted[k] < alertCutoff) delete s.alerted[k];
+});
+}
+s.items = s.items.slice(0, 100);
 saveJson(NOTIFY_KEY, s);
 }
 function lineConfig(){
@@ -13346,19 +13423,45 @@ return "<li class=\"" + (n.read? "read": "") + "\">" +
 "</button></li>";
 }).join("");
 }
-function pushNotification(type, text, target){
+function pushNotification(type, text, target, opts){
 var s = notifyState();
 var item = {
 id: type + "-" + Date.now().toString(36) + "-" +
 Math.random().toString(36).slice(2, 7),
 type: type, text: text, target: target,
-atMs: Date.now(), read: false, lineSent: false
+atMs: Date.now(), read: !!(opts && opts.read), lineSent: false,
+lineAlways: !!(opts && opts.lineAlways)
 };
 s.items.unshift(item);
 saveNotifyState(s);
 renderNotifications();
 maybeSendLineFor(item);
 return item;
+}
+/* Notifications only accumulate when the admin asked for them:
+in-app toggle on, or LINE enabled + configured. */
+function notifyGateOpen(){
+var line = lineConfig();
+return notifyState().enabled || (line.enabled && lineConfigured(line));
+}
+/* Admin's own operations (disable / blacklist / backup / ...):
+sent to LINE even in instant mode (no actor device sends these),
+and pre-read so they act as an audit log, not an unread badge. */
+function pushAdminOpNotification(text, target){
+if (!notifyGateOpen()) return;
+pushNotification("admin-op", "管理操作：" + text, target || "adminLineCard",
+{ read: true, lineAlways: true});
+}
+/* Expiry / anomaly alerts: once per key, unread, LINE even in
+instant mode. The key is only marked when the gate is open, so
+enabling notifications later still surfaces a live alert. */
+function pushAlertOnce(key, type, text, target){
+if (!notifyGateOpen()) return;
+var s = notifyState();
+if (s.alerted[key]) return;
+s.alerted[key] = Date.now();
+saveNotifyState(s);
+pushNotification(type, text, target, { lineAlways: true});
 }
 function startNotifyListeners(){
 if (notifyStarted ||!firebaseDb) return;
@@ -13420,6 +13523,45 @@ saveNotifyState(st2);
 }
 }, function(){})
 );
+notifyListeners.push(
+firebaseDb.collection("code_attempts").orderBy("attemptedAt", "desc").limit(50)
+.onSnapshot(function(snap){
+var st = notifyState();
+var first =!st.attemptsBaselined;
+var changed = false;
+var fresh = [];
+snap.docs.forEach(function(doc){
+if (st.seenAttempts.indexOf(doc.id) >= 0) return;
+st.seenAttempts.push(doc.id);
+changed = true;
+if (!first) fresh.push(doc.data() || {});
+});
+if (first){
+st.attemptsBaselined = true;
+changed = true;
+}
+if (changed) saveNotifyState(st);
+if (fresh.length > 3){
+var codesSeen = {};
+fresh.forEach(function(d){ codesSeen[d.code || ""] = true;});
+pushNotification("leak",
+"⚠ 外流警示：有 " + fresh.length + " 次邀請碼重複試用（涉及 " +
+Object.keys(codesSeen).length + " 組碼），可能已外流，請到管理畫面查看。",
+"adminAttemptsCard");
+} else {
+fresh.reverse().forEach(function(d){
+var orig = adminCodesById[d.code] || {};
+var who = orig.issuedTo || orig.usedBy
+? "（原本給「" + (orig.issuedTo || "未填") + "」" +
+(orig.usedBy? "，已被「" + orig.usedBy + "」綁定": "") + "）": "";
+pushNotification("leak",
+"⚠ 外流警示：邀請碼 " + (d.code || "（未知）") + " 被重複試用" + who +
+"，可能已外流。",
+"adminAttemptsCard");
+});
+}
+}, function(){})
+);
 }
 function stopNotifyListeners(){
 notifyListeners.forEach(function(unsub){
@@ -13448,7 +13590,7 @@ $("adminLineOaFields").hidden = c.method!== "oa";
 var state = $("adminLineState");
 if (!lineConfigured(c)){
 state.className = "line-state off";
-state.textContent = "尚未設定 LINE 通知（照下面步驟設定後，有人綁定或留言就會傳到你的 LINE）";
+state.textContent = "尚未設定 LINE 通知（照下面步驟設定後，綁定、留言、外流警示、邀請碼快到期、裝置用量異常與管理操作就會傳到你的 LINE）";
 } else if (!c.enabled){
 state.className = "line-state off";
 state.textContent = "LINE 通知已設定，但目前關閉（打開下面的「啟用 LINE 通知」才會傳送）";
@@ -13456,7 +13598,8 @@ state.textContent = "LINE 通知已設定，但目前關閉（打開下面的「
 state.className = "line-state on";
 state.textContent = "LINE 通知已啟用（" +
 (c.method === "oa"? "官方帳號直接推播": c.instant? "Webhook 中繼 · 即時通知": "Webhook 中繼") +
-"）：有人綁定或留言" + (c.instant? "當下就": "後") + "會傳到你的 LINE";
+"）：綁定、留言、外流警示、邀請碼快到期、裝置用量異常與管理操作都會傳到你的 LINE" +
+(c.instant? "（綁定 / 留言 / 外流當下即時）": "（開啟管理畫面時送出）") + "。";
 }
 }
 function sendLineMessage(text){
@@ -13511,7 +13654,8 @@ msg: "LINE 直接推播被瀏覽器擋下（跨網域限制），請改用 Webho
 }
 function maybeSendLineFor(item){
 var c = lineConfig();
-if (!c.enabled ||!lineConfigured(c) || item.lineSent || c.instant) return;
+if (!c.enabled ||!lineConfigured(c) || item.lineSent ||
+(c.instant &&!item.lineAlways)) return;
 if (lineSending[item.id]) return;
 lineSending[item.id] = true;
 sendLineMessage("" + item.text).then(function(result){
@@ -13530,10 +13674,35 @@ fmtAdminTime(Date.now()) + " " + result.msg + "：" + item.text;
 }
 function flushPendingLineNotifications(){
 var c = lineConfig();
-if (!c.enabled ||!lineConfigured(c) || c.instant) return;
+if (!c.enabled ||!lineConfigured(c)) return;
 notifyState().items.filter(function(n){
-return!n.lineSent &&!n.read;
+return!n.lineSent && (!n.read || n.lineAlways) &&
+(!c.instant || n.lineAlways);
 }).slice(0, 10).reverse().forEach(maybeSendLineFor);
+}
+/* Instant notices go to the webhook stored in Firestore, not the
+one typed on this device. If the two drift apart (settings saved
+from another device, relay redeployed), binding / message / leak
+notices silently go to the stored URL — surface that instead of
+overwriting either side, since only the admin knows which relay
+is the live one. */
+var adminAlertTimer = null;
+function checkLineWebhookSync(){
+var c = lineConfig();
+if (!firebaseDb ||!c.enabled ||!c.instant || c.method === "oa" ||
+!c.webhook) return;
+withTimeout(firebaseDb.collection("settings").doc("line_notify")
+.get({ source: "server"}), 8000).then(function(doc){
+var d = doc.exists? (doc.data() || {}): {};
+if (d.enabled && String(d.webhook || "") === c.webhook) return;
+$("adminLineResult").textContent =
+"注意：Firebase 裡存的即時通知 Webhook 跟這台裝置填的不一樣" +
+"（Firebase 存的是：" + (d.webhook || "（空的）") + "），" +
+"綁定 / 留言 / 外流警示的即時通知會送到 Firebase 存的那條。" +
+"請確認哪一條是正確的中繼網址：正確的是這台裝置填的，" +
+"就按「儲存 LINE 設定」同步過去；正確的是 Firebase 存的，" +
+"就把上面 Webhook 網址改成那條再儲存。";
+}).catch(function(){});
 }
 
   /* ----- real-time presence (admin side) ----- */
@@ -13646,6 +13815,12 @@ return!n.lineSent &&!n.read;
       $("adminBackupResult").textContent = "備份檔「" + filename + "」已匯出（" +
         counts.join("、") + "）。" +
         (failed.length ? "注意：" + failed.join("、") + " 讀不到，沒有包進備份。" : "");
+      pushAdminOpNotification("已匯出備份檔「" + filename + "」（共 " +
+        results.reduce(function(s, r){
+          return s + (r.docs ? r.docs.length : 0);
+        }, 0) + " 筆" +
+        (failed.length ? "，" + failed.join("、") + " 讀不到未包入" : "") + "）",
+        "adminBackupCard");
     }).catch(function(err){
       adminWriteError("匯出備份", err);
     }).then(function(){
@@ -13707,6 +13882,8 @@ return!n.lineSent &&!n.read;
             " 筆，資料已回到備份當下狀態。管理畫面已重新整理。";
           setAdminStatus("備份還原完成，共寫回 " + done + " 筆、刪除 " +
             deleted + " 筆備份後新增的資料。", "info");
+          pushAdminOpNotification("已還原備份（寫回 " + done +
+            " 筆、刪除備份後新增 " + deleted + " 筆）", "adminBackupCard");
           loadAdminData();
           checkMaintenance();
         }
@@ -13830,6 +14007,8 @@ return!n.lineSent &&!n.read;
           botSay("給「" + issuedTo + "」的邀請碼（" + tierLabel(tier) +
             "、永不過期）：\n" + code +
             "\n把工具連結和邀請碼分開傳給他，第一次打開輸入這組碼、填名字就綁定成功。");
+          pushAdminOpNotification("已產生一組邀請碼給「" + issuedTo + "」（" +
+            tierLabel(tier) + "、永不過期，經 Bot 指令）", "adminCodesCard");
           loadAdminData();
         }).catch(function(){
           botSay("邀請碼產生失敗，請確認網路連線後再試一次。");
@@ -13862,6 +14041,8 @@ return!n.lineSent &&!n.read;
           withTimeout(batch.commit(), 15000).then(function(){
             botSay("已停掉「" + name + "」的 " + targets.length +
               " 台裝置，他下次打開要重新輸邀請碼。");
+            pushAdminOpNotification("已停用「" + name + "」的 " +
+              targets.length + " 台裝置（經 Bot 指令）", "adminDevicesCard");
             loadAdminData();
           }).catch(function(){
             botSay("停用失敗，請確認網路連線後再試一次。");
@@ -14055,6 +14236,9 @@ loadAdminData();
 startNotifyListeners();
 startPresenceListener();
 flushPendingLineNotifications();
+checkLineWebhookSync();
+if (!adminAlertTimer)
+adminAlertTimer = setInterval(checkExpiryNotifications, 30 * 60 * 1000);
 adminEntered = true;
 }
 
@@ -14103,7 +14287,11 @@ if (s.enabled &&!s.baselined){
 }
 saveNotifyState(s);
 renderNotifications();
-if (s.enabled) startNotifyListeners();
+if (s.enabled){
+startNotifyListeners();
+checkExpiryNotifications();
+if (adminCache.loaded) renderAnomaly();
+}
 else if (!lineConfig().enabled) stopNotifyListeners();
 });
 $("adminNotifyReadAllBtn").addEventListener("click", function(){
@@ -14155,10 +14343,14 @@ saveNotifyState(s);
 renderLineSettings();
 $("adminLineResult").textContent = lineConfigured(c)
 ? "LINE 設定已儲存" + (c.instant
-? "，即時通知已開啟：有人綁定或留言當下就會傳到你的 LINE，管理畫面沒開也一樣。"
+? "，即時通知已開啟：有人綁定、留言或邀請碼被重複試用當下就會傳到你的 LINE，管理畫面沒開也一樣；邀請碼快到期、裝置用量異常與管理操作也會通知。"
 : "（只存在這台裝置）。") + "建議按「送測試通知」確認收得到。"
 : "LINE 設定已儲存，目前尚未設定完成。";
-if (c.enabled) startNotifyListeners();
+if (c.enabled){
+startNotifyListeners();
+checkExpiryNotifications();
+if (adminCache.loaded) renderAnomaly();
+}
 });
 $("adminLineTestBtn").addEventListener("click", function(){
 var c = {
@@ -14242,6 +14434,9 @@ renderMaintenanceState();
 setAdminStatus(turningOn
 ? "已暫停使用整個工具，全部人打開都會看到「暫停使用中」。"
 : "已恢復開放，全部人可以繼續使用。", "info");
+pushAdminOpNotification(turningOn
+? "已暫停使用整個工具（全部人進不去）"
+: "已恢復開放工具（全部人可以繼續使用）", "adminMaintenanceCard");
 }).catch(function(err){
 self.checked =!turningOn;
 adminWriteError(turningOn? "暫停使用": "恢復開放", err);
@@ -14354,6 +14549,8 @@ withTimeout(firebaseDb.collection("device_bindings").doc(devId)
 .update({ tier: tier}), 15000).then(function(){
 setAdminStatus("已把「" + (dev.name || "未填名字") + "」這台裝置改成" +
 tierLabel(tier) + "，他下次打開工具就會生效。", "info");
+pushAdminOpNotification("已把「" + (dev.name || "未填名字") +
+"」這台裝置改成" + tierLabel(tier), "adminDevicesCard");
 loadAdminData();
 }).catch(function(err){
 adminWriteError("更改等級", err);
@@ -14457,6 +14654,8 @@ if (!ok) return;
 withTimeout(firebaseDb.collection("blacklist").doc(blId).delete(), 15000)
 .then(function(){
 setAdminStatus("已把「" + (bl.value || "") + "」移出黑名單。", "info");
+pushAdminOpNotification("已把「" + (bl.value || "") + "」移出黑名單",
+"adminBlacklistCard");
 loadAdminData();
 }).catch(function(err){ adminWriteError("移除黑名單", err);});
 });
@@ -14472,6 +14671,8 @@ if (!ok) return;
 withTimeout(firebaseDb.collection("lockouts").doc(unlockId).delete(), 15000)
 .then(function(){
 setAdminStatus("已解鎖這台裝置，它可以馬上再試邀請碼。", "info");
+pushAdminOpNotification("已提前解鎖一台裝置（" +
+unlockId.slice(0, 8) + "…）", "adminLockoutCard");
 loadAdminData();
 }).catch(function(err){ adminWriteError("解鎖裝置", err);});
 });
@@ -14491,10 +14692,12 @@ var batch = firebaseDb.batch();
 batch.delete(firebaseDb.collection("device_bindings").doc(anomaly.deviceId));
 batch.delete(firebaseDb.collection("presence").doc(anomaly.deviceId));
 withTimeout(batch.commit(), 15000).then(function(){
-return addToBlacklist("device", anomaly.deviceId);
+return addToBlacklist("device", anomaly.deviceId, true);
 }).then(function(){
 setAdminStatus("已停用「" + (anomaly.name || "未填名字") +
 "」這台裝置並加入黑名單。", "info");
+pushAdminOpNotification("已一鍵停用「" + (anomaly.name || "未填名字") +
+"」這台裝置並加入黑名單（" + anomaly.reason + "）", "adminAnomalyCard");
 loadAdminData();
 }).catch(function(err){ adminWriteError("停用裝置", err);});
 });
@@ -14569,6 +14772,8 @@ if (!ok) return;
 withTimeout(firebaseDb.collection("messages").doc(delMsg.id).delete(), 15000)
 .then(function(){
 setAdminStatus("已刪除「" + (delMsg.name || "匿名") + "」的留言。", "info");
+pushAdminOpNotification("已刪除「" + (delMsg.name || "匿名") + "」的留言",
+"adminMessagesCard");
 loadAdminData();
 }).catch(function(err){ adminWriteError("刪除留言", err);});
 });
