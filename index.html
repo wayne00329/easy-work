@@ -2214,7 +2214,7 @@
           </div>
 
           <div id="originalBox" hidden>
-            <p class="hint" style="color:var(--muted);font-size:12.5px;line-height:1.6;margin-top:8px">每一張照片的主檔名就是它自己的原檔名（不含副檔名），例如原檔名 IMG_1234.jpg，主檔名就是 IMG_1234；中綴、後綴照常接在後面（例如 IMG_1234.A.jpg），分隔符照下面選的。原檔名裡不能用在檔名的字元（\ / : * ? " &lt; &gt; |）會自動拿掉。分組標題與實測點位 Excel 的編號，以每組第 1 張照片的原檔名為準。</p>
+            <p class="hint" style="color:var(--muted);font-size:12.5px;line-height:1.6;margin-top:8px">每一張照片的主檔名就是它自己的原檔名（不含副檔名），例如原檔名 IMG_1234.jpg，主檔名就是 IMG_1234；中綴、後綴照常接在後面（例如 IMG_1234.A.jpg），分隔符照下面選的。原檔名裡不能用在檔名的字元（\ / : * ? " &lt; &gt; |）會自動拿掉。分組標題與實測點位 Excel 的編號，以每組第 1 張照片的原檔名為準。匯入 XYZ 時不用只對第 1 張：組內每一張照片的原檔名（有沒有副檔名都可以）、原檔名-中綴、改名後的檔名都能對到這一組，XYZ 編號用 -、_、. 分隔不同、或數字前面多補 0（例如 CE06_01 對 CE06-1）也會自動對；原檔名尾巴帶 A、B、C（例如 CE06-1A）也能對到編號 CE06-1。每一張照片都是一個點位時，把「每組幾張」改成 1 張，XYZ 就會一張照片對一筆。</p>
           </div>
 
           <div class="grid2">
@@ -2452,7 +2452,7 @@
           <span class="xyz-status" id="xyzStatus" role="status">還沒匯入 XYZ：選 .txt、.csv 或 .xlsx 檔（裡面有編號、X、Y、Z），會照編號或 ID 自動對到每一組。</span>
         </div>
         <div class="xyz-panel" id="xyzPanel" hidden></div>
-        <p class="hint">在上方選好設施類型，會自動套用到全部組；也可以展開下方某一組，在組名下方自己選設施類型，選完類別碼會自動帶出。匯出時：<b>編號</b>＝主檔名、<b>ID</b>＝主檔名-中綴（例如 ZS-DN300-1，中綴留白就只有主檔名）、<b>施測方式</b>自動填「衛星定位儀」、<b>測量日期</b>用每組第 1 張照片的拍攝／截圖日期（西元/月/日）、<b>遠照／近照／測量坐標讀數</b>＝每組第 1／2／3 張改名後的檔名；點號順序保留範本公式；所有公式欄位都寫入快取值，Excel 2010 開啟也能完整呈現每一欄，不重算也看得到。按「匯入 XYZ 檔案」選 .txt、.csv 或 .xlsx（逗號、空白、Tab 分隔都可以，欄位順序不同也能自己指定哪一欄是編號、X、Y、Z；有標題列會自動認），匯入後照編號（主檔名）或 ID（主檔名-中綴）自動對到每一組，X(E)、Y(N)、Z(H) 直接填入匯出的 Excel；沒對到的會列在上方清單，可以直接改編號或坐標，展開某一組也能手動改該組的 XYZ。匯入的 XYZ 會自動保存。測量紀錄、標案名稱留空，匯出後在 Excel 裡填。</p>
+        <p class="hint">在上方選好設施類型，會自動套用到全部組；也可以展開下方某一組，在組名下方自己選設施類型，選完類別碼會自動帶出。匯出時：<b>編號</b>＝主檔名、<b>ID</b>＝主檔名-中綴（例如 ZS-DN300-1，中綴留白就只有主檔名）、<b>施測方式</b>自動填「衛星定位儀」、<b>測量日期</b>用每組第 1 張照片的拍攝／截圖日期（西元/月/日）、<b>遠照／近照／測量坐標讀數</b>＝每組第 1／2／3 張改名後的檔名；點號順序保留範本公式；所有公式欄位都寫入快取值，Excel 2010 開啟也能完整呈現每一欄，不重算也看得到。按「匯入 XYZ 檔案」選 .txt、.csv 或 .xlsx（逗號、空白、Tab 分隔都可以，欄位順序不同也能自己指定哪一欄是編號、X、Y、Z；有標題列會自動認），匯入後照編號（主檔名）或 ID（主檔名-中綴）自動對到每一組（選「按照原檔名」時，組內每一張的原檔名含副檔名、改名後檔名也都能對），X(E)、Y(N)、Z(H) 直接填入匯出的 Excel；沒對到的會列在上方清單，可以直接改編號或坐標，展開某一組也能手動改該組的 XYZ。匯入的 XYZ 會自動保存。測量紀錄、標案名稱留空，匯出後在 Excel 裡填。</p>
         <span class="paste-status" id="facStatus" role="status"></span>
       </div>
       <p class="drag-hint" id="dragHint" hidden><b>拖曳換組：</b>按住每張照片左邊的 ⠿ 拖（電腦也可以直接拖整列），拖到另一組的組別標題或照片上放開，主檔名就跟著換成那一組的（選「按照原檔名」時主檔名不變，只換中綴與後綴）；被擠到的照片會依序往後排。收合中的組也可以直接拖到它的組名上放開。</p>
@@ -2488,7 +2488,7 @@
         <p><b>分組收合</b>：照片預設每一組收起來，只顯示組名、主檔名、張數與新檔名，頁面不會拉得太長；點某一組就展開那組的照片（其他組自動收合），再點一次收起來，也可以按清單上方的「全部展開」或「全部收合」。收合時組名旁邊的勾選框可以一次勾選或取消整組，已勾選幾張、撞名與設施類型也會顯示在組名旁邊；改名、預覽、下載、勾選與拖曳換組都照常，手機版與電腦版都一樣。</p>
         <p><b>點縮圖可以放大看</b>，確認沒選錯張再下載；放大時可以按左右箭頭（或滑動）換上一張／下一張，點照片本身可以再放大，右上角也能直接下載那一張。一次加很多張（例如 100 張以上）時，縮圖會先顯示小圖、慢慢載入，捲到哪裡載到哪裡，不會卡住。</p>
         <p><b>對照表下載 Excel</b>：下載選單裡的「下載 Excel 對照表」會直接下載 .xlsx，內容有原始檔名、新檔名、大小與格式（原始與下載後都有），還有合計，方便對帳；ZIP 裡也會附同一份 Excel 對照表（另外還有 CSV 版）。</p>
-        <p><b>實測點位 Excel</b>：預覽上方「實測點位 Excel」可以一鍵把設施類型套用到全部組，展開某一組後也能在組名下方自己搜尋、選擇設施類型（類別碼自動帶出）；按「下載實測點位 Excel」會照範本匯出 .xlsx（使用說明、專案設定、類別碼總表、輸入表、實測點位資料表都在，原公式保留），每一組照片在「輸入表」是一列，編號、ID、設施類型、施測方式、測量日期與遠照／近照／讀數檔名都自動填好。按「匯入 XYZ 檔案」可選 .txt、.csv 或 .xlsx（逗號、空白、Tab 分隔都可以，欄位順序不同也能自己指定哪一欄是編號、X、Y、Z，有標題列會自動認），匯入後照編號（主檔名）或 ID（主檔名-中綴）自動對到每一組，X(E)、Y(N)、Z(H) 直接填入 Excel，不用再手填；沒對到的會列出來，可以直接改編號或坐標，展開某一組也能手動改該組的 XYZ，匯入的 XYZ 會自動保存。</p>
+        <p><b>實測點位 Excel</b>：預覽上方「實測點位 Excel」可以一鍵把設施類型套用到全部組，展開某一組後也能在組名下方自己搜尋、選擇設施類型（類別碼自動帶出）；按「下載實測點位 Excel」會照範本匯出 .xlsx（使用說明、專案設定、類別碼總表、輸入表、實測點位資料表都在，原公式保留），每一組照片在「輸入表」是一列，編號、ID、設施類型、施測方式、測量日期與遠照／近照／讀數檔名都自動填好。按「匯入 XYZ 檔案」可選 .txt、.csv 或 .xlsx（逗號、空白、Tab 分隔都可以，欄位順序不同也能自己指定哪一欄是編號、X、Y、Z，有標題列會自動認），匯入後照編號（主檔名）或 ID（主檔名-中綴）自動對到每一組（選「按照原檔名」時，組內每一張的原檔名含副檔名、改名後檔名也都能對），X(E)、Y(N)、Z(H) 直接填入 Excel，不用再手填；沒對到的會列出來，可以直接改編號或坐標，展開某一組也能手動改該組的 XYZ，匯入的 XYZ 會自動保存。</p>
         <p id="saveHint"></p>
       </div>
     </section>
@@ -4246,11 +4246,22 @@
      (x/y/z kept as typed text; only valid numbers are exported).
      Matching is recomputed from the current groups every time, so
      filling in main names / infixes later, or fixing a code in the
-     list, re-matches at once:
-       1. code = ID （主檔名-中綴）, in file order;
+     list, re-matches at once, in this order:
+       1. code = ID （主檔名-中綴） of the group's first photo;
        2. code = 主檔名 only, in file order onto the still-unmatched
           groups with that main name (a file whose 編號 column repeats
-          CE06 for every point therefore lands point by point).
+          CE06 for every point therefore lands point by point);
+       3. code = any photo's name in the group — in 按照原檔名 mode
+          every photo has its own main name, so the 近照／讀數 photo's
+          original filename (with or without its extension), its
+          原檔名-中綴, or its renamed filename all match the group;
+       4. looser spellings of the same names: a photo extension on
+          the code (CE06-1.jpg), a different separator (CE06_1 or
+          CE06.1 for CE06-1), the A/B/C suffix left on the original
+          name (CE06-1A for CE06-1), or extra leading zeros
+          (CE06_01 for CE06-1); last, the infix on its own.
+     Exact matches always win over looser ones, so a repeated
+     main name still lands point by point as before.
      Rows that match nothing stay listed (orange) and editable
      instead of being dropped, and every group heading can also be
      hand-edited. Entries auto-save with the rest of the snapshot. */
@@ -4267,6 +4278,41 @@
   function xyzNormCode(s){
     return xyzHalfWidth(s).trim().replace(/^["']|["']$/g, "")
       .replace(/\s+/g, "").toUpperCase();
+  }
+  function xyzStripPhotoExt(s){
+    var t = String(s == null ? "" : s).trim();
+    var ext = extOf(t);
+    return ext && /^\.(?:jpe?g|png|webp|gif|heic|heif|bmp|tiff?|avif)$/i.test(ext)
+      ? t.slice(0, t.length - ext.length) : t;
+  }
+  // Separator-insensitive form: CE06-1 / CE06_1 / CE06.1 (and
+  // IMG_1234.jpg) all compare equal in the loose pass.
+  function xyzLooseCode(s){
+    return xyzNormCode(xyzStripPhotoExt(s)).replace(/[-_.]/g, "");
+  }
+  // Same, plus leading zeros in every number run dropped:
+  // CE06-01 matches CE06-1, IMG_001 matches IMG_1. Zeros are
+  // dropped before the separators go, so CE06_01 (06 and 01)
+  // does not collapse into the single number 0601.
+  function xyzZeroCode(s){
+    return xyzNormCode(xyzStripPhotoExt(s))
+      .replace(/\d+/g, function(n){ return String(parseInt(n, 10)); })
+      .replace(/[-_.]/g, "");
+  }
+  // Base form of a photo name with its A/B/C suffix taken off:
+  // CE06-1A -> CE06-1, CE06.1.A -> CE06.1, CE06-1-遠照 -> CE06-1.
+  // Returns "" when there is nothing safe to strip.
+  function xyzBaseName(name, letter){
+    var stem = xyzStripPhotoExt(name);
+    var seg = /^(.*)[-_.]([A-Za-z]|遠照|近照|讀數|遠|近)$/.exec(stem);
+    if (seg && seg[1]) return seg[1];
+    if (letter && stem.length > letter.length &&
+        stem.slice(stem.length - letter.length).toUpperCase() ===
+          String(letter).toUpperCase() &&
+        /\d$/.test(stem.slice(0, stem.length - letter.length))){
+      return stem.slice(0, stem.length - letter.length);
+    }
+    return "";
   }
   function xyzCleanNumberText(s){
     return xyzHalfWidth(s).trim().replace(/,/g, "").replace(/\s+/g, "");
@@ -4286,8 +4332,37 @@
     var groups = total ? Math.ceil(total / gs) : 0, out = [];
     for (var g = 0; g < groups; g++){
       var first = p[g * gs];
+      var candidates = [], baseCandidates = [], seen = {}, seenBase = {};
+      function add(list, seenMap, value){
+        var v = String(value == null ? "" : value).trim();
+        var k = xyzNormCode(v);
+        if (v && k && !seenMap[k]){ seenMap[k] = true; list.push(v); }
+      }
+      // Every photo in the group can be the one the XYZ 編號 names,
+      // not just the first: in 按照原檔名 mode each photo has its
+      // own main name, and the coordinate row may use the 近照／讀數
+      // photo's original filename, with or without its extension,
+      // or the renamed filename.
+      for (var i = g * gs; i < Math.min(total, (g + 1) * gs); i++){
+        var r = p[i];
+        var orig = state.files[i] && state.files[i].file
+          ? state.files[i].file.name : "";
+        add(candidates, seen, pointIdFor(r.main, r.infix));
+        add(candidates, seen, r.main);
+        add(candidates, seen, orig);
+        add(candidates, seen, xyzStripPhotoExt(orig));
+        add(candidates, seen, r.newName);
+        add(candidates, seen, xyzStripPhotoExt(r.newName));
+        add(baseCandidates, seenBase, xyzBaseName(orig, r.letter));
+        add(baseCandidates, seenBase, xyzBaseName(r.main, r.letter));
+        add(baseCandidates, seenBase, xyzBaseName(r.newName, r.letter));
+        var baseMain = xyzBaseName(r.main, r.letter);
+        if (baseMain)
+          add(baseCandidates, seenBase, pointIdFor(baseMain, r.infix));
+      }
       out.push({ main: first.main, infix: first.infix,
-                 id: pointIdFor(first.main, first.infix) });
+                 id: pointIdFor(first.main, first.infix),
+                 candidates: candidates, baseCandidates: baseCandidates });
     }
     return out;
   }
@@ -4305,28 +4380,69 @@
         claim(entry, entry.manualGroup);
       }
     });
-    // Pass 1: code = ID （主檔名-中綴）.
-    state.xyzEntries.forEach(function(entry){
-      if (byEntry[entry.id] != null) return;
-      var code = xyzNormCode(entry.code);
-      if (!code) return;
-      for (var g = 0; g < keys.length; g++){
-        if (!claimed[g] && keys[g].id && xyzNormCode(keys[g].id) === code){
-          claim(entry, g); return;
+    function tryPass(match){
+      state.xyzEntries.forEach(function(entry){
+        if (byEntry[entry.id] != null) return;
+        var code = xyzNormCode(entry.code);
+        if (!code) return;
+        for (var g = 0; g < keys.length; g++){
+          if (!claimed[g] && match(entry, code, keys[g])){
+            claim(entry, g); return;
+          }
         }
-      }
+      });
+    }
+    function anyCandidate(list, code, form){
+      return (list || []).some(function(c){ return form(c) === code; });
+    }
+    // Pass 1: code = ID （主檔名-中綴） of the group's first photo.
+    tryPass(function(entry, code, key){
+      return !!key.id && xyzNormCode(key.id) === code;
     });
     // Pass 2: code = 主檔名 only, in order onto unmatched groups.
-    state.xyzEntries.forEach(function(entry){
-      if (byEntry[entry.id] != null) return;
-      var code = xyzNormCode(entry.code);
-      if (!code) return;
-      for (var g = 0; g < keys.length; g++){
-        if (!claimed[g] && keys[g].main &&
-            xyzNormCode(keys[g].main) === code){
-          claim(entry, g); return;
-        }
-      }
+    tryPass(function(entry, code, key){
+      return !!key.main && xyzNormCode(key.main) === code;
+    });
+    // Pass 3: code = any photo's name in the group (original
+    // filename with or without extension, 原檔名-中綴, renamed
+    // filename) — this is what makes 按照原檔名 match XYZ rows
+    // that name the 近照／讀數 photo instead of the first one.
+    tryPass(function(entry, code, key){
+      return anyCandidate(key.candidates, code, xyzNormCode);
+    });
+    // Pass 4: the code itself carries a photo extension
+    // (CE06-1.jpg for ID CE06-1).
+    tryPass(function(entry, code, key){
+      var stripped = xyzNormCode(xyzStripPhotoExt(entry.code));
+      return stripped !== code &&
+        anyCandidate(key.candidates, stripped, xyzNormCode);
+    });
+    // Pass 5: different separator (CE06_1 / CE06.1 for CE06-1,
+    // IMG-1234 for IMG_1234).
+    tryPass(function(entry, code, key){
+      var loose = xyzLooseCode(entry.code);
+      return !!loose && anyCandidate(key.candidates, loose, xyzLooseCode);
+    });
+    // Pass 6: original name still carries its A/B/C suffix
+    // (CE06-1A / CE06.1.A for 編號 CE06-1), exact then loose.
+    tryPass(function(entry, code, key){
+      return anyCandidate(key.baseCandidates, code, xyzNormCode);
+    });
+    tryPass(function(entry, code, key){
+      var loose = xyzLooseCode(entry.code);
+      return !!loose &&
+        anyCandidate(key.baseCandidates, loose, xyzLooseCode);
+    });
+    // Pass 7: extra leading zeros (CE06_01 for CE06-1).
+    tryPass(function(entry, code, key){
+      var zero = xyzZeroCode(entry.code);
+      return !!zero &&
+        (anyCandidate(key.candidates, zero, xyzZeroCode) ||
+         anyCandidate(key.baseCandidates, zero, xyzZeroCode));
+    });
+    // Pass 8: the infix on its own (XYZ 編號 just 1, 2, 3…).
+    tryPass(function(entry, code, key){
+      return !!key.infix && xyzNormCode(key.infix) === code;
     });
     var unmatched = state.xyzEntries.filter(function(entry){
       return byEntry[entry.id] == null;
@@ -4878,7 +4994,7 @@
           ? "，略過 " + preview.skipped + " 列（編號空白或 X、Y、Z 不是數字）" : "") +
         (preview.duplicates
           ? "；有 " + preview.duplicates + " 筆編號重複，會照順序對到同主檔名的各組，對不到的會列出來" : "") +
-        "。匯入後照編號（主檔名）或 ID（主檔名-中綴）自動對到每一組。";
+        "。匯入後照編號（主檔名）或 ID（主檔名-中綴）自動對到每一組（選「按照原檔名」時，組內每一張的原檔名含副檔名、改名後檔名也都能對）。";
       $("xyzImportOkBtn").disabled = false;
     }
   }
@@ -15076,7 +15192,7 @@ loadAdminData();
     "自己填清單": "Type a list",
     "自動編號": "Auto-number",
     "按照原檔名": "Use original filename",
-    "每一張照片的主檔名就是它自己的原檔名（不含副檔名），例如原檔名 IMG_1234.jpg，主檔名就是 IMG_1234；中綴、後綴照常接在後面（例如 IMG_1234.A.jpg），分隔符照下面選的。原檔名裡不能用在檔名的字元（\\ / : * ? \" < > |）會自動拿掉。分組標題與實測點位 Excel 的編號，以每組第 1 張照片的原檔名為準。": "Each photo's main name is its own original filename without the extension — for example IMG_1234.jpg gives the main name IMG_1234. Infix and suffix still follow as usual (for example IMG_1234.A.jpg) with the separator chosen below. Characters that cannot appear in a filename (\\ / : * ? \" < > |) are removed automatically. The group heading and the survey-point Excel number use the first photo's original filename in each group.",
+    "每一張照片的主檔名就是它自己的原檔名（不含副檔名），例如原檔名 IMG_1234.jpg，主檔名就是 IMG_1234；中綴、後綴照常接在後面（例如 IMG_1234.A.jpg），分隔符照下面選的。原檔名裡不能用在檔名的字元（\\ / : * ? \" < > |）會自動拿掉。分組標題與實測點位 Excel 的編號，以每組第 1 張照片的原檔名為準。匯入 XYZ 時不用只對第 1 張：組內每一張照片的原檔名（有沒有副檔名都可以）、原檔名-中綴、改名後的檔名都能對到這一組，XYZ 編號用 -、_、. 分隔不同、或數字前面多補 0（例如 CE06_01 對 CE06-1）也會自動對；原檔名尾巴帶 A、B、C（例如 CE06-1A）也能對到編號 CE06-1。每一張照片都是一個點位時，把「每組幾張」改成 1 張，XYZ 就會一張照片對一筆。": "Each photo's main name is its own original filename without the extension — for example IMG_1234.jpg gives the main name IMG_1234. Infix and suffix still follow as usual (for example IMG_1234.A.jpg) with the separator chosen below. Characters that cannot appear in a filename (\\ / : * ? \" < > |) are removed automatically. The group heading and the survey-point Excel number use the first photo's original filename in each group. Importing XYZ does not have to match the first photo only: any photo's original filename in the group (with or without its extension), original-name-infix, or the renamed filename can match that group; XYZ numbers using a different separator (-, _ or .) or extra leading zeros (for example CE06_01 for CE06-1) match automatically too, and an original name ending in A, B or C (for example CE06-1A) can match the number CE06-1. When every photo is its own point, set the group size to 1 photo so each XYZ row matches one photo.",
     "主檔名清單（一行一個）": "Main names (one per line)",
     "填入範例 aaa / bbb / ccc": "Fill example aaa / bbb / ccc",
     "開頭文字": "Prefix",
@@ -15298,8 +15414,8 @@ loadAdminData();
     "用每組第 1 張照片的拍攝／截圖日期（西元/月/日）、": " uses each group's first photo's taken/screenshot date (yyyy/mm/dd), ",
     "遠照／近照／測量坐標讀數": "far / near / reading photos",
     "＝每組第 1／2／3 張改名後的檔名；點號順序保留範本公式；所有公式欄位都寫入快取值，Excel 2010 開啟也能完整呈現每一欄，不重算也看得到。": " are the renamed filenames of photos 1/2/3 in each group; point order keeps the template formula, and every formula column carries its cached value so Excel 2010 shows all columns fully even without recalculating. ",
-    "按「匯入 XYZ 檔案」選 .txt、.csv 或 .xlsx（逗號、空白、Tab 分隔都可以，欄位順序不同也能自己指定哪一欄是編號、X、Y、Z；有標題列會自動認），匯入後照編號（主檔名）或 ID（主檔名-中綴）自動對到每一組，X(E)、Y(N)、Z(H) 直接填入匯出的 Excel；沒對到的會列在上方清單，可以直接改編號或坐標，展開某一組也能手動改該組的 XYZ。匯入的 XYZ 會自動保存。測量紀錄、標案名稱留空，匯出後在 Excel 裡填。": "Tap “Import XYZ file” and pick a .txt, .csv or .xlsx (comma, space or tab separated; any column order works because you assign which column is the number, X, Y and Z, and a header row is recognised automatically). Rows then match each group by number (main name) or ID (main name-infix), and X(E), Y(N), Z(H) are filled straight into the exported Excel. Unmatched rows are listed above and can be edited directly; expand a group to edit its XYZ by hand. Imported XYZ auto-saves. Survey record and project name stay blank to fill in Excel.",
-    "：預覽上方「實測點位 Excel」可以一鍵把設施類型套用到全部組，展開某一組後也能在組名下方自己搜尋、選擇設施類型（類別碼自動帶出）；按「下載實測點位 Excel」會照範本匯出 .xlsx（使用說明、專案設定、類別碼總表、輸入表、實測點位資料表都在，原公式保留），每一組照片在「輸入表」是一列，編號、ID、設施類型、施測方式、測量日期與遠照／近照／讀數檔名都自動填好。按「匯入 XYZ 檔案」可選 .txt、.csv 或 .xlsx（逗號、空白、Tab 分隔都可以，欄位順序不同也能自己指定哪一欄是編號、X、Y、Z，有標題列會自動認），匯入後照編號（主檔名）或 ID（主檔名-中綴）自動對到每一組，X(E)、Y(N)、Z(H) 直接填入 Excel，不用再手填；沒對到的會列出來，可以直接改編號或坐標，展開某一組也能手動改該組的 XYZ，匯入的 XYZ 會自動保存。": ": in the preview, apply one facility type to all groups at once, or expand a group and search and pick its facility type under the group heading (category code follows automatically). “Download survey-point Excel” exports the template .xlsx (all 5 sheets, original formulas kept), one input-sheet row per group with number, ID, facility type, survey method, date and far/near/reading filenames filled in. “Import XYZ file” accepts .txt, .csv or .xlsx (comma, space or tab separated; any column order works because you assign which column is the number, X, Y and Z, and a header row is recognised automatically); rows match each group by number (main name) or ID (main name-infix) and X(E), Y(N), Z(H) are filled into the Excel for you. Unmatched rows are listed and editable, each group's XYZ can be edited by hand when expanded, and imported XYZ auto-saves.",
+    "按「匯入 XYZ 檔案」選 .txt、.csv 或 .xlsx（逗號、空白、Tab 分隔都可以，欄位順序不同也能自己指定哪一欄是編號、X、Y、Z；有標題列會自動認），匯入後照編號（主檔名）或 ID（主檔名-中綴）自動對到每一組（選「按照原檔名」時，組內每一張的原檔名含副檔名、改名後檔名也都能對），X(E)、Y(N)、Z(H) 直接填入匯出的 Excel；沒對到的會列在上方清單，可以直接改編號或坐標，展開某一組也能手動改該組的 XYZ。匯入的 XYZ 會自動保存。測量紀錄、標案名稱留空，匯出後在 Excel 裡填。": "Tap “Import XYZ file” and pick a .txt, .csv or .xlsx (comma, space or tab separated; any column order works because you assign which column is the number, X, Y and Z, and a header row is recognised automatically). Rows then match each group by number (main name) or ID (main name-infix) (with “Use original filename”, any photo's original filename with its extension, or the renamed filename, can match too), and X(E), Y(N), Z(H) are filled straight into the exported Excel. Unmatched rows are listed above and can be edited directly; expand a group to edit its XYZ by hand. Imported XYZ auto-saves. Survey record and project name stay blank to fill in Excel.",
+    "：預覽上方「實測點位 Excel」可以一鍵把設施類型套用到全部組，展開某一組後也能在組名下方自己搜尋、選擇設施類型（類別碼自動帶出）；按「下載實測點位 Excel」會照範本匯出 .xlsx（使用說明、專案設定、類別碼總表、輸入表、實測點位資料表都在，原公式保留），每一組照片在「輸入表」是一列，編號、ID、設施類型、施測方式、測量日期與遠照／近照／讀數檔名都自動填好。按「匯入 XYZ 檔案」可選 .txt、.csv 或 .xlsx（逗號、空白、Tab 分隔都可以，欄位順序不同也能自己指定哪一欄是編號、X、Y、Z，有標題列會自動認），匯入後照編號（主檔名）或 ID（主檔名-中綴）自動對到每一組（選「按照原檔名」時，組內每一張的原檔名含副檔名、改名後檔名也都能對），X(E)、Y(N)、Z(H) 直接填入 Excel，不用再手填；沒對到的會列出來，可以直接改編號或坐標，展開某一組也能手動改該組的 XYZ，匯入的 XYZ 會自動保存。": ": in the preview, apply one facility type to all groups at once, or expand a group and search and pick its facility type under the group heading (category code follows automatically). “Download survey-point Excel” exports the template .xlsx (all 5 sheets, original formulas kept), one input-sheet row per group with number, ID, facility type, survey method, date and far/near/reading filenames filled in. “Import XYZ file” accepts .txt, .csv or .xlsx (comma, space or tab separated; any column order works because you assign which column is the number, X, Y and Z, and a header row is recognised automatically); rows match each group by number (main name) or ID (main name-infix) (with “Use original filename”, any photo's original filename with its extension, or the renamed filename, can match too) and X(E), Y(N), Z(H) are filled into the Excel for you. Unmatched rows are listed and editable, each group's XYZ can be edited by hand when expanded, and imported XYZ auto-saves.",
     "先在下拉選單選一個設施類型，再按「套用到全部組」。": "Pick a facility type in the dropdown first, then tap “Apply to all groups”.",
     "坐標 XYZ": "Coordinates XYZ",
     "匯入 XYZ 檔案": "Import XYZ file",
@@ -15695,12 +15811,12 @@ loadAdminData();
           roles.replace(/編號/g, "number") +
           ". Each kind can take only one column; assign all four to import.";
       }],
-    [/^可以匯入 (\d+) 筆(?:，略過 (\d+) 列（編號空白或 X、Y、Z 不是數字）)?(?:；有 (\d+) 筆編號重複，會照順序對到同主檔名的各組，對不到的會列出來)?。匯入後照編號（主檔名）或 ID（主檔名-中綴）自動對到每一組。$/,
+    [/^可以匯入 (\d+) 筆(?:，略過 (\d+) 列（編號空白或 X、Y、Z 不是數字）)?(?:；有 (\d+) 筆編號重複，會照順序對到同主檔名的各組，對不到的會列出來)?。匯入後照編號（主檔名）或 ID（主檔名-中綴）自動對到每一組（選「按照原檔名」時，組內每一張的原檔名含副檔名、改名後檔名也都能對）。$/,
       function(_, n, skipped, dup){
         return n + " row(s) can be imported" +
           (skipped ? ", skipping " + skipped + " row(s) (blank number, or X/Y/Z not numeric)" : "") +
           (dup ? "; " + dup + " row(s) repeat a number and will match same-main-name groups in order, with any leftovers listed" : "") +
-          ". After import, rows match each group by number (main name) or ID (main name-infix).";
+          ". After import, rows match each group by number (main name) or ID (main name-infix) (with “Use original filename”, any photo's original filename with its extension, or the renamed filename, can match too).";
       }],
     [/^(?:已匯入 (\d+) 筆 XYZ（(.+)）|目前有 (\d+) 筆 XYZ)：(.+)。下方可以直接改編號或坐標，展開某一組也能改該組的 XYZ，改完自動保存。$/,
       function(_, n1, file, n2, rest){
