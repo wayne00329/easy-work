@@ -2452,7 +2452,7 @@
           <span class="xyz-status" id="xyzStatus" role="status">還沒匯入 XYZ：選 .txt、.csv 或 .xlsx 檔（裡面有編號、X、Y、Z），會照編號或 ID 自動對到每一組。</span>
         </div>
         <div class="xyz-panel" id="xyzPanel" hidden></div>
-        <p class="hint">在上方選好設施類型，會自動套用到全部組；也可以展開下方某一組，在組名下方自己選設施類型，選完類別碼會自動帶出。匯出時：<b>編號</b>＝主檔名、<b>ID</b>＝主檔名-中綴（例如 ZS-DN300-1，中綴留白就只有主檔名）、<b>施測方式</b>自動填「衛星定位儀」、<b>測量日期</b>用每組第 1 張照片的拍攝／截圖日期（西元/月/日）、<b>遠照／近照／測量坐標讀數</b>＝每組第 1／2／3 張改名後的檔名；點號順序保留範本公式；所有公式欄位都寫入快取值，Excel 2010 開啟也能完整呈現每一欄，不重算也看得到。按「匯入 XYZ 檔案」選 .txt、.csv 或 .xlsx（逗號、空白、Tab 分隔都可以，欄位順序不同也能自己指定哪一欄是編號、X、Y、Z；有標題列會自動認），匯入後照編號（主檔名）或 ID（主檔名-中綴）自動對到每一組（選「按照原檔名」時，組內每一張的原檔名含副檔名、改名後檔名也都能對），X(E)、Y(N)、Z(H) 直接填入匯出的 Excel；沒對到的會列在上方清單，可以直接改編號或坐標，展開某一組也能手動改該組的 XYZ。匯入的 XYZ 會自動保存。測量紀錄、標案名稱留空，匯出後在 Excel 裡填。</p>
+        <p class="hint">在上方選好設施類型，會自動套用到全部組；也可以展開下方某一組，在組名下方自己選設施類型，選完類別碼會自動帶出。匯出時：<b>編號</b>＝主檔名、<b>ID</b>＝主檔名-中綴（例如 ZS-DN300-1，中綴留白就只有主檔名）、<b>施測方式</b>自動填「衛星定位儀」、<b>測量日期</b>用每組第 1 張照片的拍攝／截圖日期（西元/月/日）、<b>遠照／近照／測量坐標讀數</b>＝每組第 1／2／3 張改名後的檔名；點號順序照主檔名分組排序（第一組主檔名 1.1、1.2…，第二組 2.1、2.2…，只有管線有，中間不是管線的略過留空、排序照順序接下去）；所有公式欄位都寫入快取值，Excel 2010 開啟也能完整呈現每一欄，不重算也看得到。按「匯入 XYZ 檔案」選 .txt、.csv 或 .xlsx（逗號、空白、Tab 分隔都可以，欄位順序不同也能自己指定哪一欄是編號、X、Y、Z；有標題列會自動認），匯入後照編號（主檔名）或 ID（主檔名-中綴）自動對到每一組（選「按照原檔名」時，組內每一張的原檔名含副檔名、改名後檔名也都能對），X(E)、Y(N)、Z(H) 直接填入匯出的 Excel；沒對到的會列在上方清單，可以直接改編號或坐標，展開某一組也能手動改該組的 XYZ。匯入的 XYZ 會自動保存。測量紀錄、標案名稱留空，匯出後在 Excel 裡填。</p>
         <span class="paste-status" id="facStatus" role="status"></span>
       </div>
       <p class="drag-hint" id="dragHint" hidden><b>拖曳換組：</b>按住每張照片左邊的 ⠿ 拖（電腦也可以直接拖整列），拖到另一組的組別標題或照片上放開，主檔名就跟著換成那一組的（選「按照原檔名」時主檔名不變，只換中綴與後綴）；被擠到的照片會依序往後排。收合中的組也可以直接拖到它的組名上放開。</p>
@@ -9511,14 +9511,18 @@
      X(E), Y(N), Z(H) come from the imported / hand-edited XYZ rows
      matched to each group (blank when a group has none);
      測量紀錄 and 標案名稱 stay blank.
-     點號順序 keeps the template's own formula
-     (=IF([@是管線]=1,[@管線序]&"."&TEXT([@點序],REPT("0",LEN([@點數]))),""))
-     in every row, and its calculated-column formula is kept too.
-     ID / 遠照 / 近照 / 讀數 are written as the values
-     above instead of the template's auto formulas for those four
-     columns (their calculated-column formulas are removed so Excel
-     does not overwrite them); every other formula — 類別碼, 點號順序,
-     檢查 and the hidden output columns — is preserved.
+     點號順序 is numbered by 主檔名 group, pipeline rows only:
+     the first main name's points are 1.1, 1.2, 1.3, 1.4…, the
+     second main name's are 2.1, 2.2, 2.3…, and a non-pipeline
+     row in between is skipped (blank, takes no number, and the
+     sequence continues in order). It is written as a value,
+     with 首次/管線序/點序/點數, instead of the template formula
+     (which counted non-pipeline rows of the same main name).
+     ID / 遠照 / 近照 / 讀數 are likewise written as the values
+     above instead of the template's auto formulas for those
+     columns (their calculated-column formulas are removed so
+     Excel does not overwrite them); every other formula —
+     類別碼, 檢查 and the hidden output columns — is preserved.
      Excel 2010 presents the whole file: every formula cell also
      carries its computed cached value (see computePointCached),
      so all columns show fully even without recalculation, and
@@ -9881,8 +9885,7 @@
     if (!m) return null;
     return Math.round(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000) + 25569;
   }
-  /* Cached results for every formula column of 輸入表, computed
-     here exactly as the template's formulas would: 類別碼 (D),
+  /* Cached results for every formula column of 輸入表: 類別碼 (D),
      點號順序 (K), 檢查 (O), the hidden pipeline helpers (P-U) and
      the hidden output columns (V-AI) that feed 實測點位資料表.
      Writing these as each cell's cached value (the <v> Excel
@@ -9891,7 +9894,19 @@
      recalculating; the formulas stay in the cells and still
      govern once the file is edited. 檢查 mirrors the template
      formula for the exported values, including 缺坐標 and the
-     X/Y/Z range warnings when coordinates are missing or off. */
+     X/Y/Z range warnings when coordinates are missing or off.
+     點號順序 is the one deliberate exception to the template
+     formula, written as a value (with 首次/管線序/點序/點數）:
+     only pipeline rows are numbered, grouped by 主檔名 in the
+     order each main name first appears among pipeline rows —
+     the first main name's points are 1.1, 1.2, 1.3…, the second
+     main name's are 2.1, 2.2…, and so on. A non-pipeline row in
+     between is skipped: it stays blank, takes no number, and
+     does not interrupt the sequence, so the next pipeline point
+     of the same main name simply continues 1.3, 1.4… (the
+     template formula counted that row in 點序/點數 and could
+     even give a main name whose first row was not a pipeline
+     the previous group's 管線序）. Everything else is unchanged. */
   function computePointCached(rows){
     var codes = rows.map(function(r){ return facilityCode(r.facility); });
     function countWhere(fn){
@@ -9902,27 +9917,37 @@
     var isPipe = rows.map(function(r, i){
       return !!(r.main && codes[i].slice(5, 7) === "01");
     });
+    // 管線序 per 主檔名： assigned in the order each main name
+    // first appears among pipeline rows only, so a non-pipeline
+    // row in between neither takes a 管線序 nor breaks a group.
+    var pipeSeqByMain = {}, nextPipeSeq = 1;
+    rows.forEach(function(r, i){
+      if (isPipe[i] && !(r.main in pipeSeqByMain)){
+        pipeSeqByMain[r.main] = nextPipeSeq++;
+      }
+    });
+    // 點序 counts pipeline rows of the same main name only;
+    // 首次 marks that main name's first pipeline point.
+    var pointSeqs = rows.map(function(r, i){
+      if (!isPipe[i]) return "";
+      return countWhere(function(r2, i2){
+        return i2 <= i && isPipe[i2] && r2.main === r.main;
+      });
+    });
     var firstFlag = rows.map(function(r, i){
-      return isPipe[i] && countWhere(function(r2, i2){
-        return i2 <= i && r2.main === r.main;
-      }) === 1 ? 1 : 0;
+      return isPipe[i] && pointSeqs[i] === 1 ? 1 : 0;
     });
     var today = ymdOf(new Date());
     var carriedDate = "";
     return rows.map(function(r, i){
       var code = codes[i];
-      var firstIdx = -1;
-      rows.forEach(function(r2, i2){
-        if (firstIdx < 0 && r2.main === r.main) firstIdx = i2;
-      });
       var pipeSeq = "", pointSeq = "", pointCount = "", pointOrder = "";
       if (isPipe[i]){
-        pipeSeq = 0;
-        for (var j = 0; j <= firstIdx; j++) pipeSeq += firstFlag[j];
-        pointSeq = countWhere(function(r2, i2){
-          return i2 <= i && r2.main === r.main;
+        pipeSeq = pipeSeqByMain[r.main];
+        pointSeq = pointSeqs[i];
+        pointCount = countWhere(function(r2, i2){
+          return isPipe[i2] && r2.main === r.main;
         });
-        pointCount = countWhere(function(r2){ return r2.main === r.main; });
         var padded = String(pointSeq);
         while (padded.length < String(pointCount).length) padded = "0" + padded;
         pointOrder = pipeSeq + "." + padded;
@@ -10061,8 +10086,17 @@
         }
         return cell;
       }
-      var FORMULA_COLS = ["D","O","P","Q","R","S","T","U","V","W","X","Y","Z",
+      // Q-T （首次/管線序/點序/點數） are written as values below,
+      // not formulas: they carry the 主檔名-grouped pipeline
+      // numbering (non-pipeline rows skipped) that the template
+      // formulas do not compute. Every other column keeps its
+      // template formula with the cached result alongside.
+      var FORMULA_COLS = ["O","P","U","V","W","X","Y","Z",
                           "AA","AB","AC","AD","AE","AF","AG","AH","AI"];
+      function numberCell(ref, value){
+        if (value === "" || value === null || value === undefined) return "";
+        return '<c r="' + ref + '"><v>' + value + "</v></c>";
+      }
       var cachedRows = computePointCached(rows);
       var dataRows = rows.map(function(r, i){
         var row = i + 2, cells = [], cached = cachedRows[i];
@@ -10085,13 +10119,20 @@
         if (serial !== null){
           cells.push('<c r="J' + row + '" s="10"><v>' + serial + "</v></c>");
         }
-        // 點號順序：範本公式保留，快取值一併寫入，Excel 2010 開檔
-        // 不重算也看得到。
-        cells.push(formulaCell("K", row, cached.K));
+        // 點號順序：照主檔名分組算好直接寫入（第一組主檔名
+        // 1.1、1.2…，第二組 2.1、2.2…，只有管線有，非管線
+        // 略過留空），Excel 開檔或重算都不會跳回舊算法。
+        cells.push(textCell("K" + row, cached.K));
         cells.push(textCell("L" + row, r.far));        // 遠照 (photo 1)
         cells.push(textCell("M" + row, r.near));       // 近照 (photo 2)
         cells.push(textCell("N" + row, r.read));       // 測量坐標讀數A (photo 3)
-        FORMULA_COLS.slice(1).forEach(function(col){
+        cells.push(formulaCell("O", row, cached.O));   // 檢查
+        cells.push(formulaCell("P", row, cached.P));   // 是管線
+        cells.push(numberCell("Q" + row, cached.Q));   // 首次
+        cells.push(numberCell("R" + row, cached.R));   // 管線序
+        cells.push(numberCell("S" + row, cached.S));   // 點序
+        cells.push(numberCell("T" + row, cached.T));   // 點數
+        FORMULA_COLS.slice(2).forEach(function(col){
           cells.push(formulaCell(col, row, cached[col]));
         });
         return '<row r="' + row + '" spans="1:35" x14ac:dyDescent="0.3">' +
@@ -10105,13 +10146,17 @@
         '<dimension ref="A1:AI' + lastRow + '"/>');
       setPartText("xl/worksheets/sheet4.xml", sheet);
 
-      // Table range follows the group count; the four columns filled
+      // Table range follows the group count; the columns filled
       // with values above lose their calculated-column formulas so
-      // Excel keeps the filled values instead of recalculating them.
-      // 點號順序 is deliberately not in this list: its formula stays.
+      // Excel keeps the filled values instead of recalculating
+      // them — ID/遠照/近照/讀數 as before, plus 點號順序 and its
+      // helpers 首次/管線序/點序/點數, whose 主檔名-grouped
+      // pipeline numbering (non-pipeline rows skipped) the
+      // template formulas do not compute.
       var table = partText("xl/tables/table1.xml");
       table = table.replace(/ ref="A1:AI\d+"/, ' ref="A1:AI' + lastRow + '"');
-      ["ID", "遠照", "近照", "測量坐標讀數A"].forEach(function(name){
+      ["ID", "遠照", "近照", "測量坐標讀數A",
+       "點號順序", "首次", "管線序", "點序", "點數"].forEach(function(name){
         var re = new RegExp('(<tableColumn[^>]*name="' + name +
           '"[^>]*>)<calculatedColumnFormula>[\\s\\S]*?<\\/calculatedColumnFormula>');
         table = table.replace(re, "$1");
@@ -10371,7 +10416,7 @@
       else if (problems(plan()).length) notes.push("照片檔名有撞名或空白，下載照片前請先修（Excel 已先匯出）");
       say("實測點位 Excel 已下載（.xlsx）：共 " + result.rows.length +
         " 組、每一組在「輸入表」是一列，編號、ID、設施類型、類別碼、X(E)、Y(N)、Z(H)、施測方式、測量日期與遠照／近照／讀數檔名都填好了；" +
-        "點號順序保留範本公式、所有公式欄位都寫入快取值，Excel 2010 開啟也能完整呈現；測量紀錄、標案名稱留空，開啟 Excel 後再填。" +
+        "點號順序照主檔名分組排序（第一組主檔名 1.1、1.2…，第二組 2.1、2.2…，只有管線有，非管線略過）、所有公式欄位都寫入快取值，Excel 2010 開啟也能完整呈現；測量紀錄、標案名稱留空，開啟 Excel 後再填。" +
         (notes.length ? "注意：" + notes.join("；") + "。" : ""));
     }).catch(function(){
       state.busy = false; render();
@@ -15413,7 +15458,7 @@ loadAdminData();
     "測量日期": "Survey date",
     "用每組第 1 張照片的拍攝／截圖日期（西元/月/日）、": " uses each group's first photo's taken/screenshot date (yyyy/mm/dd), ",
     "遠照／近照／測量坐標讀數": "far / near / reading photos",
-    "＝每組第 1／2／3 張改名後的檔名；點號順序保留範本公式；所有公式欄位都寫入快取值，Excel 2010 開啟也能完整呈現每一欄，不重算也看得到。": " are the renamed filenames of photos 1/2/3 in each group; point order keeps the template formula, and every formula column carries its cached value so Excel 2010 shows all columns fully even without recalculating. ",
+    "＝每組第 1／2／3 張改名後的檔名；點號順序照主檔名分組排序（第一組主檔名 1.1、1.2…，第二組 2.1、2.2…，只有管線有，中間不是管線的略過留空、排序照順序接下去）；所有公式欄位都寫入快取值，Excel 2010 開啟也能完整呈現每一欄，不重算也看得到。": " are the renamed filenames of photos 1/2/3 in each group; point order is numbered by main-name group (first main name 1.1, 1.2…, second 2.1, 2.2…; pipelines only, non-pipeline rows in between are skipped and left blank while the sequence continues in order), and every formula column carries its cached value so Excel 2010 shows all columns fully even without recalculating. ",
     "按「匯入 XYZ 檔案」選 .txt、.csv 或 .xlsx（逗號、空白、Tab 分隔都可以，欄位順序不同也能自己指定哪一欄是編號、X、Y、Z；有標題列會自動認），匯入後照編號（主檔名）或 ID（主檔名-中綴）自動對到每一組（選「按照原檔名」時，組內每一張的原檔名含副檔名、改名後檔名也都能對），X(E)、Y(N)、Z(H) 直接填入匯出的 Excel；沒對到的會列在上方清單，可以直接改編號或坐標，展開某一組也能手動改該組的 XYZ。匯入的 XYZ 會自動保存。測量紀錄、標案名稱留空，匯出後在 Excel 裡填。": "Tap “Import XYZ file” and pick a .txt, .csv or .xlsx (comma, space or tab separated; any column order works because you assign which column is the number, X, Y and Z, and a header row is recognised automatically). Rows then match each group by number (main name) or ID (main name-infix) (with “Use original filename”, any photo's original filename with its extension, or the renamed filename, can match too), and X(E), Y(N), Z(H) are filled straight into the exported Excel. Unmatched rows are listed above and can be edited directly; expand a group to edit its XYZ by hand. Imported XYZ auto-saves. Survey record and project name stay blank to fill in Excel.",
     "：預覽上方「實測點位 Excel」可以一鍵把設施類型套用到全部組，展開某一組後也能在組名下方自己搜尋、選擇設施類型（類別碼自動帶出）；按「下載實測點位 Excel」會照範本匯出 .xlsx（使用說明、專案設定、類別碼總表、輸入表、實測點位資料表都在，原公式保留），每一組照片在「輸入表」是一列，編號、ID、設施類型、施測方式、測量日期與遠照／近照／讀數檔名都自動填好。按「匯入 XYZ 檔案」可選 .txt、.csv 或 .xlsx（逗號、空白、Tab 分隔都可以，欄位順序不同也能自己指定哪一欄是編號、X、Y、Z，有標題列會自動認），匯入後照編號（主檔名）或 ID（主檔名-中綴）自動對到每一組（選「按照原檔名」時，組內每一張的原檔名含副檔名、改名後檔名也都能對），X(E)、Y(N)、Z(H) 直接填入 Excel，不用再手填；沒對到的會列出來，可以直接改編號或坐標，展開某一組也能手動改該組的 XYZ，匯入的 XYZ 會自動保存。": ": in the preview, apply one facility type to all groups at once, or expand a group and search and pick its facility type under the group heading (category code follows automatically). “Download survey-point Excel” exports the template .xlsx (all 5 sheets, original formulas kept), one input-sheet row per group with number, ID, facility type, survey method, date and far/near/reading filenames filled in. “Import XYZ file” accepts .txt, .csv or .xlsx (comma, space or tab separated; any column order works because you assign which column is the number, X, Y and Z, and a header row is recognised automatically); rows match each group by number (main name) or ID (main name-infix) (with “Use original filename”, any photo's original filename with its extension, or the renamed filename, can match too) and X(E), Y(N), Z(H) are filled into the Excel for you. Unmatched rows are listed and editable, each group's XYZ can be edited by hand when expanded, and imported XYZ auto-saves.",
     "先在下拉選單選一個設施類型，再按「套用到全部組」。": "Pick a facility type in the dropdown first, then tap “Apply to all groups”.",
@@ -15777,10 +15822,10 @@ loadAdminData();
     [/^測量日期 (.+)$/, "Date $1"],
     [/^已把「(.+)」（類別碼 (\d+)）套用到全部 (\d+) 組。$/, "Applied “$1” (code $2) to all $3 groups."],
     [/^已把設施類型「(.+)」（類別碼 (\d+)）套用到全部 (\d+) 組，每一組旁邊還可以自己改。$/, "Facility type “$1” (code $2) applied to all $3 groups; each group can still be changed beside its heading."],
-    [/^實測點位 Excel 已下載（\.xlsx）：共 (\d+) 組、每一組在「輸入表」是一列，編號、ID、設施類型、類別碼、X\(E\)、Y\(N\)、Z\(H\)、施測方式、測量日期與遠照／近照／讀數檔名都填好了；點號順序保留範本公式、所有公式欄位都寫入快取值，Excel 2010 開啟也能完整呈現；測量紀錄、標案名稱留空，開啟 Excel 後再填。(.*)$/,
+    [/^實測點位 Excel 已下載（\.xlsx）：共 (\d+) 組、每一組在「輸入表」是一列，編號、ID、設施類型、類別碼、X\(E\)、Y\(N\)、Z\(H\)、施測方式、測量日期與遠照／近照／讀數檔名都填好了；點號順序照主檔名分組排序（第一組主檔名 1.1、1.2…，第二組 2.1、2.2…，只有管線有，非管線略過）、所有公式欄位都寫入快取值，Excel 2010 開啟也能完整呈現；測量紀錄、標案名稱留空，開啟 Excel 後再填。(.*)$/,
       function(_, groups, rest){
         return "Survey-point Excel downloaded (.xlsx): " + groups +
-          " groups, one input-sheet row each, with number, ID, facility type, code, X(E), Y(N), Z(H), survey method, date and far/near/reading filenames filled in; point order keeps the template formula and every formula column carries its cached value, so Excel 2010 shows the whole file; survey record and project name stay blank to fill in Excel. " +
+          " groups, one input-sheet row each, with number, ID, facility type, code, X(E), Y(N), Z(H), survey method, date and far/near/reading filenames filled in; point order is numbered by main-name group (first main name 1.1, 1.2…, second 2.1, 2.2…; pipelines only, non-pipelines skipped) and every formula column carries its cached value, so Excel 2010 shows the whole file; survey record and project name stay blank to fill in Excel. " +
           rest.replace(/(\d+) 組沒有完整 XYZ，X、Y、Z 留空（Excel「檢查」欄會提醒缺坐標）/g,
               "$1 group(s) without complete XYZ, X/Y/Z left blank (the Excel check column flags missing coordinates)")
             .replace(/(\d+) 組還沒選設施類型（Excel「檢查」欄會提醒）/g,
