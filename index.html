@@ -2156,11 +2156,12 @@
       <section class="card" id="nameCard">
         <div class="card-body">
           <h2>2. 設定主檔名</h2>
-          <p class="sub">每一組共用一個主檔名，組內再用 A、B、C… 區分。</p>
+          <p class="sub">每一組共用一個主檔名（選「按照原檔名」時，每一張用自己的原檔名），組內再用 A、B、C… 區分。</p>
 
           <div class="seg" role="group" aria-label="主檔名來源">
             <button type="button" id="modeManual" aria-pressed="true">自己填清單</button>
             <button type="button" id="modeAuto" aria-pressed="false">自動編號</button>
+            <button type="button" id="modeOriginal" aria-pressed="false">按照原檔名</button>
           </div>
 
           <div id="manualBox">
@@ -2210,6 +2211,10 @@
               </div>
             </div>
             <p class="hint" style="color:var(--muted);font-size:12.5px;line-height:1.6;margin-top:8px">例如開頭填 IMG、起始 1、位數 3，主檔名就是 IMG001、IMG002、IMG003…。開頭文字或起始編號留白，該部分就不會出現在檔名上（編號位數留白則不補 0）；兩個都留白，檔名就只剩 A、B、C…。</p>
+          </div>
+
+          <div id="originalBox" hidden>
+            <p class="hint" style="color:var(--muted);font-size:12.5px;line-height:1.6;margin-top:8px">每一張照片的主檔名就是它自己的原檔名（不含副檔名），例如原檔名 IMG_1234.jpg，主檔名就是 IMG_1234；中綴、後綴照常接在後面（例如 IMG_1234.A.jpg），分隔符照下面選的。原檔名裡不能用在檔名的字元（\ / : * ? " &lt; &gt; |）會自動拿掉。分組標題與實測點位 Excel 的編號，以每組第 1 張照片的原檔名為準。</p>
           </div>
 
           <div class="grid2">
@@ -2450,7 +2455,7 @@
         <p class="hint">在上方選好設施類型，會自動套用到全部組；也可以展開下方某一組，在組名下方自己選設施類型，選完類別碼會自動帶出。匯出時：<b>編號</b>＝主檔名、<b>ID</b>＝主檔名-中綴（例如 ZS-DN300-1，中綴留白就只有主檔名）、<b>施測方式</b>自動填「衛星定位儀」、<b>測量日期</b>用每組第 1 張照片的拍攝／截圖日期（西元/月/日）、<b>遠照／近照／測量坐標讀數</b>＝每組第 1／2／3 張改名後的檔名；點號順序保留範本公式；所有公式欄位都寫入快取值，Excel 2010 開啟也能完整呈現每一欄，不重算也看得到。按「匯入 XYZ 檔案」選 .txt、.csv 或 .xlsx（逗號、空白、Tab 分隔都可以，欄位順序不同也能自己指定哪一欄是編號、X、Y、Z；有標題列會自動認），匯入後照編號（主檔名）或 ID（主檔名-中綴）自動對到每一組，X(E)、Y(N)、Z(H) 直接填入匯出的 Excel；沒對到的會列在上方清單，可以直接改編號或坐標，展開某一組也能手動改該組的 XYZ。匯入的 XYZ 會自動保存。測量紀錄、標案名稱留空，匯出後在 Excel 裡填。</p>
         <span class="paste-status" id="facStatus" role="status"></span>
       </div>
-      <p class="drag-hint" id="dragHint" hidden><b>拖曳換組：</b>按住每張照片左邊的 ⠿ 拖（電腦也可以直接拖整列），拖到另一組的組別標題或照片上放開，主檔名就跟著換成那一組的；被擠到的照片會依序往後排。收合中的組也可以直接拖到它的組名上放開。</p>
+      <p class="drag-hint" id="dragHint" hidden><b>拖曳換組：</b>按住每張照片左邊的 ⠿ 拖（電腦也可以直接拖整列），拖到另一組的組別標題或照片上放開，主檔名就跟著換成那一組的（選「按照原檔名」時主檔名不變，只換中綴與後綴）；被擠到的照片會依序往後排。收合中的組也可以直接拖到它的組名上放開。</p>
       <div class="alert err" id="alertBox" role="alert"></div>
       <div class="alert ok" id="okBox" role="status"></div>
       <div class="alert warn backup-box" id="backupBox" role="alert">
@@ -2838,6 +2843,16 @@
         <button class="btn primary" type="button" id="adminLineSaveBtn">儲存 LINE 設定</button>
       </div>
       <p class="admin-meta" id="adminLineResult" role="status"></p>
+      <p class="admin-field-label" style="margin-top:14px">分開測試六種事件通知</p>
+      <p class="sub" style="margin-top:0">每個按鈕只送一則標明【測試／模擬】的 LINE 訊息，格式跟真的事件通知一樣，方便逐種確認收得到。按下不會真的綁定、留言、停用、刪除或加入黑名單，也不會寫入任何真實紀錄。</p>
+      <div class="admin-form-row" style="margin-top:0">
+        <button class="btn small" type="button" data-line-sim="binding">測試：新裝置綁定</button>
+        <button class="btn small" type="button" data-line-sim="message">測試：留言板留言</button>
+        <button class="btn small" type="button" data-line-sim="leak">測試：外流警示</button>
+        <button class="btn small" type="button" data-line-sim="expiry">測試：邀請碼快到期</button>
+        <button class="btn small" type="button" data-line-sim="anomaly">測試：裝置用量異常</button>
+        <button class="btn small" type="button" data-line-sim="adminop">測試：管理操作</button>
+      </div>
       <details class="admin-steps">
         <summary>設定步驟（第一次設定先看這裡）</summary>
         <p><b>先準備 LINE 官方帳號（兩種方式都要）：</b></p>
@@ -3089,7 +3104,7 @@
 
   var state = {
     files: [],            // {file, url, developed}
-    mode: "manual",       // manual | auto
+    mode: "manual",       // manual | auto | original
     suffixes: [],         // one entry per position in a group; "" = no suffix
     facilities: [],       // 設施類型 per group ("" = not chosen yet)
     xyzEntries: [],       // imported / hand-edited XYZ rows {id, code, x, y, z}
@@ -5340,8 +5355,20 @@
     while (num.length < digits) num = "0" + num;
     return prefix + num;
   }
-  function mainNameFor(groupIdx){
+  // 按照原檔名： each photo's main name is its own original filename
+  // without the extension (IMG_1234.jpg -> IMG_1234); infix and
+  // suffix still follow as usual. Characters that cannot appear in
+  // a filename are stripped by cleanName, same as typed main names.
+  function originalMainName(fileName){
+    var name = String(fileName || "");
+    var ext = extOf(name);
+    var stem = ext ? name.slice(0, name.length - ext.length) : name;
+    return cleanName(stem);
+  }
+  function mainNameFor(groupIdx, item){
     if (state.mode === "auto") return autoName(groupIdx);
+    if (state.mode === "original")
+      return originalMainName(item && item.file ? item.file.name : "");
     var names = manualNames();
     return groupIdx < names.length ? names[groupIdx] : "";
   }
@@ -5350,7 +5377,7 @@
     var gs = groupSize();
     return state.files.map(function(item, i){
       var group = Math.floor(i / gs), pos = i % gs;
-      var main = mainNameFor(group);
+      var main = mainNameFor(group, item);
       var infix = infixFor(group);
       var letter = suffixAt(pos);
       var ext = plannedExt(item);
@@ -5559,7 +5586,10 @@
           return dlPhotoLabel(i, p[i]) +
             dlL("：檔名會是空的", ": the filename would be empty");
         }), 20, "張", "photos"),
-        advice: [state.mode === "auto"
+        advice: [state.mode === "original"
+          ? dlL("這幾張的原檔名拿掉副檔名後是空的：請在後綴空格填上 A、B、C，或改用自己填清單／自動編號，至少要有一個。",
+                "These original filenames are empty once the extension is removed: fill the suffix boxes (A, B, C), or switch to the typed list / auto-numbering — at least one part is needed.")
+          : state.mode === "auto"
           ? dlL("在自動編號填上前綴或起始編號，或在後綴空格填上 A、B、C，至少要有一個。",
                 "Enter a prefix or starting number for auto numbering, or fill the suffix boxes (A, B, C) — at least one part is needed.")
           : dlL("在主檔名清單對應的那一行填上編號（例如 CE06），或填中綴、後綴，至少要有一個。",
@@ -5611,10 +5641,14 @@
       if (flags.suffixRepeat) advice.push(dlL(
         "後綴重複：檢查後綴空格，每一格要不一樣（例如 A、B、C）。",
         "Repeated suffixes: check the suffix boxes — each one must differ (for example A, B, C)."));
-      if (flags.main) advice.push(dlL(
+      if (flags.main) advice.push(state.mode === "original" ? dlL(
+        "原檔名相同造成撞名：這幾張原檔名一樣，請改中綴或後綴讓它們分開，或改用自己填清單／自動編號。",
+        "Identical original filenames caused this: give these photos different infixes or suffixes, or switch to the typed list / auto-numbering.") : dlL(
         "改主檔名：主檔名清單裡重複的那幾行改成不同的編號（例如 CE06、CE07），或用 CE06×24 這種寫法自動分組。",
         "Change the main name: make the repeated lines in the main-name list different (for example CE06, CE07), or use a repeat line like CE06×24."));
-      if (flags.blankMain) advice.push(dlL(
+      if (flags.blankMain) advice.push(state.mode === "original" ? dlL(
+        "主檔名空白：這幾張的原檔名拿掉副檔名後是空的，請改中綴或後綴，或改用自己填清單／自動編號。",
+        "Blank main name: these original filenames are empty once the extension is removed — change the infix or suffix, or switch to the typed list / auto-numbering.") : dlL(
         "主檔名空白：把那幾組的主檔名填上，不同組才分得出來。",
         "Blank main name: fill in those groups' main names so the groups can be told apart."));
       if (flags.infix) advice.push(dlL(
@@ -5678,7 +5712,10 @@
             "<span class=\"mono\">" + esc(p[set[0]].newName) + "</span>" +
             dlL("（第 " + (set[0] + 1) + " 張）", " (photo " + (set[0] + 1) + ")");
         }), 20, "組", "groups"),
-        advice: [state.mode === "auto"
+        advice: [state.mode === "original"
+          ? dlL("這幾張的原檔名拿掉副檔名後是空的；確定要留白可以繼續，或改用自己填清單／自動編號。",
+                "These original filenames are empty once the extension is removed; continue if blank is intentional, or switch to the typed list / auto-numbering.")
+          : state.mode === "auto"
           ? dlL("在自動編號填上前綴或起始編號，每一組就會有主檔名。",
                 "Enter a prefix or starting number for auto numbering so every group gets a main name.")
           : dlL("在主檔名清單把第 " +
@@ -5735,7 +5772,9 @@
       if (extFlags.pick) extAdvice.push(dlL(
         "在照片旁邊的「副檔名」選單選 JPG、PNG 或 WEBP，或到「格式」分頁一次全部套用，下載就會有正確的副檔名。",
         "Pick JPG, PNG or WEBP in the per-photo extension menu, or apply one format to all photos in the Format tab."));
-      if (extFlags.rename) extAdvice.push(dlL(
+      if (extFlags.rename) extAdvice.push(state.mode === "original" ? dlL(
+        "把原檔名改短一點、避開 CON 這類保留名，或改用自己填清單／自動編號。",
+        "Shorten the original filename and avoid reserved names like CON, or switch to the typed list / auto-numbering.") : dlL(
         "把主檔名改短一點、避開 CON 這類保留名。",
         "Shorten the main name and avoid reserved names like CON."));
       pushSec("warn", {
@@ -6354,14 +6393,21 @@
 
   /* ---------- render ---------- */
   function fmtExample(){
-    var main = state.mode === "auto" ? autoName(0) : (manualNames()[0] || "");
+    var main = state.mode === "auto" ? autoName(0)
+      : state.mode === "original"
+        ? (state.files.length
+            ? originalMainName(state.files[0].file.name)
+            : (state.lang === "en" ? "original-name" : "原檔名"))
+        : (manualNames()[0] || "");
     var firstFmt = state.files.length ? effectiveFormat(state.files[0]) : state.outFormat;
     var exExt = firstFmt === "keep" ? ".jpg" : FORMAT_EXT[firstFmt];
     function ex(pos){
       var letter = suffixAt(pos);
       var infix = infixFor(0);
       var parts = [];
-      if (main) parts.push(esc(main));
+      var exMain = (state.mode === "original" && state.files[pos])
+        ? originalMainName(state.files[pos].file.name) : main;
+      if (exMain) parts.push(esc(exMain));
       if (infix) parts.push(esc(infix));
       if (letter) parts.push("<b>" + esc(letter) + "</b>");
       return parts.length ? parts.join(esc(state.sep)) + exExt : "（檔名空白）" + exExt;
@@ -6666,7 +6712,8 @@
     if (pointStatus){
       if (state.busy){
         pointStatus.textContent = "正在產生檔案，請等這次完成再按匯出。";
-      } else if (!total && !state.xyzEntries.length && !manualNames().length){
+      } else if (!total && !state.xyzEntries.length &&
+                 (state.mode !== "manual" || !manualNames().length)){
         pointStatus.textContent = "還沒有照片也還沒匯入 XYZ：先加入照片，或先按下方「匯入 XYZ 檔案」，就能匯出實測點位 Excel。";
       } else if (!total && state.xyzEntries.length){
         pointStatus.textContent = "已匯入 " + state.xyzEntries.length +
@@ -6997,7 +7044,9 @@
     var r = plan()[dest];
     render();
     showOk("已把照片從第 " + (oldGroup + 1) + " 組移到第 " + (r.group + 1) +
-      " 組，主檔名跟著換成" + (r.main ? "「" + r.main + "」" : "（無主檔名）") +
+      (state.mode === "original"
+        ? " 組，主檔名照原檔名" + (r.main ? "「" + r.main + "」" : "（無主檔名）")
+        : " 組，主檔名跟著換成" + (r.main ? "「" + r.main + "」" : "（無主檔名）")) +
       "，新檔名是 " + r.newName + "。");
     return true;
   }
@@ -7190,12 +7239,16 @@
 
   $("modeManual").addEventListener("click", function(){ setMode("manual"); });
   $("modeAuto").addEventListener("click", function(){ setMode("auto"); });
+  $("modeOriginal").addEventListener("click", function(){ setMode("original"); });
   function setMode(m){
+    if (m !== "auto" && m !== "original") m = "manual";
     state.mode = m;
     $("modeManual").setAttribute("aria-pressed", m === "manual" ? "true" : "false");
     $("modeAuto").setAttribute("aria-pressed", m === "auto" ? "true" : "false");
+    $("modeOriginal").setAttribute("aria-pressed", m === "original" ? "true" : "false");
     $("manualBox").hidden = m !== "manual";
     $("autoBox").hidden = m !== "auto";
+    $("originalBox").hidden = m !== "original";
     render();
   }
   ["namesInput","infixesInput","autoPrefix","autoStart","autoDigits","groupSize"].forEach(function(id){
@@ -7569,7 +7622,7 @@
   function applyFacilityToAll(value, announce){
     var groups = state.files.length
       ? Math.ceil(state.files.length / groupSize())
-      : Math.max(state.mode === "auto" ? 0 : manualNames().length,
+      : Math.max(state.mode === "manual" ? manualNames().length : 0,
                  state.xyzEntries.length);
     for (var g = 0; g < groups; g++) state.facilities[g] = value;
     markUserInteracted();
@@ -8631,7 +8684,7 @@
     });
     if (typeof st.btnColor === "string") state.btnColor = st.btnColor;
     syncAllControls();
-    setMode(st.mode === "auto" ? "auto" : "manual");
+    setMode(st.mode === "auto" || st.mode === "original" ? st.mode : "manual");
     if (st.theme && st.theme !== state.theme) applyTheme(st.theme, false);
     reorderThemeOptions();
     applyBtnColor(state.btnColor, false);
@@ -10058,7 +10111,7 @@
       // in the same Excel as 編號/ID/設施類型 instead of the button
       // doing nothing. Photo filenames and dates join in once
       // photos are added.
-      var names = state.mode === "auto" ? [] : manualNames();
+      var names = state.mode === "manual" ? manualNames() : [];
       var rows0 = [];
       if (names.length){
         var used = {};
@@ -10153,7 +10206,7 @@
       return;
     }
     var gs = groupSize(), total = state.files.length;
-    var nameCount = state.mode === "auto" ? 0 : manualNames().length;
+    var nameCount = state.mode === "manual" ? manualNames().length : 0;
     if (!total && !state.xyzEntries.length && !nameCount){
       say("還不能匯出：還沒有照片，也還沒匯入 XYZ。先按「＋ 加入照片」，或按下方「匯入 XYZ 檔案」選有編號、X、Y、Z 的檔案，再按「下載實測點位 Excel」，X、Y、Z 會跟編號、ID、設施類型一起在同一份 Excel。");
       return;
@@ -14453,7 +14506,13 @@ checkExpiryNotifications();
 if (adminCache.loaded) renderAnomaly();
 }
 });
-$("adminLineTestBtn").addEventListener("click", function(){
+/* Test sends (generic + the six per-event simulations below) go
+through the exact same channel as real notices: the webhook /
+OA settings typed above. A simulation only sends one LINE
+message marked 【測試／模擬】 with obviously fake data — it never
+binds, posts, disables, deletes or blacklists anything, and
+writes no notification / event record. */
+function sendLineTestMessage(text, label, btn){
 var c = {
 enabled: true,
 method: $("adminLineMethod").value === "oa"? "oa": "webhook",
@@ -14468,12 +14527,47 @@ return;
 }
 saveJson(LINE_KEY, Object.assign({}, lineConfig(), c,
 { enabled: $("adminLineToggle").checked}));
-$("adminLineResult").textContent = "測試通知送出中…";
-sendLineMessage("這是測試通知，收到代表 LINE 通知設定成功。")
-.then(function(result){
+if (btn) btn.disabled = true;
 $("adminLineResult").textContent =
-fmtAdminTime(Date.now()) + " " + result.msg + "。";
+(label? "【測試／模擬】" + label: "測試通知") + "送出中…";
+sendLineMessage(text).then(function(result){
+if (btn) btn.disabled = false;
+$("adminLineResult").textContent =
+fmtAdminTime(Date.now()) + " " + result.msg +
+(label? "（【測試／模擬】" + label + "）": "") + "。";
 renderLineSettings();
+});
+}
+$("adminLineTestBtn").addEventListener("click", function(){
+sendLineTestMessage("這是測試通知，收到代表 LINE 通知設定成功。", "", this);
+});
+var LINE_SIM_TESTS = {
+binding: { label: "新裝置綁定", text: function(){
+return "【測試／模擬】測試人員 綁定了一台裝置。" +
+"這是模擬測試，沒有真的綁定任何裝置。"; } },
+message: { label: "留言板留言", text: function(){
+return "【測試／模擬】測試人員 留言：這是留言板留言的模擬測試訊息。"; } },
+leak: { label: "外流警示", text: function(){
+return "【測試／模擬】⚠ 外流警示：邀請碼 TEST-0000 被重複試用" +
+"（原本給「測試人員」），這組碼可能已外流，請到管理畫面查看。" +
+"這是模擬測試，沒有真的發生。"; } },
+expiry: { label: "邀請碼快到期", text: function(){
+return "【測試／模擬】⏰ 邀請碼快到期：給「測試人員」的邀請碼 " +
+"TEST-•••• 剩約 12 小時到期（" +
+fmtAdminTime(Date.now() + 12 * 3600000) +
+"），還沒被使用。這是模擬測試，沒有真的發生。"; } },
+anomaly: { label: "裝置用量異常", text: function(){
+return "【測試／模擬】⚠ 裝置用量異常：「測試人員」" +
+"單日用量異常高：沒有平常紀錄，今天已 999 張。" +
+"這是模擬測試，沒有真的發生。"; } },
+adminop: { label: "管理操作", text: function(){
+return "【測試／模擬】管理操作：已停用「測試人員」的裝置。" +
+"這是模擬測試，沒有真的停用、刪除或加入黑名單，也沒有寫入任何紀錄。"; } }
+};
+document.querySelectorAll("[data-line-sim]").forEach(function(btn){
+btn.addEventListener("click", function(){
+var sim = LINE_SIM_TESTS[btn.getAttribute("data-line-sim")];
+if (sim) sendLineTestMessage(sim.text(), sim.label, btn);
 });
 });
 $("adminBlacklistAddBtn").addEventListener("click", function(){
@@ -14978,9 +15072,11 @@ loadAdminData();
     "或按下面的按鈕選取（可多選，可分批重複加入）": "or use the button below (multi-select, repeatable)",
     "＋ 加入照片": "＋ Add photos",
     "2. 設定主檔名": "2. Set main names",
-    "每一組共用一個主檔名，組內再用 A、B、C… 區分。": "Each group shares one main name; A, B, C… tell photos apart inside the group.",
+    "每一組共用一個主檔名（選「按照原檔名」時，每一張用自己的原檔名），組內再用 A、B、C… 區分。": "Each group shares one main name (with “Use original filename”, each photo uses its own original filename); A, B, C… tell photos apart inside the group.",
     "自己填清單": "Type a list",
     "自動編號": "Auto-number",
+    "按照原檔名": "Use original filename",
+    "每一張照片的主檔名就是它自己的原檔名（不含副檔名），例如原檔名 IMG_1234.jpg，主檔名就是 IMG_1234；中綴、後綴照常接在後面（例如 IMG_1234.A.jpg），分隔符照下面選的。原檔名裡不能用在檔名的字元（\\ / : * ? \" < > |）會自動拿掉。分組標題與實測點位 Excel 的編號，以每組第 1 張照片的原檔名為準。": "Each photo's main name is its own original filename without the extension — for example IMG_1234.jpg gives the main name IMG_1234. Infix and suffix still follow as usual (for example IMG_1234.A.jpg) with the separator chosen below. Characters that cannot appear in a filename (\\ / : * ? \" < > |) are removed automatically. The group heading and the survey-point Excel number use the first photo's original filename in each group.",
     "主檔名清單（一行一個）": "Main names (one per line)",
     "填入範例 aaa / bbb / ccc": "Fill example aaa / bbb / ccc",
     "開頭文字": "Prefix",
@@ -15183,7 +15279,7 @@ loadAdminData();
     "請輸入一個範圍，例如 1～5 或 10～12，再按「填入範圍」。": "Type a range first, e.g. 1～5 or 10～12, then tap “Fill range”.",
     "第 1 行給第 1 組、第 2 行給第 2 組，依此類推。也可以一次複製貼上很多個：換行、逗號、Tab 或空白分隔都可以，例如一次貼 10 個主檔名，就會自動分到第 1～10 組。某一行留白（或沒填到那一組），該組就不加主檔名，檔名只會有 A、B、C…，例如 A.jpg、B.jpg。同一個主檔名要套用到很多組時，先填好一個（例如 CE06），再到下方「新增相同檔名行數」選共要幾行（例如共 24 行），也可以選「自訂行數（自己填）」自己填一個數字（例如填 7 行、24 行），按「套用行數」，清單只會留一行「CE06×24」、不會展開成 24 行 CE06，清單維持原本收合的高度；「×24」表示同一個主檔名內部照 24 行套用到 24 組，預覽、檔名與 Excel 匯出都照樣正確。直接在清單裡打 CE06×24 也一樣保持一行、不展開，改後面的數字就能改套用的組數。": "Line 1 goes to group 1, line 2 to group 2, and so on. You can also paste many at once — separated by line breaks, commas, tabs or spaces; paste 10 names and they fill groups 1-10 automatically. A blank line (or a group you have not reached) gets no main name, just A, B, C… (e.g. A.jpg, B.jpg). To apply one main name to many groups, fill it in once (e.g. CE06), pick how many lines it should cover in total under “Repeat same name” (e.g. 24 lines total), or choose “Custom (type your own)” and type a number yourself (e.g. 7 or 24 lines), then tap “Apply lines” — the list keeps a single “CE06×24” line instead of expanding into 24 lines of CE06, at its original collapsed height; “×24” means that one main name is applied internally to 24 groups, and the preview, filenames and Excel exports stay correct. Typing CE06×24 directly in the list likewise stays on one line, unexpanded — change the number to change how many groups it covers.",
     "拖曳換組：": "Drag between groups: ",
-    "按住每張照片左邊的 ⠿ 拖（電腦也可以直接拖整列），拖到另一組的組別標題或照片上放開，主檔名就跟著換成那一組的；被擠到的照片會依序往後排。收合中的組也可以直接拖到它的組名上放開。": "hold the ⠿ handle at the left of a photo and drag (on desktop you can drag the whole row); drop it on another group's heading or photo and its main name follows that group. Photos pushed past the boundary shift into the next group in order. A collapsed group works too — drop straight onto its heading.",
+    "按住每張照片左邊的 ⠿ 拖（電腦也可以直接拖整列），拖到另一組的組別標題或照片上放開，主檔名就跟著換成那一組的（選「按照原檔名」時主檔名不變，只換中綴與後綴）；被擠到的照片會依序往後排。收合中的組也可以直接拖到它的組名上放開。": "hold the ⠿ handle at the left of a photo and drag (on desktop you can drag the whole row); drop it on another group's heading or photo and its main name follows that group (with “Use original filename” the main name stays and only the infix and suffix change). Photos pushed past the boundary shift into the next group in order. A collapsed group works too — drop straight onto its heading.",
     "拖到這裡換到這一組": "drop here to move into this group",
     "· 中綴": "· infix",
     "設施類型": "Facility type",
@@ -15550,6 +15646,8 @@ loadAdminData();
     [/^已一次貼上 (\d+) 個中綴，自動分到第 (\d+)～(\d+) 組，預覽已更新。$/, "Pasted $1 infixes at once, split across groups $2-$3 automatically; preview updated."],
     [/^已把照片從第 (\d+) 組移到第 (\d+) 組，主檔名跟著換成「(.+)」，新檔名是 (.+)。$/, "Moved the photo from group $1 to group $2; its main name is now “$3” and the new filename is $4."],
     [/^已把照片從第 (\d+) 組移到第 (\d+) 組，主檔名跟著換成（無主檔名），新檔名是 (.+)。$/, "Moved the photo from group $1 to group $2; it now has no main name and the new filename is $3."],
+    [/^已把照片從第 (\d+) 組移到第 (\d+) 組，主檔名照原檔名「(.+)」，新檔名是 (.+)。$/, "Moved the photo from group $1 to group $2; its main name stays its original filename “$3” and the new filename is $4."],
+    [/^已把照片從第 (\d+) 組移到第 (\d+) 組，主檔名照原檔名（無主檔名），新檔名是 (.+)。$/, "Moved the photo from group $1 to group $2; its original filename gives no main name and the new filename is $3."],
     [/^共 (\d+) 行$/, "$1 lines total"],
     [/^請先在主檔名清單填一個主檔名（例如 CE06），再選相同檔名共要幾行。$/, "Fill in one main name first (e.g. CE06), then pick how many lines it should appear on in total."],
     [/^「(.+)」已經套用到 (\d+) 組，達到選的共 (\d+) 行，清單只留一行「(.+)」不展開，沒有刪掉任何行；想再增加請選更大的行數。$/, "“$1” already covers $2 group(s), reaching the chosen $3 lines in total; the list keeps the single line “$4” without expanding and nothing was removed — pick a larger number to add more."],
