@@ -2232,7 +2232,7 @@
           <div class="field">
             <label for="infixesInput">自訂中綴清單（一行一個）</label>
             <textarea id="infixesInput" rows="4" class="mono" placeholder="1&#10;2&#10;3" autocomplete="off" spellcheck="false"></textarea>
-            <p class="hint" id="infixesHint">中綴是一組一個，放在主檔名和後綴中間：第 1 行給第 1 組、第 2 行給第 2 組，依此類推，同一組的照片共用同一個中綴。也可以一次複製貼上很多個：換行、逗號、Tab 或空白分隔都可以，會自動分到各組。例如主檔名 aaa、第 1 行中綴 2024、後綴 A／B，分隔符選 _ 時第 1 組就是 aaa_2024_A.jpg、aaa_2024_B.jpg；中間的分隔符跟上面選的一樣（. / _ / - / 無）。某一行留白（或沒填到那一組），那一組就沒有中綴，也不留多餘分隔符號，例如第 2 組留白時就是 bbb_A.jpg。也可以填一個範圍：在下方輸入 1～5 按「填入範圍」，清單只會留一行「1～5」、不會展開成 1、2、3、4、5 五行，預覽與檔名會自動照 1、2、3、4、5 填到第 1～5 組；輸入 10～12 就照 10、11、12 填。直接在清單裡打 1～5 也一樣保持一行、不展開。</p>
+            <p class="hint" id="infixesHint">中綴是一組一個，放在主檔名和後綴中間：第 1 行給第 1 組、第 2 行給第 2 組，依此類推，同一組的照片共用同一個中綴。也可以一次複製貼上很多個：換行、逗號、Tab 或空白分隔都可以，會自動分到各組。例如主檔名 aaa、第 1 行中綴 2024、後綴 A／B，分隔符選 _ 時第 1 組就是 aaa_2024_A.jpg、aaa_2024_B.jpg；中間的分隔符跟上面選的一樣（. / _ / - / 無）。某一行留白（或沒填到那一組），那一組就沒有中綴，也不留多餘分隔符號，例如第 2 組留白時就是 bbb_A.jpg。也可以填一個範圍：在下方輸入 1～5 按「填入範圍」，清單只會留一行「1～5」、不會展開成 1、2、3、4、5 五行，預覽與檔名會自動照 1、2、3、4、5 填到第 1～5 組；輸入 10～12 就照 10、11、12 填。直接在清單裡打 1～5 也一樣保持一行、不展開。主檔名清單裡有兩個以上不同的主檔名時，每個主檔名的數字中綴都會從 1 開始：例如主檔名填 CE06×3、CE07×2，中綴填 1～5，結果是 CE06 的中綴 1、2、3，CE07 的中綴重新從 1、2 開始，不會接著變 4、5；中綴只填 1～3 也一樣，CE07 會照同樣順序從 1 開始。不是數字的中綴（例如甲、乙）照清單原樣套用，不會被改；只有一個主檔名時，中綴照清單原樣，例如 10～12 還是 10、11、12。</p>
             <div class="list-tools">
               <label for="infixRangeInput">範圍中綴</label>
               <input type="text" class="range-input mono" id="infixRangeInput" placeholder="例如 1～5 或 10～12" autocomplete="off" spellcheck="false" aria-label="輸入中綴範圍，例如 1～5">
@@ -4066,8 +4066,12 @@
     }
     return values;
   }
+  var manualInfixesCacheValue = null, manualInfixesCacheLines = null;
   function manualInfixes(){
-    var raw = $("infixesInput").value.split(/\r?\n/);
+    var value = $("infixesInput").value;
+    if (value === manualInfixesCacheValue)
+      return manualInfixesCacheLines.slice();
+    var raw = value.split(/\r?\n/);
     var lines = [];
     raw.forEach(function(line){
       var range = expandInfixRange(line, false);
@@ -4075,11 +4079,98 @@
       else lines.push(cleanSuffixToken(line));
     });
     while (lines.length && lines[lines.length - 1] === "") lines.pop();
-    return lines;
+    manualInfixesCacheValue = value;
+    manualInfixesCacheLines = lines;
+    return lines.slice();
+  }
+  // Several different main names in the list (CE06×24, CE07×10):
+  // each main name's numeric infixes start again from 1, so CE07
+  // gets 1, 2, 3… instead of continuing 25, 26, 27… after CE06.
+  // The typed list itself is never rewritten: a range covering
+  // every group (1～34) is rebased per main-name block, and a list
+  // covering only the first main name (1～24) repeats in the same
+  // order for the next main name. Gaps are kept (5, 9 -> 1, 5),
+  // a shared prefix and leading zeros are kept (P25 -> P1,
+  // 025 -> 001), and non-numeric infixes （甲、乙） stay exactly as
+  // typed. With only one main name nothing changes (10～12 stays
+  // 10, 11, 12), and auto-numbered main names are left alone too.
+  function hasMultipleMainNames(){
+    if (state.mode !== "manual") return false;
+    var seen = {}, distinct = 0, names = manualNames();
+    for (var i = 0; i < names.length; i++){
+      if (names[i] && !seen[names[i]]){
+        seen[names[i]] = true;
+        distinct++;
+        if (distinct >= 2) return true;
+      }
+    }
+    return false;
+  }
+  function infixNumericParts(token){
+    var m = /^([^\d.]*?)(\d+)$/.exec(String(token || ""));
+    if (!m || m[1] === "-") return null;
+    return { prefix: m[1], num: parseInt(m[2], 10),
+             width: m[2].length > 1 && m[2].charAt(0) === "0"
+               ? m[2].length : 0 };
+  }
+  function rebaseInfix(token, offset){
+    var parts = infixNumericParts(token);
+    if (!parts || !offset) return token;
+    var num = String(parts.num - offset);
+    while (num.length < parts.width) num = "0" + num;
+    return parts.prefix + num;
+  }
+  // Offset that makes the first numeric infix in lines[start..end)
+  // land on its position within the block + 1 (so a block whose
+  // first group is blank still counts 2, 3… from the second group).
+  function infixRestartOffset(lines, start, end){
+    for (var i = start; i < end && i < lines.length; i++){
+      var parts = infixNumericParts(lines[i]);
+      if (parts) return (parts.num - (i - start)) - 1;
+    }
+    return 0;
   }
   function infixFor(groupIdx){
     var lines = manualInfixes();
-    return groupIdx < lines.length ? lines[groupIdx] : "";
+    var raw = groupIdx < lines.length ? lines[groupIdx] : "";
+    if (!hasMultipleMainNames()) return raw;
+    var names = manualNames();
+    var main = groupIdx < names.length ? names[groupIdx] : "";
+    if (!main) return raw;
+    var blockStart = groupIdx;
+    while (blockStart > 0 && names[blockStart - 1] === main) blockStart--;
+    if (raw){
+      return rebaseInfix(raw,
+        infixRestartOffset(lines, blockStart, groupIdx + 1));
+    }
+    // The list ran out before this main name: repeat it in the
+    // same order from the start, rebased to begin at 1. A blank
+    // line inside the list stays blank (intentional), as above.
+    var posInBlock = groupIdx - blockStart;
+    if (groupIdx >= lines.length && posInBlock < lines.length &&
+        lines[posInBlock]){
+      return rebaseInfix(lines[posInBlock],
+        infixRestartOffset(lines, 0, posInBlock + 1));
+    }
+    // A later main name with more groups than the list has entries
+    // keeps counting past the end of a numeric list (infixes 1～2,
+    // three groups -> 1, 2, 3) instead of going blank and leaving
+    // duplicate IDs; the first main name keeps the typed coverage.
+    if (groupIdx >= lines.length && blockStart > 0 &&
+        posInBlock >= lines.length && lines.length >= 2){
+      var last = infixNumericParts(lines[lines.length - 1]);
+      var prev = infixNumericParts(lines[lines.length - 2]);
+      if (last && prev && last.prefix === prev.prefix){
+        var step = last.num - prev.num;
+        if (!step) step = 1;
+        var num = String(last.num -
+          infixRestartOffset(lines, 0, lines.length) +
+          step * (posInBlock - (lines.length - 1)));
+        while (num.length < last.width) num = "0" + num;
+        return last.prefix + num;
+      }
+    }
+    return raw;
   }
 
   /* ---------- 實測點位：設施類型與類別碼 ----------
@@ -5214,18 +5305,25 @@
       return sum + nameLineSpan(entry);
     }, 0);
   }
+  var manualNamesCacheValue = null, manualNamesCacheLines = null;
   function manualNames(){
     // Blank lines are kept as an empty main name for that group (only
     // trailing blank lines are dropped), so a blank entry simply does
     // not appear in the filename instead of shifting later groups up.
     // A compact repeat line (CE06×24) expands to that many groups.
+    // Cached by the list text: plan() asks once per photo.
+    var value = $("namesInput").value;
+    if (value === manualNamesCacheValue)
+      return manualNamesCacheLines.slice();
     var lines = [];
-    $("namesInput").value.split(/\r?\n/).forEach(function(line){
+    value.split(/\r?\n/).forEach(function(line){
       var entry = parseNameRepeat(line);
       for (var i = 0; i < entry.count; i++) lines.push(entry.name);
     });
     while (lines.length && lines[lines.length - 1] === "") lines.pop();
-    return lines;
+    manualNamesCacheValue = value;
+    manualNamesCacheLines = lines;
+    return lines.slice();
   }
   function autoName(groupIdx){
     // A blank field contributes nothing: no default prefix, no number.
@@ -7411,7 +7509,10 @@
     markUserInteracted();
     render();
     var msg = "已填入範圍 " + stored + "，第 1～" + values.length +
-      " 組中綴照範圍依序填入，清單保持一行不展開，預覽已更新。";
+      " 組中綴照範圍依序填入，清單保持一行不展開，預覽已更新。" +
+      (hasMultipleMainNames()
+        ? "主檔名有兩個以上，每個主檔名的中綴都從 1 開始。"
+        : "");
     $("pasteInfixStatus").textContent = msg;
     showOk(msg);
   }
@@ -14890,7 +14991,7 @@ loadAdminData();
     "預設 5 張；下面的後綴空格數量會跟著這個數字變。": "Default 5; the number of suffix boxes below follows this.",
     "主檔名、中綴與後綴之間": "Between main name, infix and suffix",
     "自訂中綴清單（一行一個）": "Custom infixes (one per line)",
-    "中綴是一組一個，放在主檔名和後綴中間：第 1 行給第 1 組、第 2 行給第 2 組，依此類推，同一組的照片共用同一個中綴。也可以一次複製貼上很多個：換行、逗號、Tab 或空白分隔都可以，會自動分到各組。例如主檔名 aaa、第 1 行中綴 2024、後綴 A／B，分隔符選 _ 時第 1 組就是 aaa_2024_A.jpg、aaa_2024_B.jpg；中間的分隔符跟上面選的一樣（. / _ / - / 無）。某一行留白（或沒填到那一組），那一組就沒有中綴，也不留多餘分隔符號，例如第 2 組留白時就是 bbb_A.jpg。也可以填一個範圍：在下方輸入 1～5 按「填入範圍」，清單只會留一行「1～5」、不會展開成 1、2、3、4、5 五行，預覽與檔名會自動照 1、2、3、4、5 填到第 1～5 組；輸入 10～12 就照 10、11、12 填。直接在清單裡打 1～5 也一樣保持一行、不展開。": "One infix per group, between the main name and the suffix: line 1 goes to group 1, line 2 to group 2, and so on — photos in a group share its infix. You can also paste many at once (line breaks, commas, tabs or spaces) and they split across groups automatically. Example: main name aaa, line 1 infix 2024, suffixes A/B, with _ as the separator makes group 1 aaa_2024_A.jpg, aaa_2024_B.jpg. The separator is the one chosen above (. / _ / - / none). A blank line (or a group you have not reached) gets no infix and no extra separator — e.g. group 2 blank makes bbb_A.jpg. You can also fill a range: type 1～5 below and tap “Fill range” and the list keeps a single “1～5” line instead of expanding into five lines 1, 2, 3, 4, 5, while the preview and filenames fill groups 1-5 with 1, 2, 3, 4, 5 in order; 10～12 fills 10, 11, 12. Typing 1～5 directly in the list likewise stays on one line, unexpanded.",
+    "中綴是一組一個，放在主檔名和後綴中間：第 1 行給第 1 組、第 2 行給第 2 組，依此類推，同一組的照片共用同一個中綴。也可以一次複製貼上很多個：換行、逗號、Tab 或空白分隔都可以，會自動分到各組。例如主檔名 aaa、第 1 行中綴 2024、後綴 A／B，分隔符選 _ 時第 1 組就是 aaa_2024_A.jpg、aaa_2024_B.jpg；中間的分隔符跟上面選的一樣（. / _ / - / 無）。某一行留白（或沒填到那一組），那一組就沒有中綴，也不留多餘分隔符號，例如第 2 組留白時就是 bbb_A.jpg。也可以填一個範圍：在下方輸入 1～5 按「填入範圍」，清單只會留一行「1～5」、不會展開成 1、2、3、4、5 五行，預覽與檔名會自動照 1、2、3、4、5 填到第 1～5 組；輸入 10～12 就照 10、11、12 填。直接在清單裡打 1～5 也一樣保持一行、不展開。主檔名清單裡有兩個以上不同的主檔名時，每個主檔名的數字中綴都會從 1 開始：例如主檔名填 CE06×3、CE07×2，中綴填 1～5，結果是 CE06 的中綴 1、2、3，CE07 的中綴重新從 1、2 開始，不會接著變 4、5；中綴只填 1～3 也一樣，CE07 會照同樣順序從 1 開始。不是數字的中綴（例如甲、乙）照清單原樣套用，不會被改；只有一個主檔名時，中綴照清單原樣，例如 10～12 還是 10、11、12。": "One infix per group, between the main name and the suffix: line 1 goes to group 1, line 2 to group 2, and so on — photos in a group share its infix. You can also paste many at once (line breaks, commas, tabs or spaces) and they split across groups automatically. Example: main name aaa, line 1 infix 2024, suffixes A/B, with _ as the separator makes group 1 aaa_2024_A.jpg, aaa_2024_B.jpg. The separator is the one chosen above (. / _ / - / none). A blank line (or a group you have not reached) gets no infix and no extra separator — e.g. group 2 blank makes bbb_A.jpg. You can also fill a range: type 1～5 below and tap “Fill range” and the list keeps a single “1～5” line instead of expanding into five lines 1, 2, 3, 4, 5, while the preview and filenames fill groups 1-5 with 1, 2, 3, 4, 5 in order; 10～12 fills 10, 11, 12. Typing 1～5 directly in the list likewise stays on one line, unexpanded. When the main-name list holds two or more different main names, each main name's numeric infixes start again from 1: main names CE06×3 and CE07×2 with infixes 1～5 give CE06 infixes 1, 2, 3 and CE07 infixes starting over at 1, 2 instead of continuing 4, 5; filling only 1～3 works the same way, with CE07 repeating from 1 in the same order. Non-numeric infixes stay exactly as typed, and with only one main name the infixes stay as typed too (10～12 remains 10, 11, 12).",
     "無": "None",
     "後綴（一個空格填一個）": "Suffixes (one per box)",
     "空格數量跟著「每組幾張」變：每組 5 張就有 5 格、3 張就 3 格、7 張就 7 格，依序對應每組的第 1、2、3…張照片。可以填 A、B、C，或 1、2、3、甲、乙、丙，也可以一格填多個字。某一格留白，那一張就不顯示後綴，也不留分隔符號，例如 aaa.jpg；同組因此同名時會提醒撞名。": "The box count follows “photos per group” (5 → 5 boxes, 3 → 3, 7 → 7), matching each photo's position in its group. Use A, B, C or 1, 2, 3, or several characters per box. A blank box means no suffix and no separator (e.g. aaa.jpg); duplicate names are flagged.",
@@ -15455,6 +15556,7 @@ loadAdminData();
     [/^「(.+)」已經套用到 (\d+) 組，達到選的共 (\d+) 行，清單保持收合不展開，沒有刪掉任何行；想再增加請選更大的行數。$/, "“$1” already covers $2 group(s), reaching the chosen $3 lines in total; the list stays collapsed without expanding and nothing was removed — pick a larger number to add more."],
     [/^已把「(.+)」設為共 (\d+) 行（新增 (\d+) 行相同檔名），清單只留一行「(.+)」不展開，內部照 (\d+) 行套用到各組，預覽已更新。$/, "“$1” is now set to $2 lines in total (added $3 identical line(s)); the list keeps the single line “$4” without expanding, applied internally to $5 groups, and the preview is updated."],
     [/^已把「(.+)」設為共 (\d+) 行（新增 (\d+) 行相同檔名），清單保持收合不展開，內部照 (\d+) 行套用到各組，預覽已更新。$/, "“$1” is now set to $2 lines in total (added $3 identical line(s)); the list stays collapsed without expanding, applied internally to $4 groups, and the preview is updated."],
+    [/^已填入範圍 (.+)，第 1～(\d+) 組中綴照範圍依序填入，清單保持一行不展開，預覽已更新。主檔名有兩個以上，每個主檔名的中綴都從 1 開始。$/, "Filled range $1 into groups 1-$2 in order; the list stays on one line without expanding, and the preview is updated. With two or more main names, each main name's infixes start from 1."],
     [/^已填入範圍 (.+)，第 1～(\d+) 組中綴照範圍依序填入，清單保持一行不展開，預覽已更新。$/, "Filled range $1 into groups 1-$2 in order; the list stays on one line without expanding, and the preview is updated."],
     [/^這個範圍太大了，一次最多填 (\d+) 個中綴，請分段填。$/, "That range is too large — at most $1 infixes at a time; fill it in parts."],
     [/^類別碼 (.+)$/, "Code $1"],
